@@ -520,8 +520,8 @@ export function BrainDashboard() {
   return (
     <TooltipProvider>
       <div className="flex h-full flex-col overflow-hidden bg-background p-3 sm:p-5 gap-3.5 sm:gap-4">
-        {/* ── TOP HEADER BAR (3D Card) ────────────────────────────────────────────── */}
-        <div className="dashboard-3d-card p-4 sm:p-5 shrink-0 relative">
+        {/* ── TOP HEADER BAR ──────────────────────────────────────────────────────── */}
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 sm:p-5 shrink-0 relative">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 shadow-xs shrink-0">
@@ -562,10 +562,10 @@ export function BrainDashboard() {
           </div>
         </div>
 
-        {/* ── 3D WORKSPACE CONTAINER ──────────────────────────────────────── */}
-        <div className="dashboard-3d-container flex flex-1 flex-col min-h-0 overflow-hidden relative">
+        {/* ── WORKSPACE CONTAINER ──────────────────────────────────────── */}
+        <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-xs flex flex-1 flex-col min-h-0 overflow-hidden relative">
           {/* UNIFIED TOP TAB NAVIGATION BAR */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3 border-b border-black/15 dark:border-white/20 bg-muted/30 shrink-0 gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3 border-b border-border bg-muted/30 shrink-0 gap-2">
             <div className="flex items-center gap-2">
               {mainTab === "overview" && <Sparkles className="size-4 text-primary animate-pulse" />}
               {mainTab === "telemetry" && <Activity className="size-4 text-foreground animate-pulse" />}
@@ -578,7 +578,7 @@ export function BrainDashboard() {
               </h2>
             </div>
 
-            <div className="dashboard-inner-card flex items-center gap-1 p-1 overflow-x-auto scrollbar-none max-w-full">
+            <div className="rounded-lg border border-border bg-muted/50 flex items-center gap-1 p-1 overflow-x-auto scrollbar-none max-w-full">
               {workspaceModes.map((item) => {
                 const Icon = item.icon;
                 const isActive = mainTab === item.id;
@@ -587,9 +587,9 @@ export function BrainDashboard() {
                     key={item.id}
                     onClick={() => setMainTab(item.id)}
                     className={cn(
-                      "px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer",
+                      "px-3 py-1.5 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer",
                       isActive
-                        ? "bg-background text-foreground shadow-xs border border-black/15 dark:border-white/20"
+                        ? "bg-background text-foreground shadow-xs border border-border"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >

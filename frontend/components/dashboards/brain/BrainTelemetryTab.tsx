@@ -194,7 +194,7 @@ export function BrainTelemetryTab({
   return (
     <div className="flex-1 p-4 sm:p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background/50">
       {/* Telemetry Control Bar */}
-      <div className="dashboard-3d-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-muted border border-border">
             <Activity className="size-5 text-foreground animate-pulse" />
@@ -212,7 +212,7 @@ export function BrainTelemetryTab({
 
         <div className="flex items-center gap-2.5">
           {/* Time Window Buttons */}
-          <div className="dashboard-inner-card flex items-center p-0.5 text-[11px]">
+          <div className="rounded-lg border border-border bg-muted/50 flex items-center p-0.5 text-[11px]">
             {(["1m", "5m", "1h", "24h"] as const).map((tw) => (
               <button
                 key={tw}
@@ -220,7 +220,7 @@ export function BrainTelemetryTab({
                 className={cn(
                   "px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer",
                   telemetryWindow === tw
-                    ? "bg-background text-foreground shadow-xs border border-black/15 dark:border-white/20"
+                    ? "bg-background text-foreground shadow-xs border border-border"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -234,7 +234,7 @@ export function BrainTelemetryTab({
             value={String(telemetryInterval)}
             onValueChange={(val) => setTelemetryInterval(Number(val))}
           >
-            <SelectTrigger className="h-8 text-xs font-semibold w-28 bg-background border-black/15 dark:border-white/20">
+            <SelectTrigger className="h-8 text-xs font-semibold w-28 bg-background border-border">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -249,7 +249,7 @@ export function BrainTelemetryTab({
             size="sm"
             variant={telemetryLive ? "outline" : "default"}
             onClick={() => setTelemetryLive(!telemetryLive)}
-            className="h-8 text-xs font-semibold gap-1.5 cursor-pointer border-black/15 dark:border-white/20"
+            className="h-8 text-xs font-semibold gap-1.5 cursor-pointer border-border"
           >
             {telemetryLive ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             {telemetryLive ? "Pause Feed" : "Resume Feed"}
@@ -273,7 +273,7 @@ export function BrainTelemetryTab({
       {/* Key Telemetry Stat Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4.5">
         {/* 1. Active Latency Card */}
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
               <Clock className="size-4 text-foreground" /> Active Latency (TTFT)
@@ -289,7 +289,7 @@ export function BrainTelemetryTab({
         </div>
 
         {/* 2. Model Tokens Generation Rate */}
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
               <Zap className="size-4 text-foreground" /> Token Stream Speed
@@ -305,7 +305,7 @@ export function BrainTelemetryTab({
         </div>
 
         {/* 3. Request Throughput & Success Rate */}
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
               <Gauge className="size-4 text-foreground" /> Active Throughput
@@ -319,7 +319,7 @@ export function BrainTelemetryTab({
         </div>
 
         {/* 4. Vector Search & RAG Speed */}
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
               <Layers className="size-4 text-foreground" /> Vector RAG Search
@@ -336,10 +336,10 @@ export function BrainTelemetryTab({
       {/* Section 2: Visual Data Telemetry Bars & Latency Spectrum */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Visual Telemetry Bars: Model Token Allocation */}
-        <div className="dashboard-3d-card p-5.5 space-y-4.5">
-          <div className="flex items-center justify-between border-b border-black/15 dark:border-white/20 pb-3">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5.5 space-y-4.5">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-muted border border-black/10 dark:border-white/10">
+              <div className="p-2 rounded-xl bg-muted border border-border">
                 <TrendingUp className="size-4.5 text-foreground" />
               </div>
               <div>
@@ -347,7 +347,7 @@ export function BrainTelemetryTab({
                 <p className="text-xs text-muted-foreground">Token allocation ratio by active provider engine</p>
               </div>
             </div>
-            <span className="text-xs font-mono text-foreground font-bold bg-muted px-2.5 py-1 rounded-md border border-black/15 dark:border-white/20">
+            <span className="text-xs font-mono text-foreground font-bold bg-muted px-2.5 py-1 rounded-md border border-border">
               {formatCompactTokens(totalTokens)} Total Tokens
             </span>
           </div>
@@ -393,10 +393,10 @@ export function BrainTelemetryTab({
         </div>
 
         {/* Latency Spectrum & Provider Response Speed Bars */}
-        <div className="dashboard-3d-card p-5.5 space-y-4.5">
-          <div className="flex items-center justify-between border-b border-black/15 dark:border-white/20 pb-3">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5.5 space-y-4.5">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-muted border border-black/10 dark:border-white/10">
+              <div className="p-2 rounded-xl bg-muted border border-border">
                 <Activity className="size-4.5 text-foreground" />
               </div>
               <div>
@@ -452,10 +452,10 @@ export function BrainTelemetryTab({
       <div className={cn("grid gap-6 transition-all duration-300", isExpandedLogView ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-3")}>
         {/* Live Throughput Bar Spectrum (Hidden if Log view is expanded to full width) */}
         {!isExpandedLogView && (
-          <div className="lg:col-span-2 p-5 dashboard-3d-card flex flex-col justify-between h-[380px]">
-            <div className="flex items-center justify-between border-b border-black/15 dark:border-white/20 pb-3">
+          <div className="lg:col-span-2 p-5 rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col justify-between h-[380px]">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-muted border border-black/10 dark:border-white/10">
+                <div className="p-2 rounded-xl bg-muted border border-border">
                   <LineChart className="size-4.5 text-foreground" />
                 </div>
                 <div>
@@ -500,7 +500,7 @@ export function BrainTelemetryTab({
 
         {/* Live Stream Telemetry Log Component */}
         <div className={cn(
-          "p-5 dashboard-3d-card flex flex-col gap-3 transition-all duration-300 overflow-hidden",
+          "p-5 rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 transition-all duration-300 overflow-hidden",
           isExpandedLogView ? "col-span-1 h-[520px]" : "lg:col-span-1 h-[380px]"
         )}>
           {/* Header Bar */}

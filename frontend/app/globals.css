@@ -46,33 +46,45 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --animate-marquee: marquee var(--duration, 40s) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
+
   @keyframes marquee {
     from {
       transform: translateX(0);
     }
+
     to {
       transform: translateX(calc(-100% - var(--gap, 1rem)));
     }
   }
+
   @keyframes marquee-vertical {
     from {
       transform: translateY(0);
     }
+
     to {
       transform: translateY(calc(-100% - var(--gap, 1rem)));
     }
   }
-  --animate-meteor: meteor 5s linear infinite
-;
+
+  --animate-meteor: meteor 5s linear infinite;
+
   @keyframes meteor {
-  0% {
-    transform: rotate(var(--angle)) translateX(0);
-    opacity: 1;}
-  70% {
-    opacity: 1;}
-  100% {
-    transform: rotate(var(--angle)) translateX(-500px);
-    opacity: 0;}}}
+    0% {
+      transform: rotate(var(--angle)) translateX(0);
+      opacity: 1;
+    }
+
+    70% {
+      opacity: 1;
+    }
+
+    100% {
+      transform: rotate(var(--angle)) translateX(-500px);
+      opacity: 0;
+    }
+  }
+}
 
 @keyframes shimmer {
   0% {
@@ -125,6 +137,7 @@
 }
 
 @keyframes pulse-glow {
+
   0%,
   100% {
     opacity: 0.4;
@@ -293,6 +306,7 @@
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -306,6 +320,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -317,40 +332,40 @@
 
 /* ── Dot grid pattern ── */
 .dot-grid {
-  background-image: radial-gradient(circle, hsl(var(--foreground)/0.08) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--foreground) 8%, transparent) 1.2px, transparent 1.2px);
   background-size: 24px 24px;
 }
 
 .dot-grid-dense {
-  background-image: radial-gradient(circle, hsl(var(--foreground)/0.12) 1px, transparent 1px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
 /* ── Geometric line grid ── */
 .grid-lines-dual {
-  background-image: linear-gradient(to right, hsl(var(--border)/0.45) 1px, transparent 1px),
-                    linear-gradient(to bottom, hsl(var(--border)/0.45) 1px, transparent 1px);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
+                    linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
   background-size: 4rem 4rem;
 }
 
 /* ── Dual-Theme Glassmorphism Cards ── */
 .glass-panel-dual {
-  background: hsl(var(--card) / 0.85);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid hsl(var(--border) / 0.8);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(0, 0, 0, 0.04);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark .glass-panel-dual {
-  background: hsl(var(--card) / 0.65);
-  border: 1px solid hsl(var(--border) / 0.85);
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 .glass-panel-dual:hover {
-  border-color: hsl(var(--foreground) / 0.28);
+  border-color: color-mix(in srgb, var(--foreground) 28%, transparent);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 16px 36px rgba(0, 0, 0, 0.08);
 }
 
@@ -372,21 +387,21 @@
   width: 70%;
   height: 60%;
   border-radius: 9999px;
-  background: radial-gradient(ellipse at center, hsl(var(--foreground) / 0.06), transparent 70%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--foreground) 6%, transparent), transparent 70%);
   filter: blur(60px);
   pointer-events: none;
   z-index: 0;
 }
 
 .dark .ambient-glow-dual::before {
-  background: radial-gradient(ellipse at center, hsl(var(--foreground) / 0.09), transparent 70%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--foreground) 9%, transparent), transparent 70%);
   filter: blur(80px);
 }
 
 .cinema-grid-horizon {
   background-image:
-    linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--border) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 50%, transparent) 1px, transparent 1px);
   background-size: 4rem 4rem;
   mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 35%, transparent 100%);
@@ -395,8 +410,8 @@
 .cinema-spotlight {
   background: radial-gradient(
     ellipse 60% 45% at 50% 0%,
-    hsl(var(--foreground) / 0.09) 0%,
-    hsl(var(--foreground) / 0.03) 45%,
+    color-mix(in srgb, var(--foreground) 9%, transparent) 0%,
+    color-mix(in srgb, var(--foreground) 3%, transparent) 45%,
     transparent 80%
   );
 }
@@ -410,52 +425,31 @@
   position: absolute;
   inset: 0 10% auto 10%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.25), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground) 25%, transparent), transparent);
   pointer-events: none;
 }
 
+/* ── Shadcn/UI Dashboard Containers ── */
 .dashboard-3d-container {
   position: relative;
-  border-radius: 1.5rem;
-  border: 1px solid hsl(var(--border)) !important;
-  background: color-mix(in srgb, var(--card) 95%, transparent);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.04),
-    0 14px 36px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   overflow: hidden;
-}
-
-.dark .dashboard-3d-container {
-  background: color-mix(in srgb, var(--card) 78%, transparent);
-  border: 1px solid hsl(var(--border)) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 20px 55px rgba(0, 0, 0, 0.72);
 }
 
 .dashboard-3d-card {
   position: relative;
-  border-radius: 1.125rem;
-  border: 1px solid hsl(var(--border)) !important;
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 8px 20px rgba(0, 0, 0, 0.03);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   overflow: hidden;
-}
-
-.dark .dashboard-3d-card {
-  background: color-mix(in srgb, var(--card) 72%, transparent);
-  border: 1px solid hsl(var(--border)) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
 .dashboard-3d-card-interactive {
@@ -463,55 +457,32 @@
 }
 
 .dashboard-3d-card-interactive:hover {
-  border-color: hsl(var(--foreground) / 0.3) !important;
-  transform: translateY(-2px);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.07),
-    0 16px 36px rgba(0, 0, 0, 0.06);
+  border-color: color-mix(in srgb, var(--foreground) 25%, var(--border));
+  background-color: color-mix(in srgb, var(--accent) 40%, var(--card));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.08);
 }
 
-.dark .dashboard-3d-card-interactive:hover {
-  border-color: hsl(var(--foreground) / 0.35) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 16px 45px rgba(0, 0, 0, 0.85);
-}
-
-/* ── Inner Sub-Card with High Visibility Borders ── */
+/* ── Inner Sub-Container (Shadcn Muted/Card Token) ── */
 .dashboard-inner-card {
   position: relative;
-  border-radius: 0.875rem;
-  border: 1px solid hsl(var(--border)) !important;
-  background: color-mix(in srgb, var(--card) 96%, transparent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  transition: all 0.2s ease;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--muted) 45%, var(--card));
+  color: var(--card-foreground);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.dark .dashboard-inner-card {
-  border: 1px solid hsl(var(--border)) !important;
-  background: color-mix(in srgb, var(--card) 60%, transparent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-/* ── Monochrome 3D Cards for SWOT & Telemetry (Pure Shadcn Tokens) ── */
+/* ── Unified Shadcn Card Variants ── */
 .dashboard-3d-card-emerald,
 .dashboard-3d-card-rose,
 .dashboard-3d-card-amber,
 .dashboard-3d-card-blue {
-  border: 1px solid hsl(var(--border)) !important;
-  background: color-mix(in srgb, var(--card) 92%, var(--muted));
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-.dark .dashboard-3d-card-emerald,
-.dark .dashboard-3d-card-rose,
-.dark .dashboard-3d-card-amber,
-.dark .dashboard-3d-card-blue {
-  border: 1px solid hsl(var(--border)) !important;
-  background: color-mix(in srgb, var(--card) 75%, var(--muted));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 35px rgba(0, 0, 0, 0.65);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 /* ── Smooth Theme Morphing ── */
@@ -519,7 +490,8 @@ html {
   transition: background-color 0.3s ease, color 0.2s ease;
 }
 
-::view-transition-old(root), ::view-transition-new(root) {
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }

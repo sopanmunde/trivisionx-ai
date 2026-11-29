@@ -325,7 +325,7 @@ function RealisticDocIcon({ filename, size = "md", className }: { filename: stri
         theme.border
       )}>
         {/* Folded Corner */}
-        <div className="absolute top-0 right-0 w-2 h-2 bg-zinc-700/80 shadow-xs rounded-bl-sm border-l border-b border-white/20 z-10" />
+        <div className="absolute top-0 right-0 w-2 h-2 bg-muted-foreground/30 shadow-xs rounded-bl-sm border-l border-b border-border z-10" />
 
         {/* Ribbon Header Badge */}
         <div className={cn("px-0.5 py-0.2 font-bold tracking-tight flex items-center justify-between shadow-xs leading-none", theme.headerBg)}>
@@ -393,18 +393,18 @@ function DocVisualPreview({ doc }: { doc: Document }) {
     const badgeLabel = isJpg ? "JPG" : isPng ? "PNG" : ext.toUpperCase().slice(0, 4) || "IMG"
 
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs">
+            <div className="h-4.5 px-1.5 rounded bg-secondary text-secondary-foreground border border-border text-[8.5px] font-bold flex items-center shadow-xs">
               {badgeLabel}
             </div>
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
-        <div className="my-1 p-1.5 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10 relative">
+        <div className="my-1 p-1.5 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10 relative">
           {imageBlobUrl ? (
             <img
               src={imageBlobUrl}
@@ -415,8 +415,8 @@ function DocVisualPreview({ doc }: { doc: Document }) {
             <>
               <FileImage className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
               <div className="w-full space-y-1 opacity-60">
-                <div className="h-1 w-4/5 mx-auto rounded bg-zinc-700/60" />
-                <div className="h-1 w-3/5 mx-auto rounded bg-zinc-800/80" />
+                <div className="h-1 w-4/5 mx-auto rounded bg-muted-foreground/30" />
+                <div className="h-1 w-3/5 mx-auto rounded bg-muted-foreground/20" />
               </div>
             </>
           )}
@@ -427,22 +427,22 @@ function DocVisualPreview({ doc }: { doc: Document }) {
 
   if (isPdf) {
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs">
+            <div className="h-4.5 px-1.5 rounded bg-secondary text-secondary-foreground border border-border text-[8.5px] font-bold flex items-center shadow-xs">
               PDF
             </div>
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
-        <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
+        <div className="my-1 p-2 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
           <FileText className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
-            <div className="h-1 w-4/5 mx-auto rounded bg-zinc-700/60" />
-            <div className="h-1 w-3/5 mx-auto rounded bg-zinc-800/80" />
+            <div className="h-1 w-4/5 mx-auto rounded bg-muted-foreground/30" />
+            <div className="h-1 w-3/5 mx-auto rounded bg-muted-foreground/20" />
           </div>
         </div>
       </div>
@@ -451,22 +451,22 @@ function DocVisualPreview({ doc }: { doc: Document }) {
 
   if (isWord) {
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs">
+            <div className="h-4.5 px-1.5 rounded bg-secondary text-secondary-foreground border border-border text-[8.5px] font-bold flex items-center shadow-xs">
               DOCX
             </div>
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
-        <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
+        <div className="my-1 p-2 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
           <FileText className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
-            <div className="h-1 w-4/5 mx-auto rounded bg-zinc-700/60" />
-            <div className="h-1 w-3/5 mx-auto rounded bg-zinc-800/80" />
+            <div className="h-1 w-4/5 mx-auto rounded bg-muted-foreground/30" />
+            <div className="h-1 w-3/5 mx-auto rounded bg-muted-foreground/20" />
           </div>
         </div>
       </div>
@@ -475,8 +475,8 @@ function DocVisualPreview({ doc }: { doc: Document }) {
 
   if (isCode) {
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors font-mono text-[10px]">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors font-mono text-[10px]">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between opacity-90 z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
             <div className="flex items-center gap-1 mr-1">
@@ -484,18 +484,18 @@ function DocVisualPreview({ doc }: { doc: Document }) {
               <span className="size-1.5 rounded-full bg-foreground/45" />
               <span className="size-1.5 rounded-full bg-foreground/70" />
             </div>
-            <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs uppercase">
+            <div className="h-4.5 px-1.5 rounded bg-secondary text-secondary-foreground border border-border text-[8.5px] font-bold flex items-center shadow-xs uppercase">
               {ext}
             </div>
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
-        <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
+        <div className="my-1 p-2 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
           <FileCode className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
-            <div className="h-1 w-3/4 mx-auto rounded bg-zinc-700/60" />
-            <div className="h-1 w-1/2 mx-auto rounded bg-zinc-800/80" />
+            <div className="h-1 w-3/4 mx-auto rounded bg-muted-foreground/30" />
+            <div className="h-1 w-1/2 mx-auto rounded bg-muted-foreground/20" />
           </div>
         </div>
       </div>
@@ -504,22 +504,22 @@ function DocVisualPreview({ doc }: { doc: Document }) {
 
   if (isSheet) {
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs">
+            <div className="h-4.5 px-1.5 rounded bg-secondary text-secondary-foreground border border-border text-[8.5px] font-bold flex items-center shadow-xs">
               XLS
             </div>
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
-        <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
+        <div className="my-1 p-2 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
           <FileSpreadsheet className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="grid grid-cols-3 gap-1 w-full opacity-60">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-1.5 rounded bg-zinc-800 border border-zinc-700/60" />
+              <div key={i} className="h-1.5 rounded bg-muted border border-border" />
             ))}
           </div>
         </div>
@@ -529,22 +529,22 @@ function DocVisualPreview({ doc }: { doc: Document }) {
 
   if (isPpt) {
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs">
+            <div className="h-4.5 px-1.5 rounded bg-secondary text-secondary-foreground border border-border text-[8.5px] font-bold flex items-center shadow-xs">
               PPT
             </div>
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
-        <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
+        <div className="my-1 p-2 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
           <FilePieChart className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
-            <div className="h-1 w-3/4 mx-auto rounded bg-zinc-700/60" />
-            <div className="h-1 w-1/2 mx-auto rounded bg-zinc-800/80" />
+            <div className="h-1 w-3/4 mx-auto rounded bg-muted-foreground/30" />
+            <div className="h-1 w-1/2 mx-auto rounded bg-muted-foreground/20" />
           </div>
         </div>
       </div>
@@ -553,12 +553,12 @@ function DocVisualPreview({ doc }: { doc: Document }) {
 
   if (isAudioVideo) {
     return (
-      <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+      <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
             <FileVideo className="h-3.5 w-3.5 text-foreground shrink-0" />
-            <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+            <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
           </div>
         </div>
 
@@ -576,20 +576,20 @@ function DocVisualPreview({ doc }: { doc: Document }) {
   }
 
   return (
-    <div className="relative w-full h-full bg-zinc-950/90 rounded-xl overflow-hidden p-2.5 border border-zinc-800/80 flex flex-col justify-between group-hover:border-white/30 transition-colors">
-      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
+    <div className="relative w-full h-full bg-muted/40 rounded-lg overflow-hidden p-2.5 border border-border flex flex-col justify-between group-hover:border-foreground/30 transition-colors">
+      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-foreground/[0.03] to-transparent pointer-events-none" />
       <div className="flex items-center justify-between z-10">
         <div className="flex items-center gap-1.5 overflow-hidden">
-          <FileText className="h-3.5 w-3.5 text-zinc-300 shrink-0" />
-          <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
+          <FileText className="h-3.5 w-3.5 text-foreground shrink-0" />
+          <span className="text-[10px] font-mono text-foreground font-medium truncate">{doc.filename}</span>
         </div>
       </div>
 
-      <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
-        <FileText className="h-7 w-7 text-zinc-300 group-hover:scale-110 transition-transform" />
+      <div className="my-1 p-2 bg-card border border-border rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
+        <FileText className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
         <div className="w-full space-y-1 opacity-60">
-          <div className="h-1 w-3/4 mx-auto rounded bg-zinc-700/60" />
-          <div className="h-1 w-1/2 mx-auto rounded bg-zinc-800/80" />
+          <div className="h-1 w-3/4 mx-auto rounded bg-muted-foreground/30" />
+          <div className="h-1 w-1/2 mx-auto rounded bg-muted-foreground/20" />
         </div>
       </div>
     </div>
@@ -1202,7 +1202,7 @@ function DocumentDataTable({
     <>
       <div className="flex flex-col gap-4">
         {/* Table Toolbar Container */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3.5 rounded-2xl border border-border/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_25px_rgba(0,0,0,0.4)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.1)] transition-all duration-300">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card text-card-foreground p-3.5 rounded-xl border border-border shadow-xs transition-colors">
           <div className="relative flex-1 max-w-sm">
             <Input
               placeholder="Search documents by name..."
@@ -1240,7 +1240,7 @@ function DocumentDataTable({
                   <div
                     key={doc.id}
                     className={cn(
-                      "group/card relative flex flex-col justify-between h-[225px] p-3.5 rounded-2xl border bg-card border-border/80 transition-all duration-300 shadow-md hover:border-border hover:shadow-lg hover:-translate-y-1 overflow-hidden cursor-pointer select-none",
+                      "group/card relative flex flex-col justify-between h-[225px] p-3.5 rounded-xl border bg-card text-card-foreground border-border transition-colors shadow-xs hover:border-foreground/30 hover:shadow-sm overflow-hidden cursor-pointer select-none",
                       isSelected
                         ? "border-foreground/50 ring-2 ring-foreground/20 bg-muted/30"
                         : "border-border/80 hover:border-foreground/40"
@@ -1278,19 +1278,19 @@ function DocumentDataTable({
                     </div>
 
                     {/* Main Middle Section (Preview Banner + Hover Floating Action Bar) */}
-                    <div className="relative flex-1 my-1.5 rounded-lg overflow-hidden bg-zinc-950/80 border border-border/40 flex items-center justify-center group-hover/card:border-border/80 transition-colors shadow-inner">
+                    <div className="relative flex-1 my-1.5 rounded-lg overflow-hidden bg-muted/30 border border-border flex items-center justify-center group-hover/card:border-foreground/30 transition-colors">
                       {/* Visual File Preview */}
                       <DocVisualPreview doc={doc} />
 
                       {/* Glassmorphic Floating Action Bar (Visible on Card Hover) */}
                       <div
-                        className="absolute inset-x-0 bottom-0 p-1.5 z-20 flex items-center justify-center gap-1.5 bg-gradient-to-t from-zinc-950/95 via-zinc-950/70 to-transparent opacity-0 group-hover/card:opacity-100 transition-all duration-200 transform translate-y-1 group-hover/card:translate-y-0"
+                        className="absolute inset-x-0 bottom-0 p-1.5 z-20 flex items-center justify-center gap-1.5 bg-gradient-to-t from-background/95 via-background/75 to-transparent opacity-0 group-hover/card:opacity-100 transition-all duration-200 transform translate-y-1 group-hover/card:translate-y-0"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           onClick={() => openViewer(doc)}
-                          className="h-6 px-2.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 text-zinc-100 border border-zinc-700/70 shadow-md backdrop-blur-md flex items-center gap-1 text-[10px] font-medium transition-transform hover:scale-105 cursor-pointer"
+                          className="h-6 px-2.5 rounded-md bg-card hover:bg-muted text-foreground border border-border shadow-xs flex items-center gap-1 text-[10px] font-medium transition-transform hover:scale-105 cursor-pointer"
                           title="View Document Details"
                         >
                           <Eye className="size-3 text-primary" /> View
@@ -1318,7 +1318,7 @@ function DocumentDataTable({
                               console.error("Failed to download document", err)
                             }
                           }}
-                          className="h-6 px-2.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 text-zinc-100 border border-zinc-700/70 shadow-md backdrop-blur-md flex items-center gap-1 text-[10px] font-medium transition-transform hover:scale-105 cursor-pointer"
+                          className="h-6 px-2.5 rounded-md bg-card hover:bg-muted text-foreground border border-border shadow-xs flex items-center gap-1 text-[10px] font-medium transition-transform hover:scale-105 cursor-pointer"
                           title="Download File"
                         >
                           <Download className="size-3 text-foreground" /> Save
@@ -1344,7 +1344,7 @@ function DocumentDataTable({
             </div>
           )
         ) : (
-          <div className="dashboard-3d-card overflow-hidden">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden">
             <DndContext
               collisionDetection={closestCenter}
               modifiers={[restrictToVerticalAxis]}
@@ -1502,7 +1502,7 @@ function ConversationDataTable() {
   }
 
   return (
-    <div className="dashboard-3d-card overflow-hidden">
+    <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden">
       <DndContext
         collisionDetection={closestCenter}
         modifiers={[restrictToVerticalAxis]}

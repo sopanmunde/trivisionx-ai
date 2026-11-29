@@ -85,7 +85,7 @@ export function BrainOverviewTab({
   return (
     <div className="flex-1 p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background/50">
       {/* Banner: Command Center Welcome & Quick Actions */}
-      <div className="dashboard-3d-container p-6 sm:p-7">
+      <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-xs p-6 sm:p-7">
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-5">
           <div className="space-y-2 max-w-xl">
             <div className="flex items-center gap-2">
@@ -108,7 +108,7 @@ export function BrainOverviewTab({
               size="sm"
               variant="outline"
               onClick={() => setMainTab("telemetry")}
-              className="h-10 text-xs font-bold gap-2 border-border text-foreground bg-secondary hover:bg-accent shadow-xs cursor-pointer hover:scale-[1.02] transition-all"
+              className="h-10 text-xs font-bold gap-2 border-border text-foreground bg-secondary hover:bg-accent shadow-xs cursor-pointer transition-all"
             >
               <Activity className="size-4" /> Open Live Telemetry
             </Button>
@@ -116,7 +116,7 @@ export function BrainOverviewTab({
               size="sm"
               variant="outline"
               onClick={() => setMainTab("configure")}
-              className="h-10 text-xs font-bold gap-2 border-border text-muted-foreground bg-background hover:bg-muted hover:text-foreground shadow-xs cursor-pointer hover:scale-[1.02] transition-all"
+              className="h-10 text-xs font-bold gap-2 border-border text-muted-foreground bg-background hover:bg-muted hover:text-foreground shadow-xs cursor-pointer transition-all"
             >
               <Sliders className="size-4" /> Configs
             </Button>
@@ -126,7 +126,7 @@ export function BrainOverviewTab({
 
       {/* Section 1.5: Real-Time Telemetry Live Snapshot */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
               <Clock className="size-3.5 text-foreground" /> Active Latency (TTFT)
@@ -136,7 +136,7 @@ export function BrainOverviewTab({
           <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold font-mono">Fast</Badge>
         </div>
 
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
               <Zap className="size-3.5 text-foreground" /> Token Stream Speed
@@ -146,7 +146,7 @@ export function BrainOverviewTab({
           <Badge className="bg-muted text-foreground border-border text-[10px] font-bold font-mono">Realtime</Badge>
         </div>
 
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
               <Gauge className="size-3.5 text-foreground" /> Active Throughput
@@ -156,7 +156,7 @@ export function BrainOverviewTab({
           <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold font-mono">{successRate.toFixed(1)}%</Badge>
         </div>
 
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
               <Layers className="size-3.5 text-foreground" /> Vector RAG Search
@@ -170,8 +170,8 @@ export function BrainOverviewTab({
       {/* Section 2: Performance Matrix Winners & Allocation Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Head-to-Head Winner Badges */}
-        <div className="dashboard-3d-card p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
               <Award className="size-4 text-foreground" />
               <h3 className="text-sm font-extrabold text-foreground">Engine Benchmark Highlights</h3>
@@ -182,7 +182,7 @@ export function BrainOverviewTab({
           </div>
 
           <div className="space-y-3">
-            <div className="p-3.5 dashboard-inner-card flex items-center justify-between">
+            <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Fastest Engine</p>
                 <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{fastestComparedModel?.name}</p>
@@ -192,7 +192,7 @@ export function BrainOverviewTab({
               </Badge>
             </div>
 
-            <div className="p-3.5 dashboard-inner-card flex items-center justify-between">
+            <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Most Cost Effective</p>
                 <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{cheapestComparedModel?.name}</p>
@@ -202,7 +202,7 @@ export function BrainOverviewTab({
               </Badge>
             </div>
 
-            <div className="p-3.5 dashboard-inner-card flex items-center justify-between">
+            <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Highest Accuracy</p>
                 <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{highestQualityComparedModel?.name}</p>
@@ -215,8 +215,8 @@ export function BrainOverviewTab({
         </div>
 
         {/* Provider Allocation & Token Load Overview (2 Cols) */}
-        <div className="dashboard-3d-card lg:col-span-2 p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-border/60 pb-3">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-2 p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
               <LineChart className="size-4 text-foreground" />
               <h3 className="text-sm font-extrabold text-foreground">Weekly Token Usage &amp; Distribution Overview</h3>

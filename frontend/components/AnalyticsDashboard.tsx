@@ -26,7 +26,7 @@ interface MetricCardProps {
 
 function MetricCard({ title, value, badgeText, isPositive, icon, subtitle }: MetricCardProps) {
   return (
-    <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+    <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xs font-mono text-muted-foreground font-semibold uppercase tracking-wider">
           {title}
@@ -39,11 +39,10 @@ function MetricCard({ title, value, badgeText, isPositive, icon, subtitle }: Met
         <div className="text-2xl font-black tracking-tight text-foreground">{value}</div>
         <div className="flex items-center gap-2 mt-1.5 text-xs">
           <span
-            className={`inline-flex items-center gap-0.5 font-semibold text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
-              isPositive
-                ? "bg-secondary text-foreground border border-border"
-                : "bg-destructive/10 text-destructive border border-destructive/20"
-            }`}
+            className={`inline-flex items-center gap-0.5 font-semibold text-[11px] font-mono px-1.5 py-0.5 rounded-md ${isPositive
+              ? "bg-secondary text-foreground border border-border"
+              : "bg-destructive/10 text-destructive border border-destructive/20"
+              }`}
           >
             {badgeText}
           </span>
@@ -75,6 +74,7 @@ export function AnalyticsDashboard() {
   const [telemetryLogs, setTelemetryLogs] = useState<any[]>([]);
   const [documentsCount, setDocumentsCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [referenceNow, setReferenceNow] = useState(() => Date.now());
 
   const fetchAnalytics = async () => {
     try {
@@ -122,26 +122,20 @@ export function AnalyticsDashboard() {
     } catch (err) {
       console.error("Failed to fetch analytics:", err);
     } finally {
+      setReferenceNow(Date.now());
       setIsLoading(false);
     }
   };
-
-  const [now, setNow] = useState(0);
 
   useEffect(() => {
     fetchAnalytics();
   }, []);
 
-  useEffect(() => {
-    setNow(Date.now());
-  }, [timeRange]);
-
   const windowCutoffMs = useMemo(() => {
-    if (!now) return 0;
-    if (timeRange === "24h") return now - 24 * 60 * 60 * 1000;
-    if (timeRange === "7d") return now - 7 * 24 * 60 * 60 * 1000;
-    return now - 30 * 24 * 60 * 60 * 1000;
-  }, [timeRange, now]);
+    if (timeRange === "24h") return referenceNow - 24 * 60 * 60 * 1000;
+    if (timeRange === "7d") return referenceNow - 7 * 24 * 60 * 60 * 1000;
+    return referenceNow - 30 * 24 * 60 * 60 * 1000;
+  }, [timeRange, referenceNow]);
 
   const filteredAuditLogs = useMemo(
     () =>
@@ -272,7 +266,7 @@ export function AnalyticsDashboard() {
       {/* Main Breakdown Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Agent Distribution */}
-        <Card className="dashboard-3d-card lg:col-span-1">
+        <Card className="lg:col-span-1">
           <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold text-foreground">
@@ -311,7 +305,7 @@ export function AnalyticsDashboard() {
         </Card>
 
         {/* Recent Audit Executions */}
-        <Card className="dashboard-3d-card lg:col-span-2">
+        <Card className="lg:col-span-2">
           <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold text-foreground">

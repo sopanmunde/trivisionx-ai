@@ -313,8 +313,8 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
           className={cn(
             "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1",
             activeTab === "extensions"
-              ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200 dark:border-zinc-700/60"
-              : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+              ? "bg-card text-foreground shadow-2xs border border-border"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           <Sparkles className="h-3.5 w-3.5" />
@@ -325,8 +325,8 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
           className={cn(
             "flex-1 py-1.5 text-xs font-semibold rounded-md transition-all flex items-center justify-center gap-1",
             activeTab === "hub"
-              ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm border border-zinc-200 dark:border-zinc-700/60"
-              : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+              ? "bg-card text-foreground shadow-2xs border border-border"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           <Plug className="h-3.5 w-3.5 text-foreground" />
@@ -339,22 +339,22 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
       <div className="flex-1 overflow-y-auto p-5 space-y-6">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-2">
-            <RefreshCw className="h-5 w-5 animate-spin text-zinc-400" />
-            <span className="text-xs text-zinc-500 font-semibold">Loading integrations...</span>
+            <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground" />
+            <span className="text-xs text-muted-foreground font-semibold">Loading integrations...</span>
           </div>
         ) : !config ? (
-          <div className="text-center py-20 text-xs text-zinc-500">
+          <div className="text-center py-20 text-xs text-muted-foreground">
             Error loading settings. Please try again.
           </div>
         ) : activeTab === "apps" ? (
           <div className="space-y-5">
             {/* APPS & CONTEXT TAB */}
             {/* TASKS */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CheckSquare className="h-4.5 w-4.5 text-foreground" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Tasks Sync</span>
+                  <span className="text-xs font-bold text-foreground">Tasks Sync</span>
                 </div>
                 <input
                   type="checkbox"
@@ -364,9 +364,9 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.apps.tasks.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
+                <div className="space-y-2 pt-1 border-t border-border/60">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-zinc-500">Auto-inject context:</span>
+                    <span className="text-muted-foreground">Auto-inject context:</span>
                     <input
                       type="checkbox"
                       checked={config.apps.tasks.autoSync}
@@ -375,13 +375,13 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                     />
                   </div>
                   <div className="flex items-center justify-between gap-3 text-[11px]">
-                    <span className="text-zinc-500 shrink-0">Default List:</span>
+                    <span className="text-muted-foreground shrink-0">Default List:</span>
                     <Input
                       size={1}
                       value={config.apps.tasks.defaultList}
                       onChange={(e) => handleUpdateAppText("tasks", "defaultList", e.target.value)}
                       onBlur={() => saveConfig()}
-                      className="h-6 py-0 px-2 text-[10px] bg-zinc-50 dark:bg-zinc-800 max-w-[120px]"
+                      className="h-6 py-0 px-2 text-[10px] bg-background max-w-[120px]"
                     />
                   </div>
                 </div>
@@ -389,11 +389,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             </div>
 
             {/* CALENDAR */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4.5 w-4.5 text-foreground" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Calendar Agenda</span>
+                  <span className="text-xs font-bold text-foreground">Calendar Agenda</span>
                 </div>
                 <input
                   type="checkbox"
@@ -403,15 +403,15 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.apps.calendar.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
+                <div className="space-y-2 pt-1 border-t border-border/60">
                   <div className="flex items-center justify-between gap-3 text-[11px]">
-                    <span className="text-zinc-500">Sync Interval (mins):</span>
+                    <span className="text-muted-foreground">Sync Interval (mins):</span>
                     <Input
                       type="number"
                       value={config.apps.calendar.syncInterval}
                       onChange={(e) => handleUpdateAppText("calendar", "syncInterval", parseInt(e.target.value) || 30)}
                       onBlur={() => saveConfig()}
-                      className="h-6 py-0 px-2 text-[10px] bg-zinc-50 dark:bg-zinc-800 max-w-[80px]"
+                      className="h-6 py-0 px-2 text-[10px] bg-background max-w-[80px]"
                     />
                   </div>
                 </div>
@@ -419,11 +419,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             </div>
 
             {/* EMAIL */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4.5 w-4.5 text-foreground" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Email Gateway</span>
+                  <span className="text-xs font-bold text-foreground">Email Gateway</span>
                 </div>
                 <input
                   type="checkbox"
@@ -433,9 +433,9 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.apps.email.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
+                <div className="space-y-2 pt-1 border-t border-border/60">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-zinc-500">Auto-draft replies:</span>
+                    <span className="text-muted-foreground">Auto-draft replies:</span>
                     <input
                       type="checkbox"
                       checked={config.apps.email.autoDraft}
@@ -448,11 +448,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             </div>
 
             {/* GALLERY */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FolderHeart className="h-4.5 w-4.5 text-foreground" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Gallery &amp; Docs</span>
+                  <span className="text-xs font-bold text-foreground">Gallery &amp; Docs</span>
                 </div>
                 <input
                   type="checkbox"
@@ -462,15 +462,15 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.apps.gallery.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
+                <div className="space-y-2 pt-1 border-t border-border/60">
                   <div className="flex items-center justify-between gap-3 text-[11px]">
-                    <span className="text-zinc-500">Max File Size (MB):</span>
+                    <span className="text-muted-foreground">Max File Size (MB):</span>
                     <Input
                       type="number"
                       value={config.apps.gallery.maxFileSize}
                       onChange={(e) => handleUpdateAppText("gallery", "maxFileSize", parseInt(e.target.value) || 5)}
                       onBlur={() => saveConfig()}
-                      className="h-6 py-0 px-2 text-[10px] bg-zinc-50 dark:bg-zinc-800 max-w-[80px]"
+                      className="h-6 py-0 px-2 text-[10px] bg-background max-w-[80px]"
                     />
                   </div>
                 </div>
@@ -478,11 +478,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             </div>
 
             {/* NOTES */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="h-4.5 w-4.5 text-foreground" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Notes &amp; Notion</span>
+                  <span className="text-xs font-bold text-foreground">Notes &amp; Notion</span>
                 </div>
                 <input
                   type="checkbox"
@@ -492,9 +492,9 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.apps.notes.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+                <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                   <div className="flex items-center justify-between">
-                    <span className="text-zinc-500">Notion Workspace Sync:</span>
+                    <span className="text-muted-foreground">Notion Workspace Sync:</span>
                     <input
                       type="checkbox"
                       checked={config.apps.notes.notionSync}
@@ -503,7 +503,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-zinc-500">Google Keep Sync:</span>
+                    <span className="text-muted-foreground">Google Keep Sync:</span>
                     <input
                       type="checkbox"
                       checked={config.apps.notes.keepSync}
@@ -520,14 +520,14 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             {/* AGENT EXTENSIONS TAB (Skills, MCP, LSP, ACP) */}
             {/* SKILLS */}
             <div className="space-y-3">
-              <h4 className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+              <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                 <Cpu className="h-3.5 w-3.5 text-primary" /> Custom Skills
               </h4>
               <div className="space-y-2">
                 {config.skills.map((s: any) => (
-                  <div key={s.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/20 p-3 flex flex-col gap-2">
+                  <div key={s.id} className="rounded-lg border border-border bg-card shadow-2xs p-3 flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{s.name}</span>
+                      <span className="text-xs font-bold text-foreground">{s.name}</span>
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
@@ -543,8 +543,8 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                         </button>
                       </div>
                     </div>
-                    <p className="text-[10px] text-zinc-500">{s.description}</p>
-                    <code className="text-[9px] font-mono p-1.5 rounded bg-zinc-50 dark:bg-zinc-800/80 truncate text-zinc-600 dark:text-zinc-400 border border-zinc-150 dark:border-zinc-800">
+                    <p className="text-[10px] text-muted-foreground">{s.description}</p>
+                    <code className="text-[9px] font-mono p-1.5 rounded bg-muted/50 truncate text-muted-foreground border border-border">
                       {s.systemPrompt}
                     </code>
                   </div>
@@ -552,25 +552,25 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
               </div>
 
               {/* Add Skill Form */}
-              <div className="rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2.5 bg-zinc-50/20 dark:bg-zinc-900/10">
-                <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">Add custom skill</p>
+              <div className="rounded-lg border border-dashed border-border p-3.5 space-y-2.5 bg-muted/20">
+                <p className="text-[10px] font-bold text-muted-foreground">Add custom skill</p>
                 <Input
                   placeholder="Skill Name (e.g. SQL Formatter)"
                   value={newSkillName}
                   onChange={(e) => setNewSkillName(e.target.value)}
-                  className="h-7 text-xs bg-white dark:bg-zinc-900"
+                  className="h-7 text-xs bg-background"
                 />
                 <Input
                   placeholder="Short Description"
                   value={newSkillDesc}
                   onChange={(e) => setNewSkillDesc(e.target.value)}
-                  className="h-7 text-xs bg-white dark:bg-zinc-900"
+                  className="h-7 text-xs bg-background"
                 />
                 <Textarea
                   placeholder="System Prompt Instructions..."
                   value={newSkillPrompt}
                   onChange={(e) => setNewSkillPrompt(e.target.value)}
-                  className="text-xs min-h-[50px] bg-white dark:bg-zinc-900"
+                  className="text-xs min-h-[50px] bg-background"
                 />
                 <Button
                   size="sm"
@@ -587,14 +587,14 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
 
             {/* MCP PLUGINS */}
             <div className="space-y-3">
-              <h4 className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+              <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                 <Plug className="h-3.5 w-3.5 text-foreground" /> MCP Plugins (Model Context Protocol)
               </h4>
               <div className="space-y-2">
                 {config.mcp_plugins.map((m: any) => (
-                  <div key={m.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/20 p-3 flex flex-col gap-1.5">
+                  <div key={m.id} className="rounded-lg border border-border bg-card shadow-2xs p-3 flex flex-col gap-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{m.name}</span>
+                      <span className="text-xs font-bold text-foreground">{m.name}</span>
                       <button
                         onClick={() => handleDeleteMcp(m.id)}
                         className="text-muted-foreground hover:text-destructive transition-colors"
@@ -603,7 +603,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-2 text-[9px] font-mono">
-                      <span className="text-zinc-400 truncate max-w-[280px]">{m.endpoint}</span>
+                      <span className="text-muted-foreground truncate max-w-[280px]">{m.endpoint}</span>
                       <span className={cn(
                         "px-1.5 py-0.5 rounded-full font-bold",
                         m.status === "connected" ? "bg-secondary text-secondary-foreground border border-border" : "bg-muted text-muted-foreground"
@@ -616,26 +616,26 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
               </div>
 
               {/* Add MCP Plugin Form */}
-              <div className="rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 p-3.5 space-y-2.5 bg-zinc-50/20 dark:bg-zinc-900/10">
-                <p className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">Register MCP server</p>
+              <div className="rounded-lg border border-dashed border-border p-3.5 space-y-2.5 bg-muted/20">
+                <p className="text-[10px] font-bold text-muted-foreground">Register MCP server</p>
                 <Input
                   placeholder="Server Name (e.g. Postgres Server)"
                   value={newMcpName}
                   onChange={(e) => setNewMcpName(e.target.value)}
-                  className="h-7 text-xs bg-white dark:bg-zinc-900"
+                  className="h-7 text-xs bg-background"
                 />
                 <Input
                   placeholder="Endpoint URL (http://...)"
                   value={newMcpUrl}
                   onChange={(e) => setNewMcpUrl(e.target.value)}
-                  className="h-7 text-xs bg-white dark:bg-zinc-900"
+                  className="h-7 text-xs bg-background"
                 />
                 <Input
                   placeholder="Auth Token (optional)"
                   type="password"
                   value={newMcpToken}
                   onChange={(e) => setNewMcpToken(e.target.value)}
-                  className="h-7 text-xs bg-white dark:bg-zinc-900"
+                  className="h-7 text-xs bg-background"
                 />
                 <Button
                   size="sm"
@@ -651,11 +651,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <Separator />
 
             {/* LSP CONFIGURATION */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Code className="h-4.5 w-4.5 text-foreground" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">LSP (Language Server Protocol)</span>
+                  <span className="text-xs font-bold text-foreground">LSP (Language Server Protocol)</span>
                 </div>
                 <input
                   type="checkbox"
@@ -665,12 +665,12 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.lsp.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
-                  <p className="text-[10px] text-zinc-500">Activate language servers for intelligent coding assists:</p>
+                <div className="space-y-2 pt-1 border-t border-border/60">
+                  <p className="text-[10px] text-muted-foreground">Activate language servers for intelligent coding assists:</p>
                   <div className="space-y-1.5 mt-2">
                     {config.lsp.servers.map((s: any) => (
                       <div key={s.language} className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-zinc-700 dark:text-zinc-300 font-mono capitalize">{s.language}</span>
+                        <span className="font-semibold text-foreground font-mono capitalize">{s.language}</span>
                         <input
                           type="checkbox"
                           checked={s.active}
@@ -685,11 +685,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             </div>
 
             {/* ACP CONFIGURATION */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Terminal className="h-4.5 w-4.5 text-zinc-600 dark:text-zinc-400" />
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">ACP (Agentic Copilot Protocols)</span>
+                  <Terminal className="h-4.5 w-4.5 text-muted-foreground" />
+                  <span className="text-xs font-bold text-foreground">ACP (Agentic Copilot Protocols)</span>
                 </div>
                 <input
                   type="checkbox"
@@ -699,9 +699,9 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                 />
               </div>
               {config.acp.enabled && (
-                <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+                <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-zinc-500">Trigger Delay (ms):</span>
+                    <span className="text-muted-foreground">Trigger Delay (ms):</span>
                     <Input
                       type="number"
                       value={config.acp.triggerDelay}
@@ -713,11 +713,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                         setConfig(updated);
                       }}
                       onBlur={() => saveConfig()}
-                      className="h-6 py-0 px-2 text-[10px] bg-zinc-50 dark:bg-zinc-800 max-w-[85px]"
+                      className="h-6 py-0 px-2 text-[10px] bg-background max-w-[85px]"
                     />
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-zinc-500">Context Length:</span>
+                    <span className="text-muted-foreground">Context Length:</span>
                     <Input
                       type="number"
                       value={config.acp.contextLength}
@@ -729,7 +729,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                         setConfig(updated);
                       }}
                       onBlur={() => saveConfig()}
-                      className="h-6 py-0 px-2 text-[10px] bg-zinc-50 dark:bg-zinc-800 max-w-[85px]"
+                      className="h-6 py-0 px-2 text-[10px] bg-background max-w-[85px]"
                     />
                   </div>
                 </div>
@@ -740,11 +740,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
           <div className="space-y-5">
             {/* EXPORT & INTEGRATION HUB TAB */}
             {/* SLACK */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-foreground">#</span>
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Slack Webhook</span>
+                  <span className="text-xs font-bold text-foreground">Slack Webhook</span>
                 </div>
                 <input
                   type="checkbox"
@@ -757,33 +757,33 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   className="accent-primary h-3.5 w-3.5 rounded"
                 />
               </div>
-              <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+              <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                 <Input
                   placeholder="https://hooks.slack.com/services/..."
                   value={config.slack?.webhookUrl || ""}
                   onChange={(e) => setConfig({ ...config, slack: { ...config.slack, webhookUrl: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-zinc-500">Channel Name:</span>
+                  <span className="text-muted-foreground">Channel Name:</span>
                   <Input
                     placeholder="#research-reports"
                     value={config.slack?.channelName || ""}
                     onChange={(e) => setConfig({ ...config, slack: { ...config.slack, channelName: e.target.value } })}
                     onBlur={() => saveConfig()}
-                    className="h-6 text-[10px] bg-zinc-50 dark:bg-zinc-800 max-w-[150px]"
+                    className="h-6 text-[10px] bg-background max-w-[150px]"
                   />
                 </div>
               </div>
             </div>
 
             {/* TEAMS */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-foreground">T</span>
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Microsoft Teams</span>
+                  <span className="text-xs font-bold text-foreground">Microsoft Teams</span>
                 </div>
                 <input
                   type="checkbox"
@@ -796,23 +796,23 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   className="accent-primary h-3.5 w-3.5 rounded"
                 />
               </div>
-              <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+              <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                 <Input
                   placeholder="https://outlook.office.com/webhook/..."
                   value={config.teams?.webhookUrl || ""}
                   onChange={(e) => setConfig({ ...config, teams: { ...config.teams, webhookUrl: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
               </div>
             </div>
 
             {/* NOTION */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs text-zinc-800 dark:text-zinc-200">N</span>
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Notion Workspace</span>
+                  <span className="font-bold text-xs text-foreground">N</span>
+                  <span className="text-xs font-bold text-foreground">Notion Workspace</span>
                 </div>
                 <input
                   type="checkbox"
@@ -825,31 +825,31 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   className="accent-primary h-3.5 w-3.5 rounded"
                 />
               </div>
-              <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+              <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                 <Input
                   type="password"
                   placeholder="Notion Integration Secret (secret_...)"
                   value={config.notion?.apiKey || ""}
                   onChange={(e) => setConfig({ ...config, notion: { ...config.notion, apiKey: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
                 <Input
                   placeholder="Parent Page ID or Database ID"
                   value={config.notion?.parentPageId || ""}
                   onChange={(e) => setConfig({ ...config, notion: { ...config.notion, parentPageId: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
               </div>
             </div>
 
             {/* CONFLUENCE */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-foreground">C</span>
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Confluence Wiki</span>
+                  <span className="text-xs font-bold text-foreground">Confluence Wiki</span>
                 </div>
                 <input
                   type="checkbox"
@@ -862,13 +862,13 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   className="accent-primary h-3.5 w-3.5 rounded"
                 />
               </div>
-              <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+              <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                 <Input
                   placeholder="Domain (e.g. company.atlassian.net)"
                   value={config.confluence?.domain || ""}
                   onChange={(e) => setConfig({ ...config, confluence: { ...config.confluence, domain: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <Input
@@ -876,14 +876,14 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                     value={config.confluence?.email || ""}
                     onChange={(e) => setConfig({ ...config, confluence: { ...config.confluence, email: e.target.value } })}
                     onBlur={() => saveConfig()}
-                    className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                    className="h-7 text-[11px] bg-background"
                   />
                   <Input
                     placeholder="Space Key (e.g. RESEARCH)"
                     value={config.confluence?.spaceKey || ""}
                     onChange={(e) => setConfig({ ...config, confluence: { ...config.confluence, spaceKey: e.target.value } })}
                     onBlur={() => saveConfig()}
-                    className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                    className="h-7 text-[11px] bg-background"
                   />
                 </div>
                 <Input
@@ -892,17 +892,17 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   value={config.confluence?.apiToken || ""}
                   onChange={(e) => setConfig({ ...config, confluence: { ...config.confluence, apiToken: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
               </div>
             </div>
 
             {/* JIRA */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-foreground">J</span>
-                  <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Jira Integration</span>
+                  <span className="text-xs font-bold text-foreground">Jira Integration</span>
                 </div>
                 <input
                   type="checkbox"
@@ -915,13 +915,13 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   className="accent-primary h-3.5 w-3.5 rounded"
                 />
               </div>
-              <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+              <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                 <Input
                   placeholder="Domain (e.g. company.atlassian.net)"
                   value={config.jira?.domain || ""}
                   onChange={(e) => setConfig({ ...config, jira: { ...config.jira, domain: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <Input
@@ -929,14 +929,14 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                     value={config.jira?.email || ""}
                     onChange={(e) => setConfig({ ...config, jira: { ...config.jira, email: e.target.value } })}
                     onBlur={() => saveConfig()}
-                    className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                    className="h-7 text-[11px] bg-background"
                   />
                   <Input
                     placeholder="Project Key (e.g. AI)"
                     value={config.jira?.projectKey || ""}
                     onChange={(e) => setConfig({ ...config, jira: { ...config.jira, projectKey: e.target.value } })}
                     onBlur={() => saveConfig()}
-                    className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                    className="h-7 text-[11px] bg-background"
                   />
                 </div>
                 <Input
@@ -945,28 +945,28 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                   value={config.jira?.apiToken || ""}
                   onChange={(e) => setConfig({ ...config, jira: { ...config.jira, apiToken: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
               </div>
             </div>
 
             {/* EXPORT BRANDING */}
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
-              <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">PDF &amp; DOCX Branding</span>
-              <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 text-[11px]">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-2xs p-4 space-y-3">
+              <span className="text-xs font-bold text-foreground">PDF &amp; DOCX Branding</span>
+              <div className="space-y-2 pt-1 border-t border-border/60 text-[11px]">
                 <Input
                   placeholder="Company Name (e.g. TriVisionX Enterprise)"
                   value={config.export?.companyName || ""}
                   onChange={(e) => setConfig({ ...config, export: { ...config.export, companyName: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
                 <Input
                   placeholder="Footer Disclaimer Text"
                   value={config.export?.footerText || ""}
                   onChange={(e) => setConfig({ ...config, export: { ...config.export, footerText: e.target.value } })}
                   onBlur={() => saveConfig()}
-                  className="h-7 text-[11px] bg-zinc-50 dark:bg-zinc-800"
+                  className="h-7 text-[11px] bg-background"
                 />
               </div>
             </div>
@@ -976,8 +976,8 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
       </div>
 
       {/* Footer */}
-      <div className="px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 flex items-center justify-between">
-        <span className="text-[10px] text-zinc-400">Settings auto-save and sync to MongoDB.</span>
+      <div className="px-5 py-3 border-t border-border bg-muted/30 flex items-center justify-between">
+        <span className="text-[10px] text-muted-foreground">Settings auto-save and sync to MongoDB.</span>
         <Button
           onClick={() => saveConfig()}
           disabled={isSaving}

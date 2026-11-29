@@ -73,7 +73,7 @@ interface SparklesTextProps {
   sparklesCount?: number
 
   /**
-   * @default "{first: 'currentColor', second: 'hsl(var(--muted-foreground))'}"
+   * @default "{first: 'currentColor', second: 'var(--muted-foreground)'}"
    * @type string
    * @description
    * The colors of the sparkles
@@ -86,7 +86,7 @@ interface SparklesTextProps {
 
 export const SparklesText: React.FC<SparklesTextProps> = ({
   children,
-  colors = { first: "currentColor", second: "hsl(var(--muted-foreground))" },
+  colors = { first: "currentColor", second: "var(--muted-foreground)" },
   className,
   sparklesCount = 10,
   ...props

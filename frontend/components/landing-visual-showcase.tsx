@@ -101,44 +101,40 @@ export function LandingVisualShowcase() {
             <div className="flex items-center gap-1.5 p-1 bg-muted rounded-xl border border-border">
               <button
                 onClick={() => setActiveTab("throughput")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "throughput"
-                    ? "bg-background text-foreground border border-border shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "throughput"
+                  ? "bg-background text-foreground border border-border shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
                 Throughput
               </button>
               <button
                 onClick={() => setActiveTab("vectors")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "vectors"
-                    ? "bg-background text-foreground border border-border shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "vectors"
+                  ? "bg-background text-foreground border border-border shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 <Database className="w-3.5 h-3.5" />
                 Vector RAG
               </button>
               <button
                 onClick={() => setActiveTab("routing")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "routing"
-                    ? "bg-background text-foreground border border-border shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "routing"
+                  ? "bg-background text-foreground border border-border shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 <Cpu className="w-3.5 h-3.5" />
                 LLM Gateways
               </button>
               <button
                 onClick={() => setActiveTab("nodes")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
-                  activeTab === "nodes"
-                    ? "bg-background text-foreground border border-border shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "nodes"
+                  ? "bg-background text-foreground border border-border shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                  }`}
               >
                 <GitBranch className="w-3.5 h-3.5" />
                 Node Topology
@@ -148,11 +144,10 @@ export function LandingVisualShowcase() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsLive(!isLive)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
-                  isLive
-                    ? "bg-secondary text-secondary-foreground border-border"
-                    : "bg-muted text-muted-foreground border-border"
-                }`}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${isLive
+                  ? "bg-secondary text-secondary-foreground border-border"
+                  : "bg-muted text-muted-foreground border-border"
+                  }`}
               >
                 <span className={`w-2 h-2 rounded-full ${isLive ? "bg-foreground animate-ping" : "bg-muted-foreground"}`} />
                 {isLive ? "SIMULATED PREVIEW" : "PAUSED"}
@@ -162,7 +157,7 @@ export function LandingVisualShowcase() {
 
           {/* Main Content Area */}
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
-            
+
             {/* LEFT SIDE: Frosted Glass Panel */}
             <div className="lg:col-span-4 relative p-6 bg-card/80 backdrop-blur-2xl border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between z-20">
               {/* Decorative side glowing beam line */}
@@ -281,14 +276,14 @@ export function LandingVisualShowcase() {
                       <svg viewBox="0 0 500 150" className="w-full h-full text-foreground overflow-visible">
                         <defs>
                           <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="hsl(var(--foreground))" stopOpacity="0.25" />
-                            <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="0.0" />
+                            <stop offset="0%" stopColor="var(--foreground)" stopOpacity="0.25" />
+                            <stop offset="100%" stopColor="var(--foreground)" stopOpacity="0.0" />
                           </linearGradient>
                         </defs>
                         {/* Grid lines */}
-                        <line x1="0" y1="30" x2="500" y2="30" stroke="hsl(var(--border))" strokeDasharray="4 4" />
-                        <line x1="0" y1="75" x2="500" y2="75" stroke="hsl(var(--border))" strokeDasharray="4 4" />
-                        <line x1="0" y1="120" x2="500" y2="120" stroke="hsl(var(--border))" strokeDasharray="4 4" />
+                        <line x1="0" y1="30" x2="500" y2="30" stroke="var(--border)" strokeDasharray="4 4" />
+                        <line x1="0" y1="75" x2="500" y2="75" stroke="var(--border)" strokeDasharray="4 4" />
+                        <line x1="0" y1="120" x2="500" y2="120" stroke="var(--border)" strokeDasharray="4 4" />
 
                         {/* Area under curve */}
                         <path
@@ -299,7 +294,7 @@ export function LandingVisualShowcase() {
                         <motion.path
                           d="M 0 120 Q 70 40 140 80 T 280 50 T 420 90 T 500 30"
                           fill="none"
-                          stroke="hsl(var(--foreground))"
+                          stroke="var(--foreground)"
                           strokeWidth="3"
                           initial={{ pathLength: 0 }}
                           animate={{ pathLength: 1 }}
@@ -307,10 +302,10 @@ export function LandingVisualShowcase() {
                         />
 
                         {/* Data points with pulse */}
-                        <circle cx="140" cy="80" r="5" fill="hsl(var(--foreground))" fillOpacity="0.8" />
-                        <circle cx="280" cy="50" r="5" fill="hsl(var(--foreground))" fillOpacity="0.85" />
-                        <circle cx="420" cy="90" r="5" fill="hsl(var(--foreground))" fillOpacity="0.9" />
-                        <circle cx="500" cy="30" r="6" fill="hsl(var(--foreground))" className="animate-ping" />
+                        <circle cx="140" cy="80" r="5" fill="var(--foreground)" fillOpacity="0.8" />
+                        <circle cx="280" cy="50" r="5" fill="var(--foreground)" fillOpacity="0.85" />
+                        <circle cx="420" cy="90" r="5" fill="var(--foreground)" fillOpacity="0.9" />
+                        <circle cx="500" cy="30" r="6" fill="var(--foreground)" className="animate-ping" />
                       </svg>
 
                       {/* Floating tooltip preview */}

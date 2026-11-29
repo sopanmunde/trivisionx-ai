@@ -952,7 +952,7 @@ export default function AIAssistantUI({ isDemo = false }) {
 
   if (!isMounted) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-white dark:bg-zinc-950">
+      <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );

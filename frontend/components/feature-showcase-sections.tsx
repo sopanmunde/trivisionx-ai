@@ -32,11 +32,11 @@ const TELEMETRY_DATA = [
 const chartConfig = {
   latency: {
     label: "Stage Latency (ms)",
-    color: "hsl(var(--foreground))",
+    color: "var(--foreground)",
   },
   coherence: {
     label: "Citation Grounding Index (%)",
-    color: "hsl(var(--muted-foreground))",
+    color: "var(--muted-foreground)",
   },
 } satisfies ChartConfig;
 
@@ -202,11 +202,10 @@ export function FeatureShowcaseSections() {
                     key={pillar.id}
                     type="button"
                     onClick={() => setActivePillar(pillar.id)}
-                    className={`relative px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer ${
-                      isActive
-                        ? "text-primary-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    }`}
+                    className={`relative px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer ${isActive
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      }`}
                   >
                     {isActive && (
                       <motion.span
@@ -283,8 +282,8 @@ export function FeatureShowcaseSections() {
                       <AreaChart data={TELEMETRY_DATA} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                         <defs>
                           <linearGradient id="fillLatency" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="hsl(var(--foreground))" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="hsl(var(--foreground))" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor="var(--foreground)" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="var(--foreground)" stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-border/60" />
@@ -305,7 +304,7 @@ export function FeatureShowcaseSections() {
                         <Area
                           type="monotone"
                           dataKey="latency"
-                          stroke="hsl(var(--foreground))"
+                          stroke="var(--foreground)"
                           strokeWidth={2}
                           fill="url(#fillLatency)"
                         />

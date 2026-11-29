@@ -345,7 +345,7 @@ export function NotesDashboard() {
       <div className="flex h-full flex-col overflow-y-auto bg-background p-4 md:p-6 space-y-5 lg:space-y-6">
 
         {/* ─── Brain Dashboard Style Top Visual Telemetry Banner ─── */}
-        <div className="dashboard-3d-card flex flex-col gap-3 p-4.5 shrink-0 relative transition-all duration-300">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4.5 shrink-0 relative transition-colors">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
@@ -366,51 +366,51 @@ export function NotesDashboard() {
               </div>
             </div>
 
-              <div className="flex items-center gap-2">
-                <div className="flex items-center rounded-xl border border-border bg-muted/30 p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("grid")}
-                    title="Card View"
-                    className={cn(
-                      "h-7.5 px-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
-                      viewMode === "grid" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <LayoutGrid className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("table")}
-                    title="Table View"
-                    className={cn(
-                      "h-7.5 px-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
-                      viewMode === "table" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <List className="size-3.5" />
-                  </button>
-                </div>
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowVisuals(!showVisuals)}
-                  className="h-8.5 text-xs font-semibold border-border hover:bg-muted gap-1.5 px-3 rounded-xl transition-all shadow-xs"
+            <div className="flex items-center gap-2">
+              <div className="flex items-center rounded-xl border border-border bg-muted/30 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  title="Card View"
+                  className={cn(
+                    "h-7.5 px-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
+                    viewMode === "grid" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  <Cpu className="size-3.5" />
-                  <span>{showVisuals ? "Hide Analytics" : "Show Analytics"}</span>
-                </Button>
-
-                <Button
-                  size="sm"
-                  onClick={() => setIsNewNoteOpen(true)}
-                  className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all hover:scale-102"
+                  <LayoutGrid className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  title="Table View"
+                  className={cn(
+                    "h-7.5 px-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
+                    viewMode === "table" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  <Plus className="size-3.5" />
-                  <span>New Note</span>
-                </Button>
+                  <List className="size-3.5" />
+                </button>
               </div>
+
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowVisuals(!showVisuals)}
+                className="h-8.5 text-xs font-semibold border-border hover:bg-muted gap-1.5 px-3 rounded-xl transition-all shadow-xs"
+              >
+                <Cpu className="size-3.5" />
+                <span>{showVisuals ? "Hide Analytics" : "Show Analytics"}</span>
+              </Button>
+
+              <Button
+                size="sm"
+                onClick={() => setIsNewNoteOpen(true)}
+                className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all hover:scale-102"
+              >
+                <Plus className="size-3.5" />
+                <span>New Note</span>
+              </Button>
+            </div>
           </div>
 
           {/* Visual Analytics Telemetry Bar */}
@@ -495,7 +495,7 @@ export function NotesDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 flex-1 min-h-0">
 
           {/* CONTAINER 1: LEFT NOTES LIBRARY SIDEBAR (Width 4/12) */}
-          <div className="dashboard-3d-card lg:col-span-4 flex flex-col min-h-[500px] overflow-hidden">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-4 flex flex-col min-h-[500px] overflow-hidden">
             {/* Header search & create buttons */}
             <div className="p-4 border-b border-border/60 space-y-3 shrink-0">
               <div className="flex items-center justify-between">
@@ -660,7 +660,7 @@ export function NotesDashboard() {
           </div>
 
           {/* CONTAINER 2: RIGHT WORKSPACE CONTAINER CARD (Width 8/12) */}
-          <div className="dashboard-3d-container lg:col-span-8 flex flex-col min-h-[500px] overflow-hidden p-6">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-8 flex flex-col min-h-[500px] overflow-hidden p-6">
 
             {/* Main workspace view */}
             {isNewNoteOpen ? (

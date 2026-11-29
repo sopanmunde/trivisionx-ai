@@ -339,7 +339,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
   return (
     <div className="flex-1 overflow-y-auto bg-background text-foreground min-h-screen pb-16">
       {/* Radial ambient glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.03),transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_3%,transparent),transparent_60%)] pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-6 py-8 lg:px-8 space-y-8">
         {/* Top Header & Metrics Banner */}
@@ -386,7 +386,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
 
         {/* Metric Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Connected Providers</p>
@@ -398,7 +398,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
             </CardContent>
           </Card>
 
-          <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Custom Agent Skills</p>
@@ -410,7 +410,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
             </CardContent>
           </Card>
 
-          <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Vector Store RAG</p>
@@ -428,7 +428,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
             </CardContent>
           </Card>
 
-          <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">MCP Protocol Servers</p>

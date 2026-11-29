@@ -138,7 +138,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
         if (p.modelSettings) setModelSettings(p.modelSettings)
         if (p.notifications) setNotifications(p.notifications)
       }
-    } catch {}
+    } catch { }
   }, [])
 
   const handleAddKey = async () => {
@@ -239,7 +239,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
           "trivisionx_ui_prefs",
           JSON.stringify({ compactDensity, modelSettings, notifications })
         )
-      } catch {}
+      } catch { }
 
       toast.success("Settings saved to your account", {
         description: "Profile, preferences, and integrations have been updated.",
@@ -252,99 +252,177 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
   }
 
   return (
-    <div className="relative flex-1 overflow-y-auto bg-background p-6 font-sans">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Dashboard Sub-Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-1">
-              {onNavigateToChat && (
-                <button
-                  onClick={onNavigateToChat}
-                  className="hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  Back to Assistant
-                </button>
-              )}
-              {onNavigateToChat && <span>/</span>}
-              <span className="text-foreground font-semibold">Dashboard Settings</span>
+    <div className="relative flex-1 overflow-y-auto bg-background p-4 md:p-6 font-sans">
+      <div className="max-w-6xl mx-auto space-y-5 lg:space-y-6">
+        {/* Top Command Header Container */}
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-4 p-4.5 sm:p-5 relative">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
+                <Shield className="size-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground mb-1">
+                  {onNavigateToChat && (
+                    <button
+                      onClick={onNavigateToChat}
+                      className="hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      Back to Assistant
+                    </button>
+                  )}
+                  {onNavigateToChat && <span>/</span>}
+                  <span className="text-foreground font-semibold">Dashboard Settings</span>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg sm:text-xl font-extrabold text-foreground tracking-tight">
+                    System &amp; Workspace Preferences
+                  </h1>
+                  <Badge variant="outline" className="text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider bg-muted/60 border-border text-muted-foreground">
+                    v2.6 Vault
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Manage your personal profile, model API keys, security policies, and workspace notifications.
+                </p>
+              </div>
             </div>
-            <h1 className="text-2xl font-extrabold text-foreground tracking-tight">
-              System & Workspace Preferences
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Manage your personal profile, model API keys, security policies, and workspace notifications.
-            </p>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Button
+                variant="default"
+                size="sm"
+                disabled={isSaving}
+                onClick={handleSaveSettings}
+                className="gap-2 font-semibold shadow-xs h-9 px-3.5 text-xs rounded-xl cursor-pointer"
+              >
+                {isSaving ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>{isSaving ? "Saving..." : "Save Changes"}</span>
+              </Button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Button
-              variant="default"
-              size="sm"
-              disabled={isSaving}
-              onClick={handleSaveSettings}
-              className="gap-2 font-semibold shadow-xs h-8 text-xs"
-            >
-              {isSaving ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Save className="w-3.5 h-3.5" />
-              )}
-              <span>{isSaving ? "Saving..." : "Save Changes"}</span>
-            </Button>
+          {/* 4-Column Quick Status Ribbon */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-border/50 select-none">
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
+                  <User className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Account Plan</span>
+                  <span className="text-xs font-bold text-foreground truncate block">{profile.plan} Tier</span>
+                </div>
+              </div>
+              <Badge variant="outline" className="text-[9px] font-mono bg-secondary text-secondary-foreground border-border shrink-0">
+                {profile.emailVerified ? "Verified" : "Active"}
+              </Badge>
+            </div>
+
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
+                  <Palette className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Interface Theme</span>
+                  <span className="text-xs font-bold text-foreground capitalize truncate block">{theme || "system"} mode</span>
+                </div>
+              </div>
+              <Badge variant="outline" className="text-[9px] font-mono bg-muted text-muted-foreground border-border shrink-0">
+                {compactDensity ? "Compact" : "Default"}
+              </Badge>
+            </div>
+
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
+                  <Key className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">BYOK Key Vault</span>
+                  <span className="text-xs font-bold text-foreground truncate block">{storedKeys.length} stored keys</span>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground truncate max-w-[78px]">{modelSettings.defaultModel}</span>
+            </div>
+
+            <div className="rounded-lg border border-border bg-muted/40 p-3 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
+                  <Zap className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Telemetry Calls</span>
+                  <span className="text-xs font-bold text-foreground truncate block">{usageStats.totalRequests.toLocaleString()} runs</span>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground">{usageStats.docCount} docs</span>
+            </div>
           </div>
         </div>
 
-        {/* Main Settings Body Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Sub-Navigation Sidebar (Left) */}
-          <div className="lg:col-span-3">
-            <Card className="p-2 border-border bg-card">
-              <nav className="space-y-1 font-mono text-xs">
-                {[
-                  { id: "profile", label: "Profile & Account", icon: User },
-                  { id: "appearance", label: "Appearance", icon: Palette },
-                  { id: "models", label: "API Keys & Models", icon: Key },
-                  { id: "security", label: "Security & Auth", icon: Shield },
-                  { id: "integrations", label: "Integrations & Webhooks", icon: Zap },
-                  { id: "billing", label: "Billing & Plan", icon: CreditCard },
-                  { id: "notifications", label: "Notifications", icon: Bell },
-                ].map((item) => {
-                  const Icon = item.icon
-                  const isActive = activeTab === item.id
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id as SettingsTab)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition-all ${
-                        isActive
-                          ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                          : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </Card>
-          </div>
+        {/* Main Settings Workspace Container */}
+        <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-xs p-4 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Sub-Navigation Sidebar Container (Left) */}
+            <div className="lg:col-span-3">
+              <Card className="p-2.5 gap-2">
+                <div className="px-2.5 pb-2 mb-1.5 border-b border-border/60 flex items-center justify-between">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                    Modules
+                  </span>
+                  <span className="text-[10px] font-mono text-muted-foreground">7 sections</span>
+                </div>
+                <nav className="space-y-1 font-mono text-xs">
+                  {[
+                    { id: "profile", label: "Profile & Account", icon: User },
+                    { id: "appearance", label: "Appearance", icon: Palette },
+                    { id: "models", label: "API Keys & Models", icon: Key },
+                    { id: "security", label: "Security & Auth", icon: Shield },
+                    { id: "integrations", label: "Integrations & Webhooks", icon: Zap },
+                    { id: "billing", label: "Billing & Plan", icon: CreditCard },
+                    { id: "notifications", label: "Notifications", icon: Bell },
+                  ].map((item) => {
+                    const Icon = item.icon
+                    const isActive = activeTab === item.id
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setActiveTab(item.id as SettingsTab)}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                            : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </Card>
+            </div>
 
-          {/* Settings Content Area (Right) */}
-          <div className="lg:col-span-9 space-y-6">
-            {/* 1. Profile Tab */}
-            {activeTab === "profile" && (
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-bold">Profile & Account Settings</CardTitle>
-                  <CardDescription className="text-xs">
-                    Update your workspace display identity, avatar, and contact email.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center gap-4 border-b border-border pb-4">
+            {/* Settings Content Area (Right) */}
+            <div className="lg:col-span-9 space-y-6">
+              {/* 1. Profile Tab */}
+              {activeTab === "profile" && (
+                <Card>
+                  <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
+                    <CardTitle className="text-base font-bold">Profile &amp; Account Settings</CardTitle>
+                    <CardDescription className="text-xs">
+                      Update your workspace display identity, avatar, and contact email.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4 pt-5">
+                    <div className="rounded-lg border border-border bg-muted/40 flex items-center gap-4 p-3.5">
                     <div className="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center text-lg font-bold border border-border shadow-xs">
                       {((profile.firstName?.[0] || "") + (profile.lastName?.[0] || "")).toUpperCase() || profile.username?.[0]?.toUpperCase() || "U"}
                     </div>
@@ -431,13 +509,13 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
             {/* 2. Appearance Tab */}
             {activeTab === "appearance" && (
               <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-bold">Appearance & Theme</CardTitle>
+                <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
+                  <CardTitle className="text-base font-bold">Appearance &amp; Theme</CardTitle>
                   <CardDescription className="text-xs">
                     Customize your dashboard interface theme, density, and animation preferences.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 pt-5">
                   <div className="space-y-2">
                     <Label className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
                       Color Theme Mode
@@ -451,13 +529,13 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                         const Icon = t.icon
                         const isActive = theme === t.id
                         return (
-                          <Card
+                          <div
                             key={t.id}
                             onClick={() => setTheme(t.id)}
-                            className={`p-3.5 cursor-pointer transition-all border ${
+                            className={`rounded-lg border p-3.5 cursor-pointer transition-all ${
                               isActive
                                 ? "border-primary ring-1 ring-ring bg-accent/30"
-                                : "border-border hover:border-accent-foreground/30"
+                                : "border-border bg-muted/40 hover:border-foreground/30"
                             }`}
                           >
                             <div className="flex items-center justify-between mb-1.5">
@@ -466,7 +544,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                             </div>
                             <h5 className="font-bold text-xs text-foreground">{t.label}</h5>
                             <p className="text-[10px] text-muted-foreground mt-0.5">{t.desc}</p>
-                          </Card>
+                          </div>
                         );
                       })}
                     </div>
@@ -474,14 +552,12 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
 
                   <Separator />
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-semibold text-xs text-foreground">Compact Density</h4>
-                        <p className="text-[11px] text-muted-foreground">Reduce panel spacing for high-density monitoring displays.</p>
-                      </div>
-                      <Switch checked={compactDensity} onCheckedChange={setCompactDensity} />
+                  <div className="rounded-lg border border-border bg-muted/40 p-3.5 flex items-center justify-between">
+                    <div>
+                      <h4 className="font-semibold text-xs text-foreground">Compact Density</h4>
+                      <p className="text-[11px] text-muted-foreground">Reduce panel spacing for high-density monitoring displays.</p>
                     </div>
+                    <Switch checked={compactDensity} onCheckedChange={setCompactDensity} />
                   </div>
                 </CardContent>
               </Card>
@@ -490,17 +566,17 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
             {/* 3. API Keys & Models Tab */}
             {activeTab === "models" && (
               <Card>
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
                   <CardTitle className="text-base font-bold">Encrypted BYOK Provider Keys</CardTitle>
                   <CardDescription className="text-xs">
                     Manage stored provider API credentials (encrypted on backend, returned masked).
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 pt-5">
                   {storedKeys.length > 0 ? (
                     <div className="space-y-2">
                       {storedKeys.map((k) => (
-                        <div key={k.id} className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-3.5 py-2.5 text-xs">
+                        <div key={k.id} className="rounded-lg border border-border bg-muted/40 flex items-center justify-between px-3.5 py-2.5 text-xs">
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-foreground">{k.label}</span>
@@ -520,12 +596,12 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                       ))}
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                    <div className="rounded-lg border border-dashed border-border bg-muted/20 p-4 text-center text-xs text-muted-foreground">
                       No custom API keys stored yet. Add one below to override backend default environment keys.
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2 border-t border-border">
+                  <div className="rounded-lg border border-border bg-muted/40 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <Input
                       value={newKeyProvider}
                       onChange={(e) => setNewKeyProvider(e.target.value)}
@@ -591,14 +667,14 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
             {/* 4. Security Tab */}
             {activeTab === "security" && (
               <Card>
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
                   <CardTitle className="text-base font-bold">Security &amp; Authentication Status</CardTitle>
                   <CardDescription className="text-xs">
                     Account verification and active browser session details.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                <CardContent className="space-y-4 pt-5">
+                  <div className="rounded-lg border border-border bg-muted/40 flex items-center justify-between p-3.5">
                     <div>
                       <h4 className="font-semibold text-xs text-foreground">Authentication Provider</h4>
                       <p className="text-[11px] text-muted-foreground capitalize">{profile.authProvider} sign-in</p>
@@ -612,7 +688,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
 
                   <div className="space-y-2">
                     <h4 className="font-semibold text-xs text-foreground">Current Browser Session</h4>
-                    <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                    <div className="rounded-lg border border-border bg-muted/40 flex items-center justify-between p-3.5">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Laptop className="w-4 h-4 text-primary shrink-0" />
                         <div className="min-w-0">
@@ -634,14 +710,14 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
             {/* 5. Integrations & Webhooks Tab */}
             {activeTab === "integrations" && (
               <Card>
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
                   <CardTitle className="text-base font-bold">Configured Export Webhooks</CardTitle>
                   <CardDescription className="text-xs">
                     Update Slack webhook settings or visit Integrations Hub for Teams, Notion, Confluence &amp; Jira.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-1 font-mono text-xs">
+                <CardContent className="space-y-4 pt-5">
+                  <div className="rounded-lg border border-border bg-muted/40 p-3.5 space-y-1 font-mono text-xs">
                     <Label htmlFor="slackUrl" className="text-xs">Slack Incoming Webhook URL</Label>
                     <Input
                       id="slackUrl"
@@ -652,7 +728,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                     />
                   </div>
 
-                  <div className="space-y-1 font-mono text-xs">
+                  <div className="rounded-lg border border-border bg-muted/40 p-3.5 space-y-1 font-mono text-xs">
                     <Label htmlFor="slackChannel" className="text-xs">Default Slack Channel</Label>
                     <Input
                       id="slackChannel"
@@ -671,14 +747,14 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
             {/* 6. Billing Tab */}
             {activeTab === "billing" && (
               <Card>
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
                   <CardTitle className="text-base font-bold">Plan &amp; Metered Workspace Usage</CardTitle>
                   <CardDescription className="text-xs">
                     Live usage totals aggregated from your MongoDB telemetry &amp; document library.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-5">
-                  <div className="p-4 rounded-xl border border-primary/30 bg-primary/5 flex flex-wrap items-center justify-between gap-4">
+                <CardContent className="space-y-5 pt-5">
+                  <div className="rounded-lg border border-primary/30 bg-muted/30 p-4 flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <Badge variant="default" className="mb-1.5 text-[9px] uppercase">{profile.plan} Plan</Badge>
                       <h3 className="font-extrabold text-lg text-foreground">BYOK Workspace</h3>
@@ -690,15 +766,15 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
-                    <div className="p-3 rounded-lg border border-border bg-muted/20">
+                    <div className="rounded-lg border border-border bg-muted/40 p-3.5">
                       <span className="text-muted-foreground block text-[10px]">Cumulative Tokens</span>
                       <span className="text-base font-bold text-foreground">{usageStats.totalTokens.toLocaleString()}</span>
                     </div>
-                    <div className="p-3 rounded-lg border border-border bg-muted/20">
+                    <div className="rounded-lg border border-border bg-muted/40 p-3.5">
                       <span className="text-muted-foreground block text-[10px]">Logged API Calls</span>
                       <span className="text-base font-bold text-foreground">{usageStats.totalRequests.toLocaleString()}</span>
                     </div>
-                    <div className="p-3 rounded-lg border border-border bg-muted/20">
+                    <div className="rounded-lg border border-border bg-muted/40 p-3.5">
                       <span className="text-muted-foreground block text-[10px]">Indexed Documents</span>
                       <span className="text-base font-bold text-foreground">{usageStats.docCount.toLocaleString()}</span>
                     </div>
@@ -710,14 +786,14 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
             {/* 7. Notifications Tab */}
             {activeTab === "notifications" && (
               <Card>
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
                   <CardTitle className="text-base font-bold">Notification Preferences</CardTitle>
                   <CardDescription className="text-xs">
                     Configure workspace alerts and Slack export notifications.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex items-center justify-between">
+                <CardContent className="space-y-3 pt-5">
+                  <div className="rounded-lg border border-border bg-muted/40 p-3.5 flex items-center justify-between">
                     <div>
                       <h4 className="font-semibold text-xs text-foreground">Calendar Email Reminders</h4>
                       <p className="text-[11px] text-muted-foreground">Dispatch scheduled event reminders when configured per calendar item.</p>
@@ -728,9 +804,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                     />
                   </div>
 
-                  <Separator />
-
-                  <div className="flex items-center justify-between">
+                  <div className="rounded-lg border border-border bg-muted/40 p-3.5 flex items-center justify-between">
                     <div>
                       <h4 className="font-semibold text-xs text-foreground">Slack Webhook Connected</h4>
                       <p className="text-[11px] text-muted-foreground">Status reflects whether a Slack Incoming Webhook URL is configured.</p>
@@ -742,6 +816,7 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                 </CardContent>
               </Card>
             )}
+            </div>
           </div>
         </div>
       </div>

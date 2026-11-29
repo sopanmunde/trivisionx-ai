@@ -61,7 +61,7 @@ interface LogItem {
 // ─── Custom 3D Card Container ────────────────
 export function DashboardCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`dashboard-3d-card p-6 flex flex-col ${className}`}>
+    <div className={`rounded-xl border border-border bg-card text-card-foreground shadow-xs p-6 flex flex-col ${className}`}>
       {children}
     </div>
   )
@@ -708,7 +708,7 @@ export function CalendarDashboard() {
 
       {/* Root Create Event Dialog Overlay */}
       <Dialog open={isAddEventOpen} onOpenChange={setIsAddEventOpen}>
-        <DialogContent className="sm:max-w-[500px] p-0 bg-card/95 text-foreground border border-border/80 rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] backdrop-blur-xl gap-0 overflow-hidden transition-all duration-300">
+        <DialogContent className="sm:max-w-[500px] p-0 bg-card text-card-foreground border border-border rounded-2xl shadow-lg gap-0 overflow-hidden">
 
           {/* Container 1: Hero Glass Header */}
           <div className="relative px-6 pt-6 pb-5 border-b border-border/60 bg-gradient-to-b from-muted/50 via-card/80 to-card overflow-hidden">
@@ -716,7 +716,7 @@ export function CalendarDashboard() {
 
             <div className="relative flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="size-11 rounded-2xl bg-gradient-to-b from-card to-muted border border-border/80 shadow-[0_4px_12px_rgba(0,0,0,0.12)] flex items-center justify-center shrink-0">
+                <div className="size-11 rounded-xl bg-muted border border-border shadow-xs flex items-center justify-center shrink-0">
                   <CalendarIcon className="size-5 text-foreground drop-shadow-xs" />
                 </div>
                 <div>
@@ -743,7 +743,7 @@ export function CalendarDashboard() {
           <div className="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto scrollbar-thin">
 
             {/* Container 2: Core Details Card */}
-            <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3.5">
               <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">
                 Event Information
               </span>
@@ -758,7 +758,7 @@ export function CalendarDashboard() {
                   placeholder="E.g., Team Sync & Architecture Review..."
                   value={newEventTitle}
                   onChange={(e) => setNewEventTitle(e.target.value)}
-                  className="text-xs h-10 bg-background/80 border-border/80 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_0_0_2px_rgba(120,80,255,0.2)] transition-all placeholder:text-muted-foreground/50 font-medium"
+                  className="text-xs h-10 bg-background border-border rounded-lg placeholder:text-muted-foreground font-medium"
                 />
               </div>
 
@@ -770,7 +770,7 @@ export function CalendarDashboard() {
                   placeholder="Meeting agenda, goals, preparation..."
                   value={newEventDescription}
                   onChange={(e) => setNewEventDescription(e.target.value)}
-                  className="text-xs bg-background/80 border-border/80 min-h-[70px] resize-none rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_0_0_2px_rgba(120,80,255,0.2)] transition-all placeholder:text-muted-foreground/50"
+                  className="text-xs bg-background border-border min-h-[70px] resize-none rounded-lg placeholder:text-muted-foreground"
                 />
               </div>
 
@@ -782,13 +782,13 @@ export function CalendarDashboard() {
                   placeholder="E.g., Google Meet URL or Room 402..."
                   value={newEventLocation}
                   onChange={(e) => setNewEventLocation(e.target.value)}
-                  className="text-xs h-9 bg-background/80 border-border/80 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] placeholder:text-muted-foreground/50"
+                  className="text-xs h-9 bg-background border-border rounded-lg placeholder:text-muted-foreground"
                 />
               </div>
             </div>
 
             {/* Container 3: Time & Schedule Card */}
-            <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3.5">
               <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">
                 Schedule & Timing
               </span>
@@ -885,7 +885,7 @@ export function CalendarDashboard() {
             </div>
 
             {/* Container 4: Color Etiquette & Notifications */}
-            <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3.5">
 
               {/* Etiquette (Colors) */}
               <div className="space-y-2">
@@ -921,7 +921,7 @@ export function CalendarDashboard() {
                   placeholder="user@trivisionx.ai (default account)"
                   value={newNotificationEmail}
                   onChange={(e) => setNewNotificationEmail(e.target.value)}
-                  className="text-xs h-9 bg-background/80 border-border/80 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] placeholder:text-muted-foreground/50"
+                  className="text-xs h-9 bg-background border-border rounded-lg placeholder:text-muted-foreground"
                 />
               </div>
 
@@ -943,7 +943,7 @@ export function CalendarDashboard() {
             <Button
               disabled={!newEventTitle.trim()}
               onClick={handleSaveNewEvent}
-              className="h-10 text-xs font-extrabold rounded-xl px-6 bg-gradient-to-b from-foreground via-foreground to-foreground/90 text-background hover:from-foreground/90 hover:to-foreground shadow-[0_6px_20px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40 disabled:hover:translate-y-0 transition-all gap-2"
+              className="h-9 text-xs font-semibold rounded-lg px-5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs disabled:opacity-40 transition-colors gap-2"
             >
               <Plus className="size-4" />
               {editingEventId ? 'Save Changes' : 'Save Event Node'}
@@ -953,7 +953,7 @@ export function CalendarDashboard() {
       </Dialog>
 
       {/* ─── Brain Dashboard Style Top Visual Telemetry Banner ─── */}
-      <div className="dashboard-3d-card flex flex-col gap-3 p-4.5 shrink-0 relative transition-all duration-300">
+      <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4.5 shrink-0 relative transition-colors">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
@@ -1085,8 +1085,8 @@ export function CalendarDashboard() {
           <div className={cn(
             "bg-card border rounded-2xl p-4 transition-all duration-300 relative",
             isAutopilotDirectivesOpen
-              ? "border-foreground/40 ring-2 ring-foreground/15 shadow-[0_12px_35px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] scale-102 z-20 animate-in fade-in-0 zoom-in-95"
-              : "border-border/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_25px_rgba(0,0,0,0.4)] hover:border-foreground/30 hover:shadow-[0_8px_28px_rgba(0,0,0,0.1)]"
+              ? "border-foreground/40 ring-2 ring-ring/20 shadow-md scale-[1.01] z-20 animate-in fade-in-0 zoom-in-95"
+              : "border-border shadow-xs hover:border-foreground/30"
           )}>
             {/* Click Trigger Header */}
             <div
@@ -1191,7 +1191,7 @@ export function CalendarDashboard() {
           </div>
 
           {/* CONTAINER 2: Quick Navigation & Date Selector */}
-          <div className="dashboard-3d-card p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
               <div className="flex items-center gap-2">
                 <CalendarIcon className="size-4 text-foreground" />
@@ -1260,7 +1260,7 @@ export function CalendarDashboard() {
         <div className="lg:col-span-8 space-y-5 flex flex-col">
 
           {/* CONTAINER 5: Toolbar & Control Ribbon */}
-          <div className="dashboard-3d-card p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
 
             <div className="flex items-center gap-2 flex-wrap">
               {/* Year Navigation Controls */}
@@ -1359,7 +1359,7 @@ export function CalendarDashboard() {
           </div>
 
           {/* CONTAINER 6: Main Calendar Display Canvas */}
-          <div className="dashboard-3d-container p-4 flex-1 overflow-hidden min-h-[520px]">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex-1 overflow-hidden min-h-[520px]">
 
             {/* Day View */}
             {currentView === 'day' && (

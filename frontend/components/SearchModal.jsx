@@ -79,26 +79,26 @@ export default function SearchPopover({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent 
+      <DialogContent
         showCloseButton={false}
         className="p-0 max-w-2xl overflow-hidden rounded-3xl border border-border/80 bg-card/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] z-[9999] gap-0 transition-all duration-300"
       >
         <DialogTitle className="sr-only">Search conversations</DialogTitle>
         <DialogDescription className="sr-only">Locate previous chats, topics, or templates in your workspace history.</DialogDescription>
-        
+
         {/* Search Header Container */}
         <div className="relative px-5 py-4 border-b border-border/60 bg-gradient-to-b from-muted/50 via-card/80 to-card flex items-center gap-3">
           <div className="size-10 rounded-2xl bg-gradient-to-b from-card to-muted border border-border/80 shadow-[0_4px_12px_rgba(0,0,0,0.12)] flex items-center justify-center shrink-0">
             <SearchIcon className="size-4 text-foreground drop-shadow-xs" />
           </div>
-          
+
           <div className="flex-1 min-w-0 relative flex items-center">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search conversations, topics, tags..."
-              className="w-full bg-background/80 text-sm font-semibold text-foreground placeholder:text-muted-foreground/60 rounded-xl px-3.5 py-2 border border-border/70 shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_0_0_2px_rgba(120,80,255,0.2)] outline-none transition-all"
+              className="w-full bg-background text-sm font-medium text-foreground placeholder:text-muted-foreground rounded-lg px-3.5 py-2 border border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
               autoFocus
             />
           </div>
@@ -112,7 +112,7 @@ export default function SearchPopover({
 
         {/* Scrollable Results Container */}
         <div className="max-h-[420px] overflow-y-auto p-4 space-y-4 scrollbar-thin">
-          
+
           {/* Quick Action Container: Start New Chat */}
           <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
             <button

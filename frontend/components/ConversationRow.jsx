@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { MoreHorizontal, Pin, Edit3, Trash2 } from "lucide-react";
@@ -68,7 +68,7 @@ export default function ConversationRow({
         )}
       >
         {active && (
-          <div className="absolute left-0 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_4px_hsl(var(--primary)/0.5)]" />
+          <div className="absolute left-0 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-xs" />
         )}
 
         <div className="min-w-0 flex-1 pl-1">

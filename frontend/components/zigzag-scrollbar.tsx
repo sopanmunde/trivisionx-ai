@@ -285,10 +285,10 @@ export function ZigZagScrollBar() {
           mainEl?.querySelector("[data-landing-sections]") ?? mainEl;
         const children = sectionsRoot
           ? Array.from(sectionsRoot.children).filter(
-              (el) =>
-                !el.hasAttribute("data-zigzag-scrollbar") &&
-                !el.hasAttribute("data-scroll-road")
-            )
+            (el) =>
+              !el.hasAttribute("data-zigzag-scrollbar") &&
+              !el.hasAttribute("data-scroll-road")
+          )
           : [];
 
         const discovered: SectionInfo[] = children.map((el, idx) => {
@@ -504,9 +504,9 @@ export function ZigZagScrollBar() {
         >
           <defs>
             <linearGradient id={gradMainId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.65" />
-              <stop offset="50%" stopColor="hsl(var(--foreground))" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="1" />
+              <stop offset="0%" stopColor="var(--muted-foreground)" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="var(--foreground)" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="var(--foreground)" stopOpacity="1" />
             </linearGradient>
           </defs>
 
@@ -552,8 +552,8 @@ export function ZigZagScrollBar() {
         >
           <defs>
             <linearGradient id={gradMobileId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="1" />
+              <stop offset="0%" stopColor="var(--muted-foreground)" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="var(--foreground)" stopOpacity="1" />
             </linearGradient>
           </defs>
           {mobilePathD && (

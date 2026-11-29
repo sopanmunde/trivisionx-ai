@@ -501,10 +501,10 @@ export function EmailDashboard() {
 
   // Common Sidebar Content
   const renderSidebar = () => (
-    <div className="dashboard-3d-card flex flex-col h-full p-3 justify-between select-none">
+    <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col h-full p-3 justify-between select-none">
       <div className="flex flex-col gap-4 overflow-y-auto scrollbar-none">
         {/* Profile Card Header */}
-        <div className="p-3 dashboard-inner-card flex items-center gap-3">
+        <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center gap-3">
           <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
             <Mail className="size-4.5 text-primary" />
           </div>
@@ -517,7 +517,7 @@ export function EmailDashboard() {
         {/* Compose Button */}
         <button
           onClick={triggerNew}
-          className="relative w-full overflow-hidden rounded-xl border border-black/15 dark:border-white/20 bg-card hover:bg-muted text-foreground py-2.5 text-xs font-semibold transition-all duration-200 shadow-sm active:scale-98 flex items-center justify-center gap-2 group cursor-pointer"
+          className="relative w-full overflow-hidden rounded-xl border border-border bg-card hover:bg-muted text-foreground py-2.5 text-xs font-semibold transition-colors shadow-xs active:scale-98 flex items-center justify-center gap-2 group cursor-pointer"
         >
           <Plus className="size-4 group-hover:rotate-90 transition-all duration-200 text-foreground" />
           <span className="tracking-tight">Compose Message</span>
@@ -730,7 +730,7 @@ export function EmailDashboard() {
                     "group flex items-center justify-between gap-3 px-3 py-2 rounded-xl transition-all duration-150 border text-xs w-full text-left cursor-pointer min-h-10 select-none",
                     isSelected
                       ? "bg-muted/90 border-primary font-semibold shadow-xs ring-1 ring-primary/40"
-                      : "dashboard-inner-card hover:border-primary/50 hover:bg-muted/40"
+                      : "rounded-lg border border-border bg-card hover:border-foreground/30 hover:bg-muted/40 transition-colors"
                   )}
                 >
                   {/* Left: Google Account Profile Avatar + Sender Name */}
@@ -778,7 +778,7 @@ export function EmailDashboard() {
                   "group flex flex-col items-start p-3.5 rounded-xl transition-all duration-150 border text-xs w-full text-left relative cursor-pointer",
                   isSelected
                     ? "bg-muted/90 border-primary shadow-sm ring-1 ring-primary/40"
-                    : "dashboard-inner-card hover:border-primary/50 hover:bg-muted/40"
+                    : "rounded-lg border border-border bg-card hover:border-foreground/30 hover:bg-muted/40 transition-colors"
                 )}
               >
                 {/* Header row: Profile avatar, Sender name & Date */}
@@ -836,21 +836,21 @@ export function EmailDashboard() {
       <div className="flex flex-col h-full min-h-0 w-full bg-background text-foreground overflow-hidden font-sans gap-3.5 sm:gap-4 p-3 sm:p-5">
 
         {/* Upgraded Dashboard Header & Visual Telemetry Widget (Brain Dashboard style) */}
-        <div className="dashboard-3d-card flex flex-col gap-3 p-4 sm:p-5 shrink-0 relative">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4 sm:p-5 shrink-0 relative">
 
           {/* Header Row */}
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-                className="lg:hidden p-1.5 border border-black/15 dark:border-white/20 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+                className="lg:hidden p-1.5 border border-border hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground shrink-0 transition-colors"
               >
                 <Menu className="size-4.5" />
               </button>
               <button
                 onClick={() => setDesktopSidebarOpen(!desktopSidebarOpen)}
                 title={desktopSidebarOpen ? "Collapse email sidebar" : "Expand email sidebar"}
-                className="hidden lg:inline-flex p-1.5 border border-black/15 dark:border-white/20 hover:bg-muted rounded-lg text-foreground shrink-0 transition-colors cursor-pointer"
+                className="hidden lg:inline-flex p-1.5 border border-border hover:bg-muted rounded-lg text-foreground shrink-0 transition-colors cursor-pointer"
               >
                 {desktopSidebarOpen ? <PanelLeftClose className="size-4.5" /> : <PanelLeftOpen className="size-4.5" />}
               </button>
@@ -875,7 +875,7 @@ export function EmailDashboard() {
               <button
                 onClick={() => setShowVisuals(!showVisuals)}
                 title={showVisuals ? "Hide Analytics Visuals" : "Show Analytics Visuals"}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-black/15 dark:border-white/20 bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs"
               >
                 <Activity className="size-3.5 text-foreground" />
                 <span>{showVisuals ? "Hide Visuals" : "Show Visuals"}</span>
@@ -901,7 +901,7 @@ export function EmailDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-border select-none">
 
               {/* Metric 1: Total Emails & Read Ratio */}
-              <div className="p-3 dashboard-inner-card flex items-center justify-between">
+              <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
                     <Inbox className="size-4 text-foreground" />
@@ -918,7 +918,7 @@ export function EmailDashboard() {
               </div>
 
               {/* Metric 2: AI Copilot Assistant Engine Status */}
-              <div className="p-3 dashboard-inner-card flex items-center justify-between">
+              <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
                     <Sparkles className="size-4 text-primary" />
@@ -934,7 +934,7 @@ export function EmailDashboard() {
               </div>
 
               {/* Metric 3: SMTP Connection Telemetry */}
-              <div className="p-3 dashboard-inner-card flex items-center justify-between">
+              <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
                     <Gauge className="size-4 text-primary" />
@@ -948,7 +948,7 @@ export function EmailDashboard() {
               </div>
 
               {/* Metric 4: Category Visual Breakdown Bar */}
-              <div className="p-3 dashboard-inner-card flex flex-col justify-between">
+              <div className="p-3 rounded-lg border border-border bg-muted/40 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-[10px] mb-1.5">
                   <span className="text-muted-foreground font-medium">Inbox Distribution</span>
                   <span className="text-foreground font-bold">{emails.length} items</span>
@@ -999,19 +999,19 @@ export function EmailDashboard() {
           <div className="flex-1 min-w-0 h-full relative">
             {!isDetailPaneOpen ? (
               /* When detail pane is closed, render Email List in 100% full-width container without ResizablePanelGroup */
-              <div className="dashboard-3d-container h-full w-full overflow-hidden flex flex-col">
+              <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs h-full w-full overflow-hidden flex flex-col">
                 {renderEmailList()}
               </div>
             ) : (
               /* When detail pane is open, render 2-panel ResizablePanelGroup */
-              <ResizablePanelGroup direction="horizontal" className="dashboard-3d-container h-full w-full overflow-hidden">
+              <ResizablePanelGroup direction="horizontal" className="rounded-xl border border-border bg-card text-card-foreground shadow-xs h-full w-full overflow-hidden">
                 {/* ─── COLUMN 2: EMAIL LIST ─── */}
                 <ResizablePanel
                   defaultSize={34}
                   minSize={25}
                   maxSize={45}
                   className={cn(
-                    "h-full flex-col min-w-0 overflow-hidden border-r border-black/15 dark:border-white/20 bg-card/40",
+                    "h-full flex-col min-w-0 overflow-hidden border-r border-border bg-card/60",
                     mobileView !== "list" && "hidden md:flex",
                     mobileView === "list" && "flex"
                   )}
@@ -1019,7 +1019,7 @@ export function EmailDashboard() {
                   {renderEmailList()}
                 </ResizablePanel>
 
-                <ResizableHandle withHandle className="hidden md:flex bg-black/10 dark:bg-white/10 hover:bg-primary/40 transition-colors mx-0 rounded-none w-1" />
+                <ResizableHandle withHandle className="hidden md:flex bg-border hover:bg-foreground/30 transition-colors mx-0 rounded-none w-1" />
 
                 {/* ─── COLUMN 3: DETAIL PREVIEW OR EDITOR COMPONENT ─── */}
                 <ResizablePanel
@@ -1036,9 +1036,9 @@ export function EmailDashboard() {
                     {composeMode ? (
                       /* ─── WRITE MODE: EMAIL COMPOSER ─── */
                       <div className="flex flex-1 flex-col h-full bg-background/5 p-4 overflow-y-auto">
-                        <div className="flex flex-col flex-1 dashboard-3d-card shadow-xl overflow-hidden relative">
+                        <div className="flex flex-col flex-1 rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden relative">
                           {/* Composer Header */}
-                          <div className="flex items-center justify-between px-4 py-3 border-b border-black/15 dark:border-white/20 bg-muted/40 shrink-0">
+                          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40 shrink-0">
                             <div className="flex items-center gap-2">
                               <Badge variant="outline" className="text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider bg-muted border-border text-foreground">
                                 {composeMode === "reply" ? "Reply" : composeMode === "edit" ? "Edit" : "Compose"}
@@ -1265,7 +1265,7 @@ export function EmailDashboard() {
                       <div className="flex flex-1 flex-col h-full bg-background/20 relative">
 
                         {/* Top Action Ribbon */}
-                        <div className="flex items-center justify-between px-4 py-2 border-b border-black/15 dark:border-white/20 bg-muted/30 min-h-13 shrink-0 select-none flex-wrap gap-2">
+                        <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/30 min-h-13 shrink-0 select-none flex-wrap gap-2">
                           <div className="flex items-center gap-1.5 flex-wrap">
 
                             {/* Back Button for mobile view */}

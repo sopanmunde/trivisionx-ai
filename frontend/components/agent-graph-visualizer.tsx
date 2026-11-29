@@ -202,7 +202,7 @@ export function AgentGraphVisualizer() {
                 y1={`${fromNode.y}%`}
                 x2={`${toNode.x}%`}
                 y2={`${toNode.y}%`}
-                stroke={isActive ? "hsl(var(--primary))" : "hsl(var(--border))"}
+                stroke={isActive ? "var(--primary)" : "var(--border)"}
                 strokeWidth={isActive ? 2 : 1}
                 strokeDasharray={isActive ? "none" : "4 4"}
                 opacity={isActive ? 0.8 : 0.35}

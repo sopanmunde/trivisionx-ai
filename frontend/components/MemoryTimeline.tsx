@@ -225,7 +225,7 @@ export function MemoryTimeline() {
   return (
     <div className="relative flex-1 overflow-y-auto bg-background p-6 lg:p-8 space-y-6">
       {/* Background glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.04),transparent_65%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_4%,transparent),transparent_65%)] pointer-events-none" />
 
       {/* Header */}
       <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/80 pb-5">
@@ -266,7 +266,7 @@ export function MemoryTimeline() {
 
       {/* Stats Bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
               <Database className="size-3 text-primary" /> Indexed Chunks
@@ -277,7 +277,7 @@ export function MemoryTimeline() {
             </span>
           </CardContent>
         </Card>
-        <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
               <Sparkles className="size-3 text-primary" /> Vector Index
@@ -286,7 +286,7 @@ export function MemoryTimeline() {
             <span className="text-[10px] font-mono text-muted-foreground">HuggingFace / Google Embeddings</span>
           </CardContent>
         </Card>
-        <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
               <Clock className="size-3 text-primary" /> Mean LLM Latency
@@ -297,7 +297,7 @@ export function MemoryTimeline() {
             <span className="text-[10px] font-mono text-primary">Measured from telemetry logs</span>
           </CardContent>
         </Card>
-        <Card className="dashboard-3d-card dashboard-3d-card-interactive">
+        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
               <ShieldCheck className="size-3 text-primary" /> Tenant Isolation
@@ -319,7 +319,7 @@ export function MemoryTimeline() {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <Card className="dashboard-3d-card border-primary/40 bg-primary/5">
+            <Card className="border-primary/40 bg-primary/5">
               <CardContent className="p-5 space-y-3.5">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
@@ -354,11 +354,10 @@ export function MemoryTimeline() {
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
-                filter === cat
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${filter === cat
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                }`}
             >
               {cat}
             </button>
@@ -386,11 +385,10 @@ export function MemoryTimeline() {
           filteredMemories.map((mem) => (
             <div key={mem.id} className="relative flex items-start gap-4 pl-8 group">
               {/* Timeline marker */}
-              <div className={`absolute left-2 top-4 h-3 w-3 rounded-full border-2 bg-background transition-transform group-hover:scale-125 ${
-                mem.pinned ? "border-primary ring-2 ring-primary/30" : "border-border"
-              }`} />
+              <div className={`absolute left-2 top-4 h-3 w-3 rounded-full border-2 bg-background transition-transform group-hover:scale-125 ${mem.pinned ? "border-primary ring-2 ring-primary/30" : "border-border"
+                }`} />
 
-              <Card className="dashboard-3d-card flex-1 hover:border-primary/40 transition-all">
+              <Card className="flex-1 hover:border-primary/40 transition-all">
                 <CardContent className="p-4 sm:p-5 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">

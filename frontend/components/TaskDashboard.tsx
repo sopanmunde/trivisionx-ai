@@ -516,10 +516,10 @@ export function TaskDashboard() {
           : "medium";
         const subtasks = Array.isArray(item.subtasks)
           ? item.subtasks.map((st: any, idx: number) => ({
-              id: `sub-ai-${Date.now()}-${idx}`,
-              title: typeof st === "string" ? st : String(st?.title || "Step"),
-              completed: false,
-            }))
+            id: `sub-ai-${Date.now()}-${idx}`,
+            title: typeof st === "string" ? st : String(st?.title || "Step"),
+            completed: false,
+          }))
           : [];
 
         const payload = {
@@ -702,7 +702,7 @@ export function TaskDashboard() {
       <div className="flex h-full flex-col overflow-y-auto bg-background p-4 md:p-6 space-y-5">
 
         {/* ─── Brain Dashboard Style Top Visual Telemetry Banner ─── */}
-        <div className="dashboard-3d-card flex flex-col gap-3 p-4.5 shrink-0 relative transition-all duration-300">
+        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4.5 shrink-0 relative transition-colors">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
@@ -843,7 +843,7 @@ export function TaskDashboard() {
 
           {/* CONTAINER 1: LEFT COPILOT COLUMN (Width 3-4/12 or Collapsed) */}
           <div className={cls(
-            "bg-card border border-border/80 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_25px_rgba(0,0,0,0.4)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.1)] transition-all duration-300 relative overflow-hidden flex flex-col min-h-[450px]",
+            "bg-card text-card-foreground border border-border rounded-xl shadow-xs transition-colors relative overflow-hidden flex flex-col min-h-[450px]",
             isSidebarCollapsed ? "lg:col-span-1" : selectedTask ? "lg:col-span-3" : "lg:col-span-4"
           )}>
             {isSidebarCollapsed ? (
@@ -991,7 +991,7 @@ export function TaskDashboard() {
           )}>
 
             {/* CONTAINER 2: Filter, Search & View Controls Ribbon */}
-            <div className="bg-card border border-border/80 rounded-2xl p-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_25px_rgba(0,0,0,0.4)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.1)] transition-all duration-300 flex flex-wrap items-center justify-between gap-3 select-none">
+            <div className="bg-card text-card-foreground border border-border rounded-xl p-3.5 shadow-xs transition-colors flex flex-wrap items-center justify-between gap-3 select-none">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative w-48">
                   <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
@@ -1177,399 +1177,399 @@ export function TaskDashboard() {
             </div>
 
             {/* CONTAINER 3: Primary Workspace Canvas Container */}
-            <div className="dashboard-3d-container p-4 flex-1 overflow-hidden min-h-[520px]">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex-1 overflow-hidden min-h-[520px]">
 
-                {viewMode === "list" ? (
+              {viewMode === "list" ? (
 
-                  /* ─── PREMIUM DATA TABLE VIEW ────────────────────────────── */
-                  <div className="flex-1 flex flex-col min-h-0">
-                    <div className="rounded-2xl border border-border/80 bg-card overflow-hidden flex-1 flex flex-col justify-between shadow-xs transition-all duration-300">
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-border/80 bg-muted/40 text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider select-none backdrop-blur-md">
-                              <th className="p-3.5 pl-4 w-9">
-                                <input
-                                  type="checkbox"
-                                  checked={isAllPageSelected}
-                                  onChange={handleToggleSelectAll}
-                                  className="size-3.5 rounded border-border bg-muted cursor-pointer accent-zinc-900 dark:accent-zinc-50"
-                                />
+                /* ─── PREMIUM DATA TABLE VIEW ────────────────────────────── */
+                <div className="flex-1 flex flex-col min-h-0">
+                  <div className="rounded-2xl border border-border/80 bg-card overflow-hidden flex-1 flex flex-col justify-between shadow-xs transition-all duration-300">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-border/80 bg-muted/40 text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider select-none backdrop-blur-md">
+                            <th className="p-3.5 pl-4 w-9">
+                              <input
+                                type="checkbox"
+                                checked={isAllPageSelected}
+                                onChange={handleToggleSelectAll}
+                                className="size-3.5 rounded border-border bg-muted cursor-pointer accent-zinc-900 dark:accent-zinc-50"
+                              />
+                            </th>
+                            <th className="p-3.5 font-mono text-[10px] w-24">Task</th>
+
+                            {visibleColumns.includes("title") && (
+                              <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors" onClick={() => handleHeaderSort("title")}>
+                                <div className="flex items-center gap-1.5">
+                                  <span>Title</span>
+                                  <ArrowUpDown className="size-3 text-muted-foreground" />
+                                </div>
                               </th>
-                              <th className="p-3.5 font-mono text-[10px] w-24">Task</th>
+                            )}
 
-                              {visibleColumns.includes("title") && (
-                                <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors" onClick={() => handleHeaderSort("title")}>
-                                  <div className="flex items-center gap-1.5">
-                                    <span>Title</span>
-                                    <ArrowUpDown className="size-3 text-muted-foreground" />
-                                  </div>
-                                </th>
-                              )}
+                            {visibleColumns.includes("status") && (
+                              <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors w-36" onClick={() => handleHeaderSort("status")}>
+                                <div className="flex items-center gap-1.5">
+                                  <span>Status</span>
+                                  <ArrowUpDown className="size-3 text-muted-foreground" />
+                                </div>
+                              </th>
+                            )}
 
-                              {visibleColumns.includes("status") && (
-                                <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors w-36" onClick={() => handleHeaderSort("status")}>
-                                  <div className="flex items-center gap-1.5">
-                                    <span>Status</span>
-                                    <ArrowUpDown className="size-3 text-muted-foreground" />
-                                  </div>
-                                </th>
-                              )}
+                            {visibleColumns.includes("priority") && (
+                              <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors w-28" onClick={() => handleHeaderSort("priority")}>
+                                <div className="flex items-center gap-1.5">
+                                  <span>Priority</span>
+                                  <ArrowUpDown className="size-3 text-muted-foreground" />
+                                </div>
+                              </th>
+                            )}
 
-                              {visibleColumns.includes("priority") && (
-                                <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors w-28" onClick={() => handleHeaderSort("priority")}>
-                                  <div className="flex items-center gap-1.5">
-                                    <span>Priority</span>
-                                    <ArrowUpDown className="size-3 text-muted-foreground" />
-                                  </div>
-                                </th>
-                              )}
+                            {visibleColumns.includes("progress") && (
+                              <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors w-32" onClick={() => handleHeaderSort("progress")}>
+                                <div className="flex items-center gap-1.5">
+                                  <span>Progress</span>
+                                  <ArrowUpDown className="size-3 text-muted-foreground" />
+                                </div>
+                              </th>
+                            )}
 
-                              {visibleColumns.includes("progress") && (
-                                <th className="p-3.5 cursor-pointer hover:text-foreground transition-colors w-32" onClick={() => handleHeaderSort("progress")}>
-                                  <div className="flex items-center gap-1.5">
-                                    <span>Progress</span>
-                                    <ArrowUpDown className="size-3 text-muted-foreground" />
-                                  </div>
-                                </th>
-                              )}
-
-                              <th className="p-3.5 text-right pr-4 w-12"></th>
+                            <th className="p-3.5 text-right pr-4 w-12"></th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border/60 text-xs">
+                          {paginatedTasks.length === 0 ? (
+                            <tr>
+                              <td colSpan={visibleColumns.length + 3} className="p-8 text-center text-muted-foreground font-medium">
+                                No tasks match the filter criteria.
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody className="divide-y divide-border/60 text-xs">
-                            {paginatedTasks.length === 0 ? (
-                              <tr>
-                                <td colSpan={visibleColumns.length + 3} className="p-8 text-center text-muted-foreground font-medium">
-                                  No tasks match the filter criteria.
-                                </td>
-                              </tr>
-                            ) : (
-                              paginatedTasks.map((task) => {
-                                const isRowSelected = selectedTaskIds.includes(task.id);
-                                return (
-                                  <tr
-                                    key={task.id}
-                                    className={cls(
-                                      "hover:bg-muted/40 transition-colors duration-150 cursor-pointer group",
-                                      isRowSelected ? "bg-muted/30" : ""
-                                    )}
-                                    onClick={() => setSelectedTask(task)}
-                                  >
-                                    <td className="p-3.5 pl-4" onClick={(e) => e.stopPropagation()}>
-                                      <input
-                                        type="checkbox"
-                                        checked={isRowSelected}
-                                        onChange={(e) => handleToggleSelectRow(task.id, e as any)}
-                                        className="size-3.5 rounded border-border bg-muted cursor-pointer accent-zinc-900 dark:accent-zinc-50"
-                                      />
-                                    </td>
-                                    <td className="p-3.5 font-mono text-[10px] text-muted-foreground font-bold">
-                                      {task.code}
-                                    </td>
+                          ) : (
+                            paginatedTasks.map((task) => {
+                              const isRowSelected = selectedTaskIds.includes(task.id);
+                              return (
+                                <tr
+                                  key={task.id}
+                                  className={cls(
+                                    "hover:bg-muted/40 transition-colors duration-150 cursor-pointer group",
+                                    isRowSelected ? "bg-muted/30" : ""
+                                  )}
+                                  onClick={() => setSelectedTask(task)}
+                                >
+                                  <td className="p-3.5 pl-4" onClick={(e) => e.stopPropagation()}>
+                                    <input
+                                      type="checkbox"
+                                      checked={isRowSelected}
+                                      onChange={(e) => handleToggleSelectRow(task.id, e as any)}
+                                      className="size-3.5 rounded border-border bg-muted cursor-pointer accent-zinc-900 dark:accent-zinc-50"
+                                    />
+                                  </td>
+                                  <td className="p-3.5 font-mono text-[10px] text-muted-foreground font-bold">
+                                    {task.code}
+                                  </td>
 
-                                    {visibleColumns.includes("title") && (
-                                      <td className="p-3.5 font-bold text-foreground max-w-md">
-                                        <div className="flex items-center gap-2">
-                                          <span className="text-[9px] font-bold tracking-wide bg-muted border border-border/60 rounded-lg px-2 py-0.5 text-muted-foreground shrink-0 uppercase">
-                                            {task.type}
-                                          </span>
-                                          <span className={cls(
-                                            "truncate block font-semibold",
-                                            task.status === "done" ? "line-through opacity-60 text-muted-foreground" : "text-foreground"
-                                          )}>
-                                            {task.title}
-                                          </span>
-                                        </div>
-                                      </td>
-                                    )}
-
-                                    {visibleColumns.includes("status") && (
-                                      <td className="p-3.5">
-                                        <div className="flex items-center text-foreground font-semibold">
-                                          {getStatusIcon(task.status)}
-                                          <span className="capitalize ml-1.5">{task.status === "in-progress" ? "In Progress" : task.status}</span>
-                                        </div>
-                                      </td>
-                                    )}
-
-                                    {visibleColumns.includes("priority") && (
-                                      <td className="p-3.5">
-                                        <div className="flex items-center text-foreground font-semibold capitalize">
-                                          {getPriorityIcon(task.priority)}
-                                          <span className="ml-1.5">{task.priority}</span>
-                                        </div>
-                                      </td>
-                                    )}
-
-                                    {visibleColumns.includes("progress") && (
-                                      <td className="p-3.5">
-                                        <div className="flex items-center gap-2">
-                                          <div className="w-16 bg-muted rounded-full h-1.5 overflow-hidden border border-border/40">
-                                            <div
-                                              className={cls(
-                                                "h-full rounded-full transition-all duration-300",
-                                                task.progress === 100
-                                                  ? "bg-foreground"
-                                                  : "bg-primary"
-                                              )}
-                                              style={{ width: `${task.progress}%` }}
-                                            />
-                                          </div>
-                                          <span className="text-[10px] font-mono text-muted-foreground font-semibold">{task.progress}%</span>
-                                        </div>
-                                      </td>
-                                    )}
-
-                                    <td className="p-3.5 text-right pr-4" onClick={(e) => e.stopPropagation()}>
-                                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <Button
-                                          variant="ghost"
-                                          size="icon"
-                                          onClick={() => handleDeleteTask(task.id)}
-                                          className="size-7 hover:bg-destructive/10 hover:text-destructive text-muted-foreground rounded-lg"
-                                        >
-                                          <Trash2 className="size-3.5" />
-                                        </Button>
-                                        <Button
-                                          variant="ghost"
-                                          size="icon"
-                                          onClick={() => setSelectedTask(task)}
-                                          className="size-7 hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg"
-                                        >
-                                          <MoreHorizontal className="size-3.5" />
-                                        </Button>
+                                  {visibleColumns.includes("title") && (
+                                    <td className="p-3.5 font-bold text-foreground max-w-md">
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-[9px] font-bold tracking-wide bg-muted border border-border/60 rounded-lg px-2 py-0.5 text-muted-foreground shrink-0 uppercase">
+                                          {task.type}
+                                        </span>
+                                        <span className={cls(
+                                          "truncate block font-semibold",
+                                          task.status === "done" ? "line-through opacity-60 text-muted-foreground" : "text-foreground"
+                                        )}>
+                                          {task.title}
+                                        </span>
                                       </div>
                                     </td>
-                                  </tr>
-                                );
-                              })
-                            )}
-                          </tbody>
-                        </table>
+                                  )}
+
+                                  {visibleColumns.includes("status") && (
+                                    <td className="p-3.5">
+                                      <div className="flex items-center text-foreground font-semibold">
+                                        {getStatusIcon(task.status)}
+                                        <span className="capitalize ml-1.5">{task.status === "in-progress" ? "In Progress" : task.status}</span>
+                                      </div>
+                                    </td>
+                                  )}
+
+                                  {visibleColumns.includes("priority") && (
+                                    <td className="p-3.5">
+                                      <div className="flex items-center text-foreground font-semibold capitalize">
+                                        {getPriorityIcon(task.priority)}
+                                        <span className="ml-1.5">{task.priority}</span>
+                                      </div>
+                                    </td>
+                                  )}
+
+                                  {visibleColumns.includes("progress") && (
+                                    <td className="p-3.5">
+                                      <div className="flex items-center gap-2">
+                                        <div className="w-16 bg-muted rounded-full h-1.5 overflow-hidden border border-border/40">
+                                          <div
+                                            className={cls(
+                                              "h-full rounded-full transition-all duration-300",
+                                              task.progress === 100
+                                                ? "bg-foreground"
+                                                : "bg-primary"
+                                            )}
+                                            style={{ width: `${task.progress}%` }}
+                                          />
+                                        </div>
+                                        <span className="text-[10px] font-mono text-muted-foreground font-semibold">{task.progress}%</span>
+                                      </div>
+                                    </td>
+                                  )}
+
+                                  <td className="p-3.5 text-right pr-4" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => handleDeleteTask(task.id)}
+                                        className="size-7 hover:bg-destructive/10 hover:text-destructive text-muted-foreground rounded-lg"
+                                      >
+                                        <Trash2 className="size-3.5" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => setSelectedTask(task)}
+                                        className="size-7 hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg"
+                                      >
+                                        <MoreHorizontal className="size-3.5" />
+                                      </Button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Premium Pagination Footer */}
+                    <div className="p-4 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground select-none bg-muted/10">
+                      <div>
+                        {selectedTaskIds.length} of {sortedTasks.length} row(s) selected.
+                        {selectedTaskIds.length > 0 && (
+                          <Button
+                            variant="ghost"
+                            onClick={handleClearSelection}
+                            className="h-6.5 text-[10px] font-semibold text-zinc-500 hover:text-foreground px-1.5 ml-2"
+                          >
+                            Clear
+                          </Button>
+                        )}
                       </div>
 
-                      {/* Premium Pagination Footer */}
-                      <div className="p-4 border-t border-border flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground select-none bg-muted/10">
-                        <div>
-                          {selectedTaskIds.length} of {sortedTasks.length} row(s) selected.
-                          {selectedTaskIds.length > 0 && (
-                            <Button
-                              variant="ghost"
-                              onClick={handleClearSelection}
-                              className="h-6.5 text-[10px] font-semibold text-zinc-500 hover:text-foreground px-1.5 ml-2"
-                            >
-                              Clear
-                            </Button>
-                          )}
+                      <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-2">
+                          <span>Rows per page</span>
+                          <Select value={String(pageSize)} onValueChange={(val) => setPageSize(Number(val))}>
+                            <SelectTrigger className="h-7 text-[11px] bg-background border border-border w-16">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="text-[11px]">
+                              <SelectItem value="5">5</SelectItem>
+                              <SelectItem value="10">10</SelectItem>
+                              <SelectItem value="20">20</SelectItem>
+                              <SelectItem value="50">50</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
 
-                        <div className="flex items-center gap-6">
-                          <div className="flex items-center gap-2">
-                            <span>Rows per page</span>
-                            <Select value={String(pageSize)} onValueChange={(val) => setPageSize(Number(val))}>
-                              <SelectTrigger className="h-7 text-[11px] bg-background border border-border w-16">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent className="text-[11px]">
-                                <SelectItem value="5">5</SelectItem>
-                                <SelectItem value="10">10</SelectItem>
-                                <SelectItem value="20">20</SelectItem>
-                                <SelectItem value="50">50</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
+                        <div className="font-mono text-[11px]">
+                          Page {currentPage} of {totalPages}
+                        </div>
 
-                          <div className="font-mono text-[11px]">
-                            Page {currentPage} of {totalPages}
-                          </div>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={currentPage === 1}
+                            onClick={() => setCurrentPage(1)}
+                            className="size-7 border border-border rounded-md hover:bg-accent"
+                          >
+                            <ChevronsLeft className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={currentPage === 1}
+                            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                            className="size-7 border border-border rounded-md hover:bg-accent"
+                          >
+                            <ChevronLeft className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={currentPage === totalPages}
+                            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                            className="size-7 border border-border rounded-md hover:bg-accent"
+                          >
+                            <ChevronRight className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={currentPage === totalPages}
+                            onClick={() => setCurrentPage(totalPages)}
+                            className="size-7 border border-border rounded-md hover:bg-accent"
+                          >
+                            <ChevronsRight className="size-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
 
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={currentPage === 1}
-                              onClick={() => setCurrentPage(1)}
-                              className="size-7 border border-border rounded-md hover:bg-accent"
-                            >
-                              <ChevronsLeft className="size-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={currentPage === 1}
-                              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                              className="size-7 border border-border rounded-md hover:bg-accent"
-                            >
-                              <ChevronLeft className="size-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={currentPage === totalPages}
-                              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                              className="size-7 border border-border rounded-md hover:bg-accent"
-                            >
-                              <ChevronRight className="size-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              disabled={currentPage === totalPages}
-                              onClick={() => setCurrentPage(totalPages)}
-                              className="size-7 border border-border rounded-md hover:bg-accent"
-                            >
-                              <ChevronsRight className="size-3.5" />
-                            </Button>
+                  </div>
+                </div>
+              ) : (
+
+                /* ─── KANBAN VIEW ────────────────────────────────────────── */
+                <div className="flex-1 flex flex-col min-h-0">
+                  <ScrollArea className="w-full h-full pb-2">
+                    <div className="flex gap-4 items-start pb-4 min-w-[1100px] h-full pr-4">
+
+                      {/* Backlog Column */}
+                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                          <div className="flex items-center gap-1.5">
+                            <HelpCircle className="size-3.5 text-muted-foreground" />
+                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Backlog</h3>
                           </div>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
+                            {filteredTasks.filter(t => t.status === "backlog").length}
+                          </Badge>
+                        </div>
+                        <div className="space-y-3">
+                          {filteredTasks.filter(t => t.status === "backlog").map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              visibleColumns={visibleColumns}
+                              onSelect={() => setSelectedTask(task)}
+                              onMove={handleMoveStatus}
+                              onDelete={handleDeleteTask}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Todo Column */}
+                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                          <div className="flex items-center gap-1.5">
+                            <Circle className="size-3.5 text-muted-foreground" />
+                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">To Do</h3>
+                          </div>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
+                            {filteredTasks.filter(t => t.status === "todo").length}
+                          </Badge>
+                        </div>
+                        <div className="space-y-3">
+                          {filteredTasks.filter(t => t.status === "todo").map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              visibleColumns={visibleColumns}
+                              onSelect={() => setSelectedTask(task)}
+                              onMove={handleMoveStatus}
+                              onDelete={handleDeleteTask}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* In Progress Column */}
+                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                          <div className="flex items-center gap-1.5">
+                            <Timer className="size-3.5 text-foreground animate-pulse" />
+                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Active</h3>
+                          </div>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
+                            {filteredTasks.filter(t => t.status === "in-progress").length}
+                          </Badge>
+                        </div>
+                        <div className="space-y-3">
+                          {filteredTasks.filter(t => t.status === "in-progress").map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              visibleColumns={visibleColumns}
+                              onSelect={() => setSelectedTask(task)}
+                              onMove={handleMoveStatus}
+                              onDelete={handleDeleteTask}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Completed Column */}
+                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                          <div className="flex items-center gap-1.5">
+                            <CheckCircle2 className="size-3.5 text-foreground" />
+                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Done</h3>
+                          </div>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
+                            {filteredTasks.filter(t => t.status === "done").length}
+                          </Badge>
+                        </div>
+                        <div className="space-y-3">
+                          {filteredTasks.filter(t => t.status === "done").map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              visibleColumns={visibleColumns}
+                              onSelect={() => setSelectedTask(task)}
+                              onMove={handleMoveStatus}
+                              onDelete={handleDeleteTask}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Canceled Column */}
+                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                          <div className="flex items-center gap-1.5">
+                            <XCircle className="size-3.5 text-destructive" />
+                            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Canceled</h3>
+                          </div>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
+                            {filteredTasks.filter(t => t.status === "canceled").length}
+                          </Badge>
+                        </div>
+                        <div className="space-y-3">
+                          {filteredTasks.filter(t => t.status === "canceled").map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              visibleColumns={visibleColumns}
+                              onSelect={() => setSelectedTask(task)}
+                              onMove={handleMoveStatus}
+                              onDelete={handleDeleteTask}
+                            />
+                          ))}
                         </div>
                       </div>
 
                     </div>
-                  </div>
-                ) : (
-
-                  /* ─── KANBAN VIEW ────────────────────────────────────────── */
-                  <div className="flex-1 flex flex-col min-h-0">
-                    <ScrollArea className="w-full h-full pb-2">
-                      <div className="flex gap-4 items-start pb-4 min-w-[1100px] h-full pr-4">
-
-                        {/* Backlog Column */}
-                        <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
-                          <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                            <div className="flex items-center gap-1.5">
-                              <HelpCircle className="size-3.5 text-muted-foreground" />
-                              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Backlog</h3>
-                            </div>
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
-                              {filteredTasks.filter(t => t.status === "backlog").length}
-                            </Badge>
-                          </div>
-                          <div className="space-y-3">
-                            {filteredTasks.filter(t => t.status === "backlog").map(task => (
-                              <TaskCard
-                                key={task.id}
-                                task={task}
-                                visibleColumns={visibleColumns}
-                                onSelect={() => setSelectedTask(task)}
-                                onMove={handleMoveStatus}
-                                onDelete={handleDeleteTask}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Todo Column */}
-                        <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
-                          <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                            <div className="flex items-center gap-1.5">
-                              <Circle className="size-3.5 text-muted-foreground" />
-                              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">To Do</h3>
-                            </div>
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
-                              {filteredTasks.filter(t => t.status === "todo").length}
-                            </Badge>
-                          </div>
-                          <div className="space-y-3">
-                            {filteredTasks.filter(t => t.status === "todo").map(task => (
-                              <TaskCard
-                                key={task.id}
-                                task={task}
-                                visibleColumns={visibleColumns}
-                                onSelect={() => setSelectedTask(task)}
-                                onMove={handleMoveStatus}
-                                onDelete={handleDeleteTask}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* In Progress Column */}
-                        <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
-                          <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                            <div className="flex items-center gap-1.5">
-                              <Timer className="size-3.5 text-foreground animate-pulse" />
-                              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Active</h3>
-                            </div>
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
-                              {filteredTasks.filter(t => t.status === "in-progress").length}
-                            </Badge>
-                          </div>
-                          <div className="space-y-3">
-                            {filteredTasks.filter(t => t.status === "in-progress").map(task => (
-                              <TaskCard
-                                key={task.id}
-                                task={task}
-                                visibleColumns={visibleColumns}
-                                onSelect={() => setSelectedTask(task)}
-                                onMove={handleMoveStatus}
-                                onDelete={handleDeleteTask}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Completed Column */}
-                        <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
-                          <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                            <div className="flex items-center gap-1.5">
-                              <CheckCircle2 className="size-3.5 text-foreground" />
-                              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Done</h3>
-                            </div>
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
-                              {filteredTasks.filter(t => t.status === "done").length}
-                            </Badge>
-                          </div>
-                          <div className="space-y-3">
-                            {filteredTasks.filter(t => t.status === "done").map(task => (
-                              <TaskCard
-                                key={task.id}
-                                task={task}
-                                visibleColumns={visibleColumns}
-                                onSelect={() => setSelectedTask(task)}
-                                onMove={handleMoveStatus}
-                                onDelete={handleDeleteTask}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Canceled Column */}
-                        <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
-                          <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                            <div className="flex items-center gap-1.5">
-                              <XCircle className="size-3.5 text-destructive" />
-                              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Canceled</h3>
-                            </div>
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
-                              {filteredTasks.filter(t => t.status === "canceled").length}
-                            </Badge>
-                          </div>
-                          <div className="space-y-3">
-                            {filteredTasks.filter(t => t.status === "canceled").map(task => (
-                              <TaskCard
-                                key={task.id}
-                                task={task}
-                                visibleColumns={visibleColumns}
-                                onSelect={() => setSelectedTask(task)}
-                                onMove={handleMoveStatus}
-                                onDelete={handleDeleteTask}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                      </div>
-                      <ScrollBar orientation="horizontal" />
-                    </ScrollArea>
-                  </div>
-                )}
+                    <ScrollBar orientation="horizontal" />
+                  </ScrollArea>
+                </div>
+              )}
             </div>
           </div>
 
           {/* ─── TASK SPECIFICATION PANEL (Inline Page Panel, 4/12 col) ─────────── */}
           {selectedTask && (
-            <div className="dashboard-3d-card lg:col-span-4 flex flex-col min-h-[520px] overflow-hidden animate-in slide-in-from-right-4">
+            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-4 flex flex-col min-h-[520px] overflow-hidden animate-in slide-in-from-right-4">
 
               {/* ── Panel Header ── */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 shrink-0 bg-gradient-to-b from-muted/50 via-card/80 to-card">
@@ -1587,7 +1587,7 @@ export function TaskDashboard() {
                     <h2 className="text-sm font-extrabold text-foreground tracking-tight truncate leading-snug">{selectedTask.title}</h2>
                   </div>
                 </div>
-                
+
                 <button
                   onClick={() => setSelectedTask(null)}
                   className="size-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/80 border border-transparent hover:border-border/60 flex items-center justify-center shrink-0 transition-all cursor-pointer"
@@ -1602,11 +1602,11 @@ export function TaskDashboard() {
                 <div className="p-5 space-y-4">
 
                   {/* Container A: Meta Info Grid */}
-                  <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
                     <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">
                       Task Metadata
                     </span>
-                    
+
                     <div className="grid grid-cols-2 gap-3">
 
                       <div className="space-y-1">
@@ -1663,7 +1663,7 @@ export function TaskDashboard() {
                   </div>
 
                   {/* Container B: Detailed Description */}
-                  <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-2 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-2">
                     <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">
                       Description & Context
                     </span>
@@ -1673,7 +1673,7 @@ export function TaskDashboard() {
                   </div>
 
                   {/* Container C: Progress Tracker */}
-                  <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">Overall Completion</span>
                       <span className="text-xs font-mono font-extrabold text-foreground">{selectedTask.progress}%</span>
@@ -1698,7 +1698,7 @@ export function TaskDashboard() {
                   </div>
 
                   {/* Container D: Interactive Checklist */}
-                  <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
                     <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">
                       Subtask Checklist
                     </span>
@@ -1757,7 +1757,7 @@ export function TaskDashboard() {
 
                   {/* Container E: Category Tags */}
                   {selectedTask.tags.length > 0 && (
-                    <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-2 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+                    <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-2">
                       <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">Associated Tags</span>
                       <div className="flex flex-wrap gap-1.5">
                         {selectedTask.tags.map((tag) => (
@@ -1770,7 +1770,7 @@ export function TaskDashboard() {
                   )}
 
                   {/* Container F: Audit Log Timeline */}
-                  <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3 shadow-[0_4px_16px_rgba(0,0,0,0.04)]">
+                  <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
                     <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">Action Timeline</span>
                     <div className="space-y-3 pl-3.5 border-l-2 border-border/70 ml-1">
                       {selectedTask.history.map((h: TaskHistory, idx: number) => (
@@ -1870,15 +1870,15 @@ export function TaskDashboard() {
 
         {/* ─── CREATION DIALOG OVERLAY (CONTAINER STYLING) ─────────── */}
         <Dialog open={isNewTaskOpen} onOpenChange={setIsNewTaskOpen}>
-          <DialogContent className="sm:max-w-[540px] bg-card/95 backdrop-blur-xl border border-border/80 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.4)] p-0 gap-0 overflow-hidden rounded-3xl transition-all duration-300">
+          <DialogContent className="sm:max-w-[540px] bg-card text-card-foreground border border-border shadow-lg p-0 gap-0 overflow-hidden rounded-2xl">
 
             {/* Container 1: Hero Header */}
             <div className="relative px-6 pt-6 pb-5 border-b border-border/60 bg-gradient-to-b from-muted/50 via-card/80 to-card overflow-hidden">
               <div className="absolute top-0 right-0 -mt-10 -mr-10 size-40 bg-gradient-to-br from-foreground/10 to-transparent rounded-full blur-2xl pointer-events-none" />
-              
+
               <div className="relative flex items-center justify-between">
                 <div className="flex items-center gap-3.5">
-                  <div className="size-11 rounded-2xl bg-gradient-to-b from-card to-muted border border-border/80 shadow-[0_4px_12px_rgba(0,0,0,0.12)] flex items-center justify-center shrink-0">
+                  <div className="size-11 rounded-xl bg-muted border border-border shadow-xs flex items-center justify-center shrink-0">
                     <PlusCircle className="size-5 text-foreground drop-shadow-xs" />
                   </div>
                   <div>
@@ -1890,7 +1890,7 @@ export function TaskDashboard() {
                     </DialogDescription>
                   </div>
                 </div>
-                
+
                 <button
                   onClick={() => setIsNewTaskOpen(false)}
                   className="size-8 rounded-xl bg-muted/40 hover:bg-muted border border-border/60 flex items-center justify-center text-muted-foreground hover:text-foreground transition-all active:translate-y-0.5"
@@ -1904,7 +1904,7 @@ export function TaskDashboard() {
             <div className="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto scrollbar-thin">
 
               {/* Container 2: Main Task Specification Card */}
-              <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+              <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3.5">
                 <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
                   <FileText className="size-3 text-primary" /> Core Information
                 </span>
@@ -1937,8 +1937,8 @@ export function TaskDashboard() {
               </div>
 
               {/* Container 3: Type & Priority Controls */}
-              <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-4 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-                
+              <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-4">
+
                 {/* Task Type Buttons */}
                 <div className="space-y-2">
                   <span className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider block">
@@ -1957,7 +1957,7 @@ export function TaskDashboard() {
                           "flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold transition-all duration-200 cursor-pointer select-none relative overflow-hidden",
                           newType === value
                             ? `bg-gradient-to-b ${activeStyle} -translate-y-0.5`
-                            : "border-border/60 bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground shadow-[0_2px_4px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 active:translate-y-0"
+                            : "border-border bg-card text-muted-foreground hover:bg-muted/50 hover:text-foreground shadow-2xs transition-colors"
                         )}
                       >
                         <Icon className="size-3.5 shrink-0" />
@@ -1985,7 +1985,7 @@ export function TaskDashboard() {
                           "flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-[11px] font-bold transition-all duration-200 cursor-pointer select-none",
                           newPriority === value
                             ? `bg-gradient-to-b ${activeStyle} -translate-y-0.5`
-                            : "border-border/60 bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground shadow-[0_2px_6px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 active:translate-y-0"
+                            : "border-border bg-card text-muted-foreground hover:bg-muted/50 hover:text-foreground shadow-2xs transition-colors"
                         )}
                       >
                         <Icon className="size-3.5" />
@@ -1998,7 +1998,7 @@ export function TaskDashboard() {
               </div>
 
               {/* Container 4: Subtasks & Tags */}
-              <div className="rounded-2xl border border-border/70 bg-gradient-to-b from-muted/30 to-muted/10 p-4 space-y-3 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+              <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
@@ -2008,7 +2008,7 @@ export function TaskDashboard() {
                       placeholder="Frontend, API..."
                       value={newTagsStr}
                       onChange={(e) => setNewTagsStr(e.target.value)}
-                      className="text-xs h-9 bg-background/80 border-border/80 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] placeholder:text-muted-foreground/50"
+                      className="text-xs h-9 bg-background border-border rounded-lg placeholder:text-muted-foreground"
                     />
                     <p className="text-[9px] text-muted-foreground font-mono">Comma separated</p>
                   </div>
@@ -2021,7 +2021,7 @@ export function TaskDashboard() {
                       placeholder="Subtask 1, Subtask 2..."
                       value={newSubtasksStr}
                       onChange={(e) => setNewSubtasksStr(e.target.value)}
-                      className="text-xs h-9 bg-background/80 border-border/80 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] placeholder:text-muted-foreground/50"
+                      className="text-xs h-9 bg-background border-border rounded-lg placeholder:text-muted-foreground"
                     />
                     <p className="text-[9px] text-muted-foreground font-mono">Comma separated</p>
                   </div>
@@ -2040,11 +2040,11 @@ export function TaskDashboard() {
               >
                 Cancel
               </Button>
-              
+
               <Button
                 disabled={!newTitle.trim()}
                 onClick={handleCreateTask}
-                className="h-10 text-xs font-extrabold rounded-xl px-6 bg-gradient-to-b from-foreground via-foreground to-foreground/90 text-background hover:from-foreground/90 hover:to-foreground shadow-[0_6px_20px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40 disabled:hover:translate-y-0 transition-all gap-2"
+                className="h-9 text-xs font-semibold rounded-lg px-5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs disabled:opacity-40 transition-colors gap-2"
               >
                 <PlusCircle className="size-4" />
                 Assemble Task Node

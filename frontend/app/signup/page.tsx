@@ -21,7 +21,7 @@ function FlowNode({ label, icon: Icon, className, activeColor }: FlowNodeProps) 
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 0.65, scale: 1 }}
-      whileHover={{ opacity: 1, scale: 1.03, borderColor: "hsl(var(--foreground) / 0.35)", boxShadow: "0 0 16px hsl(var(--foreground) / 0.08)" }}
+      whileHover={{ opacity: 1, scale: 1.03, borderColor: "color-mix(in srgb, var(--foreground) 35%, transparent)", boxShadow: "0 0 16px color-mix(in srgb, var(--foreground) 8%, transparent)" }}
       transition={{ duration: 0.5 }}
       className={`absolute hidden lg:flex items-center gap-2 px-3 py-2.5 rounded-xl border border-border bg-card/60 backdrop-blur-md shadow-lg font-mono text-[10px] text-muted-foreground pointer-events-auto transition-all ${className}`}
     >
@@ -93,9 +93,9 @@ function BackgroundFlows() {
 
         <defs>
           <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.4" />
-            <stop offset="50%" stopColor="hsl(var(--foreground))" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="1" />
+            <stop offset="0%" stopColor="var(--muted-foreground)" stopOpacity="0.4" />
+            <stop offset="50%" stopColor="var(--foreground)" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="var(--foreground)" stopOpacity="1" />
           </linearGradient>
         </defs>
       </svg>

@@ -128,18 +128,17 @@ export function ExportModal({
 ## Executive Session Overview
 Research summary and extracted citations exported from your current workspace session.
 
-${
-  citations && citations.length > 0
-    ? `### Sources & Citations\n` +
-      citations
-        .map((c: any, i: number) => {
-          const title = typeof c === "string" ? c : c.title || c.url || c.filename || `Reference #${i + 1}`;
-          const url = c.url ? ` (${c.url})` : "";
-          return `${i + 1}. **${title}**${url}`;
-        })
-        .join("\n")
-    : `*No citations attached to this session.*`
-}
+${citations && citations.length > 0
+          ? `### Sources & Citations\n` +
+          citations
+            .map((c: any, i: number) => {
+              const title = typeof c === "string" ? c : c.title || c.url || c.filename || `Reference #${i + 1}`;
+              const url = c.url ? ` (${c.url})` : "";
+              return `${i + 1}. **${title}**${url}`;
+            })
+            .join("\n")
+          : `*No citations attached to this session.*`
+        }
 `;
 
       const fallbackBlob = new Blob([contentStr], { type: "text/markdown;charset=utf-8" });
@@ -216,7 +215,7 @@ ${
         className="sm:max-w-[620px] p-0 overflow-hidden bg-card/95 backdrop-blur-2xl border border-border/80 shadow-[0_24px_80px_rgba(0,0,0,0.5)] rounded-2xl md:rounded-3xl transition-all duration-300"
       >
         {/* Ambient Top Glow Mesh */}
-        <div className="absolute top-0 inset-x-0 h-40 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.18),transparent_70%)] pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-40 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_18%,transparent),transparent_70%)] pointer-events-none" />
 
         {/* Modal Header */}
         <div className="relative p-6 pb-4 border-b border-border/60">
@@ -276,22 +275,20 @@ ${
           <div className="flex p-1 rounded-xl bg-muted/60 border border-border/70">
             <button
               onClick={() => setActiveTab("download")}
-              className={`relative flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "download"
-                  ? "bg-background text-foreground shadow-sm border border-border/80"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`relative flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${activeTab === "download"
+                ? "bg-background text-foreground shadow-sm border border-border/80"
+                : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               <Download className="h-3.5 w-3.5 text-primary" />
               <span>File Formats (PDF, DOCX, XLSX)</span>
             </button>
             <button
               onClick={() => setActiveTab("publish")}
-              className={`relative flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "publish"
-                  ? "bg-background text-foreground shadow-sm border border-border/80"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`relative flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${activeTab === "publish"
+                ? "bg-background text-foreground shadow-sm border border-border/80"
+                : "text-muted-foreground hover:text-foreground"
+                }`}
             >
               <Send className="h-3.5 w-3.5 text-foreground" />
               <span>Team Integrations (Slack, Notion, Jira)</span>

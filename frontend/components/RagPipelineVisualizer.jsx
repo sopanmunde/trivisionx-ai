@@ -25,7 +25,7 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
   }, [currentStage]);
 
   return (
-    <div className="w-full rounded-2xl border border-zinc-200/60 bg-white/50 p-6 shadow-sm backdrop-blur-xl dark:border-zinc-800/60 dark:bg-zinc-900/50">
+    <div className="w-full rounded-xl border border-border bg-card text-card-foreground p-6 shadow-xs">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -71,8 +71,8 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
                     isCompleted
                       ? "bg-primary border-primary text-primary-foreground"
                       : isCurrent
-                      ? "border-primary bg-background text-foreground shadow-sm"
-                      : "border-transparent bg-muted text-muted-foreground"
+                        ? "border-primary bg-background text-foreground shadow-sm"
+                        : "border-transparent bg-muted text-muted-foreground"
                   )}
                 >
                   {isCompleted ? (

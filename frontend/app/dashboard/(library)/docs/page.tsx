@@ -33,11 +33,11 @@ export default function DashboardDocsPage() {
             <TabsTrigger value="viewer" className="rounded-lg text-xs font-semibold">Document Viewer</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="library" className="dashboard-3d-container p-4 sm:p-6">
+          <TabsContent value="library" className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 sm:p-6">
             <DashboardDocsTable />
           </TabsContent>
 
-          <TabsContent value="viewer" className="dashboard-3d-container p-4 sm:p-6">
+          <TabsContent value="viewer" className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 sm:p-6">
             <DocumentViewerDemo />
           </TabsContent>
         </Tabs>

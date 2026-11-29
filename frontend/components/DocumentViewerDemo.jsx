@@ -280,10 +280,10 @@ export default function DocumentViewerDemo() {
   const allFiles = [...DEMO_FILES, ...uploadedFiles];
 
   return (
-    <div className="relative min-h-full bg-zinc-50 dark:bg-zinc-950 pb-16">
+    <div className="relative min-h-full bg-background pb-16">
       {/* Subtle grid background */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808006_1px,transparent_1px),linear-gradient(to_bottom,#80808006_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.04),transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_srgb,var(--border)_45%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_45%,transparent)_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_4%,transparent),transparent_60%)] pointer-events-none" />
 
       <div className="relative px-6 py-8 lg:px-8 max-w-5xl mx-auto">
         {/* Page header */}
@@ -291,10 +291,10 @@ export default function DocumentViewerDemo() {
           <div className="flex items-center gap-3">
             <Badge variant="secondary" className="rounded-full text-[11px] font-semibold">Document Viewer</Badge>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
             Open any file
           </h1>
-          <p className="text-base text-zinc-500 dark:text-zinc-400 max-w-2xl">
+          <p className="text-base text-muted-foreground max-w-2xl">
             Preview PDFs, images, code, markdown, CSV tables, videos, audio, and more — all in one panel.
           </p>
         </div>

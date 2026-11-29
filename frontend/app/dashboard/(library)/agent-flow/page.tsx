@@ -15,7 +15,7 @@ export default function AgentFlowPage() {
         </p>
       </div>
 
-      <div className="dashboard-3d-container p-1 sm:p-2">
+      <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-1 sm:p-2">
         <AgentGraphVisualizer />
       </div>
     </div>

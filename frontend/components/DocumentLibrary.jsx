@@ -159,7 +159,7 @@ function RealisticDocIcon({ filename, className }) {
         theme.border
       )}>
         {/* Folded Corner */}
-        <div className="absolute top-0 right-0 w-2 h-2 bg-zinc-700/80 rounded-bl-sm border-l border-b border-white/20 z-10" />
+        <div className="absolute top-0 right-0 w-2 h-2 bg-muted-foreground/30 rounded-bl-sm border-l border-b border-border z-10" />
 
         {/* Ribbon Header Badge */}
         <div className={cn("px-0.5 py-0.2 font-bold tracking-tight flex items-center justify-between shadow-xs leading-none", theme.headerBg)}>
@@ -486,7 +486,7 @@ export default function DocumentLibrary({ open, onClose }) {
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onClick={() => !uploadingStage && fileInputRef.current?.click()}
-                animate={{ borderColor: isDragOver ? "hsl(var(--primary)/0.6)" : "hsl(var(--border))", backgroundColor: isDragOver ? "hsl(var(--primary)/0.06)" : "transparent" }}
+                animate={{ borderColor: isDragOver ? "var(--primary)" : "var(--border)", backgroundColor: isDragOver ? "color-mix(in srgb, var(--primary) 6%, transparent)" : "transparent" }}
                 className={cn(
                   "mb-5 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors cursor-pointer select-none",
                   uploadingStage && "pointer-events-none opacity-50"
