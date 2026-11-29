@@ -101,40 +101,44 @@ export function LandingVisualShowcase() {
             <div className="flex items-center gap-1.5 p-1 bg-muted rounded-xl border border-border">
               <button
                 onClick={() => setActiveTab("throughput")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "throughput"
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
+                  activeTab === "throughput"
                     ? "bg-background text-foreground border border-border shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                  }`}
+                }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
                 Throughput
               </button>
               <button
                 onClick={() => setActiveTab("vectors")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "vectors"
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
+                  activeTab === "vectors"
                     ? "bg-background text-foreground border border-border shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                  }`}
+                }`}
               >
                 <Database className="w-3.5 h-3.5" />
                 Vector RAG
               </button>
               <button
                 onClick={() => setActiveTab("routing")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "routing"
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
+                  activeTab === "routing"
                     ? "bg-background text-foreground border border-border shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                  }`}
+                }`}
               >
                 <Cpu className="w-3.5 h-3.5" />
                 LLM Gateways
               </button>
               <button
                 onClick={() => setActiveTab("nodes")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${activeTab === "nodes"
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all flex items-center gap-2 cursor-pointer ${
+                  activeTab === "nodes"
                     ? "bg-background text-foreground border border-border shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
-                  }`}
+                }`}
               >
                 <GitBranch className="w-3.5 h-3.5" />
                 Node Topology
@@ -144,10 +148,11 @@ export function LandingVisualShowcase() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsLive(!isLive)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${isLive
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                  isLive
                     ? "bg-secondary text-secondary-foreground border-border"
                     : "bg-muted text-muted-foreground border-border"
-                  }`}
+                }`}
               >
                 <span className={`w-2 h-2 rounded-full ${isLive ? "bg-foreground animate-ping" : "bg-muted-foreground"}`} />
                 {isLive ? "SIMULATED PREVIEW" : "PAUSED"}
@@ -157,7 +162,7 @@ export function LandingVisualShowcase() {
 
           {/* Main Content Area */}
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
-
+            
             {/* LEFT SIDE: Frosted Glass Panel */}
             <div className="lg:col-span-4 relative p-6 bg-card/80 backdrop-blur-2xl border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between z-20">
               {/* Decorative side glowing beam line */}

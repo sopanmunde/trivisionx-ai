@@ -285,10 +285,10 @@ export function ZigZagScrollBar() {
           mainEl?.querySelector("[data-landing-sections]") ?? mainEl;
         const children = sectionsRoot
           ? Array.from(sectionsRoot.children).filter(
-            (el) =>
-              !el.hasAttribute("data-zigzag-scrollbar") &&
-              !el.hasAttribute("data-scroll-road")
-          )
+              (el) =>
+                !el.hasAttribute("data-zigzag-scrollbar") &&
+                !el.hasAttribute("data-scroll-road")
+            )
           : [];
 
         const discovered: SectionInfo[] = children.map((el, idx) => {
