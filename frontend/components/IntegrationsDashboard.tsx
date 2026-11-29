@@ -85,10 +85,6 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
   const [newMcpUrl, setNewMcpUrl] = useState("");
   const [newMcpToken, setNewMcpToken] = useState("");
 
-  useEffect(() => {
-    fetchIntegrations();
-  }, []);
-
   const fetchIntegrations = async () => {
     try {
       setIsLoading(true);
@@ -139,6 +135,10 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchIntegrations();
+  }, []);
 
   const saveConfig = async (updatedConfig = config) => {
     const token = localStorage.getItem("token");

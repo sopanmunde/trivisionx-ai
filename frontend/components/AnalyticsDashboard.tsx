@@ -126,16 +126,22 @@ export function AnalyticsDashboard() {
     }
   };
 
+  const [now, setNow] = useState(0);
+
   useEffect(() => {
     fetchAnalytics();
   }, []);
 
+  useEffect(() => {
+    setNow(Date.now());
+  }, [timeRange]);
+
   const windowCutoffMs = useMemo(() => {
-    const now = Date.now();
+    if (!now) return 0;
     if (timeRange === "24h") return now - 24 * 60 * 60 * 1000;
     if (timeRange === "7d") return now - 7 * 24 * 60 * 60 * 1000;
     return now - 30 * 24 * 60 * 60 * 1000;
-  }, [timeRange]);
+  }, [timeRange, now]);
 
   const filteredAuditLogs = useMemo(
     () =>

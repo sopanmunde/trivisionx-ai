@@ -195,13 +195,6 @@ export default function DocumentLibrary({ open, onClose }) {
   const [uploadFileName, setUploadFileName] = useState("");
   const [viewMode, setViewMode] = useState("grid");
 
-  useEffect(() => {
-    setMounted(true);
-    if (open) {
-      fetchDocuments();
-    }
-  }, [open]);
-
   const fetchDocuments = async () => {
     setIsLoading(true);
     const token = localStorage.getItem("token");
@@ -222,6 +215,13 @@ export default function DocumentLibrary({ open, onClose }) {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    setMounted(true);
+    if (open) {
+      fetchDocuments();
+    }
+  }, [open]);
 
   const triggerDeleteConfirm = (doc) => {
     setDocToDelete(doc);

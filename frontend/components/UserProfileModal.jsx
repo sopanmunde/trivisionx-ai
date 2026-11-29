@@ -50,15 +50,6 @@ export function UserProfileModal({ isOpen, onClose, onUpdate = () => {} }) {
   const [activeTab, setActiveTab] = useState("general");
   const [deleteAccountConfirmOpen, setDeleteAccountConfirmOpen] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchUserProfile();
-    } else {
-      setError("");
-      setSuccess("");
-    }
-  }, [isOpen]);
-
   const fetchUserProfile = async () => {
     setIsLoading(true);
     setError("");
@@ -91,6 +82,15 @@ export function UserProfileModal({ isOpen, onClose, onUpdate = () => {} }) {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchUserProfile();
+    } else {
+      setError("");
+      setSuccess("");
+    }
+  }, [isOpen]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));

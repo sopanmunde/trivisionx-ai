@@ -50,11 +50,6 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
   const [newMcpUrl, setNewMcpUrl] = useState("");
   const [newMcpToken, setNewMcpToken] = useState("");
 
-  useEffect(() => {
-    if (!isOpen) return;
-    fetchIntegrations();
-  }, [isOpen]);
-
   const fetchIntegrations = async () => {
     try {
       setIsLoading(true);
@@ -92,6 +87,11 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetchIntegrations();
+  }, [isOpen]);
 
   const saveConfig = async (updatedConfig = config) => {
     const token = localStorage.getItem("token");

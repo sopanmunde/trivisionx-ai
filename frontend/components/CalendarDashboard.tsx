@@ -121,6 +121,7 @@ export function CalendarDashboard() {
   const [events, setEvents] = useState<CalendarEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [userEmail, setUserEmail] = useState('')
+  const [newNotificationEmail, setNewNotificationEmail] = useState('')
 
   const fetchEvents = async () => {
     try {
@@ -239,7 +240,6 @@ export function CalendarDashboard() {
   const [newEventLocation, setNewEventLocation] = useState('')
   const [newEventEtiquette, setNewEventEtiquette] = useState<'blue' | 'yellow' | 'purple' | 'pink' | 'green' | 'orange'>('blue')
   const [newEventNotifications, setNewEventNotifications] = useState<string[]>(['2d', '1d', '5h', '1h', '30m', '5m', 'start'])
-  const [newNotificationEmail, setNewNotificationEmail] = useState('')
 
   const notificationTimesList = [
     { id: '2d', label: '2 Days' },

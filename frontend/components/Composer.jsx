@@ -531,7 +531,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
     } finally {
       setUploading(false);
     }
-  }, []);
+  }, [setAttachedFile]);
 
   const handleFileChange = useCallback((e) => {
     const file = e.target.files?.[0];
@@ -672,7 +672,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
       setSending(false);
       isVoiceUsedRef.current = false;
     }
-  }, [busy, hasContent, uploading, value, mode, attachedFile, onSend, selectedFeatures]);
+  }, [busy, hasContent, uploading, value, mode, attachedFile, onSend, selectedFeatures, setAttachedFile]);
 
   return (
     <div className="px-3 pb-2 pt-1 relative">
