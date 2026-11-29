@@ -14,7 +14,7 @@ const posts: BlogPost[] = [
     category: "Engineering",
     author: "Alice Chen",
     authorInitials: "AC",
-    authorColor: "bg-blue-500",
+    authorColor: "bg-primary",
     authorBio: "Senior Engineer at TriVisionX. Specializes in LangGraph orchestration and multi-agent systems.",
     title: "Building Self-Correcting Agent Pipelines with LangGraph",
     excerpt: "How we designed a 5-agent architecture that autonomously validates its own outputs, reducing hallucination rates by 73%.",
@@ -26,7 +26,7 @@ const posts: BlogPost[] = [
     category: "Research",
     author: "Bob Smith",
     authorInitials: "BS",
-    authorColor: "bg-purple-500",
+    authorColor: "bg-foreground/80",
     authorBio: "AI Researcher focused on retrieval-augmented generation and vector search at TriVisionX.",
     title: "Maximal Marginal Relevance: Why Diversity in RAG Matters",
     excerpt: "A deep-dive into how MMR retrieval outperforms vanilla cosine similarity in long-context research tasks.",
@@ -38,7 +38,7 @@ const posts: BlogPost[] = [
     category: "Product",
     author: "Charlie Davis",
     authorInitials: "CD",
-    authorColor: "bg-emerald-500",
+    authorColor: "bg-muted-foreground",
     authorBio: "Product Manager driving the TriVisionX platform roadmap and developer experience.",
     title: "Introducing Multi-Model Routing: Let the Task Choose the Model",
     excerpt: "Intelligent routing between GPT-4o, Claude 3.5, Gemini 1.5 Pro, and Groq based on task complexity and cost.",
@@ -50,7 +50,7 @@ const posts: BlogPost[] = [
     category: "Engineering",
     author: "Alice Chen",
     authorInitials: "AC",
-    authorColor: "bg-blue-500",
+    authorColor: "bg-primary",
     authorBio: "Senior Engineer at TriVisionX. Specializes in LangGraph orchestration and multi-agent systems.",
     title: "How We Handle Document Ingestion at Scale",
     excerpt: "From PDF parsing to chunking strategies, embedding models, and Pinecone upsert batching — our full pipeline explained.",
@@ -62,7 +62,7 @@ const posts: BlogPost[] = [
     category: "Research",
     author: "Diana Prince",
     authorInitials: "DP",
-    authorColor: "bg-rose-500",
+    authorColor: "bg-foreground/80",
     authorBio: "Research Lead building the citation verification and source transparency layer at TriVisionX.",
     title: "Citation Auditing in AI: A Framework for Source Transparency",
     excerpt: "We believe every AI output should be traceable. Here's the technical architecture behind our citation verification layer.",
@@ -74,7 +74,7 @@ const posts: BlogPost[] = [
     category: "Product",
     author: "Bob Smith",
     authorInitials: "BS",
-    authorColor: "bg-purple-500",
+    authorColor: "bg-muted-foreground",
     authorBio: "AI Researcher focused on retrieval-augmented generation and vector search at TriVisionX.",
     title: "TriVisionX v2.0: Streaming, SSO, and More",
     excerpt: "Today we're shipping our biggest release yet — real-time streaming responses, Google/GitHub SSO, and a redesigned dashboard.",
@@ -85,9 +85,9 @@ const posts: BlogPost[] = [
 ];
 
 const categoryVariant: Record<string, string> = {
-  Engineering: "bg-orange-500/10 text-orange-600 border-orange-500/20 dark:text-orange-400",
-  Research: "bg-violet-500/10 text-violet-600 border-violet-500/20 dark:text-violet-400",
-  Product: "bg-sky-500/10 text-sky-600 border-sky-500/20 dark:text-sky-400",
+  Engineering: "bg-secondary text-secondary-foreground border-border",
+  Research: "bg-muted text-foreground border-border",
+  Product: "bg-primary/10 text-foreground border-border",
 };
 
 export default function BlogPage() {

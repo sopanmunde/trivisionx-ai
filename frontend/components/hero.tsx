@@ -30,15 +30,14 @@ interface AgentNodeState {
   label: string;
   role: string;
   icon: any;
-  color: string;
   badge: string;
 }
 
 const AGENT_NODES: AgentNodeState[] = [
-  { id: "planner", label: "Planner", role: "Intent & Task Routing", icon: Brain, color: "text-blue-500", badge: "LangGraph Router" },
-  { id: "retriever", label: "Retriever", role: "Pinecone Hybrid MMR", icon: Search, color: "text-cyan-500", badge: "Hybrid Vector RAG" },
-  { id: "verifier", label: "Verifier", role: "Citation Grounding & Audit", icon: ShieldCheck, color: "text-purple-500", badge: "Self-Correction" },
-  { id: "synthesizer", label: "Reporter", role: "Executive Synthesis & Export", icon: FileText, color: "text-emerald-500", badge: "Multi-Format" },
+  { id: "planner", label: "Planner", role: "Intent & Task Routing", icon: Brain, badge: "LangGraph Router" },
+  { id: "retriever", label: "Retriever", role: "Pinecone Hybrid MMR", icon: Search, badge: "Hybrid Vector RAG" },
+  { id: "verifier", label: "Verifier", role: "Citation Grounding & Audit", icon: ShieldCheck, badge: "Self-Correction" },
+  { id: "synthesizer", label: "Reporter", role: "Executive Synthesis & Export", icon: FileText, badge: "Multi-Format" },
 ];
 
 export function Hero() {
@@ -72,7 +71,7 @@ export function Hero() {
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] sm:w-[950px] h-[480px] rounded-full blur-[130px] bg-gradient-to-tr from-blue-500/20 via-indigo-500/20 to-purple-500/15 dark:from-blue-600/30 dark:via-purple-600/30 dark:to-cyan-400/25"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] sm:w-[950px] h-[480px] rounded-full blur-[130px] bg-gradient-to-tr from-foreground/[0.08] via-foreground/[0.04] to-transparent"
       />
 
       {/* 3. Secondary Ambient Spotlight Behind Core Content */}
@@ -87,7 +86,7 @@ export function Hero() {
           ease: "easeInOut",
           delay: 1,
         }}
-        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[380px] sm:w-[580px] h-[320px] rounded-full blur-[110px] bg-gradient-to-br from-indigo-500/15 via-sky-400/15 to-violet-500/10 dark:from-indigo-500/25 dark:via-cyan-500/25 dark:to-fuchsia-500/20"
+        className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[380px] sm:w-[580px] h-[320px] rounded-full blur-[110px] bg-gradient-to-br from-foreground/[0.06] via-muted-foreground/[0.04] to-transparent"
       />
 
       {/* 4. Fine Geometric Mesh Grid with Radial Spotlight Mask */}
@@ -136,7 +135,7 @@ export function Hero() {
             <span className="block mt-1 sm:mt-2 text-2xl sm:text-4xl md:text-5xl font-semibold text-muted-foreground">
               Orchestrated by{" "}
               <span className="text-foreground">
-                <Highlighter action="underline" color="#3b82f6" strokeWidth={2.5} isView={false}>
+                <Highlighter action="underline" color="currentColor" strokeWidth={2.5} isView={false}>
                   LangGraph
                 </Highlighter>
               </span>
@@ -179,10 +178,10 @@ export function Hero() {
             >
               <span className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
               <span className="relative flex size-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/60 opacity-75" />
+                <span className="relative inline-flex rounded-full size-2 bg-primary" />
               </span>
-              <Sparkles className="size-4 text-primary" />
+              <Sparkles className="size-4 text-foreground" />
               <span>Try Live Demo</span>
             </Button>
           </a>
@@ -197,21 +196,21 @@ export function Hero() {
           onMouseEnter={() => setIsCyclePaused(true)}
           onMouseLeave={() => setIsCyclePaused(false)}
         >
-          <div className="relative rounded-2xl md:rounded-3xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl shadow-[0_20px_70px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 hover:border-primary/40">
-            {/* Top macOS Style Window Bar */}
+          <div className="relative rounded-2xl md:rounded-3xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl shadow-[0_20px_70px_rgba(0,0,0,0.12)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 hover:border-foreground/30 shadcn-specular-rim">
+            {/* Top Monochrome Window Bar */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-muted/40">
               <div className="flex items-center gap-2">
-                <div className="size-3 rounded-full bg-red-500/80" />
-                <div className="size-3 rounded-full bg-yellow-500/80" />
-                <div className="size-3 rounded-full bg-green-500/80" />
+                <div className="size-2.5 rounded-full bg-foreground/25" />
+                <div className="size-2.5 rounded-full bg-foreground/15" />
+                <div className="size-2.5 rounded-full bg-foreground/10" />
                 <span className="ml-2 font-mono text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <Terminal className="size-3 text-primary" />
+                  <Terminal className="size-3 text-foreground" />
                   <span>trivisionx.swarm://orchestrator.graph</span>
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-foreground bg-muted px-2.5 py-0.5 rounded-full border border-border">
+                  <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                   Self-Correcting Graph
                 </span>
                 <span className="text-[10px] font-mono text-muted-foreground bg-background/60 px-2 py-0.5 rounded-md border border-border/60">
@@ -249,7 +248,7 @@ export function Hero() {
                       </div>
                       <h4 className="text-xs font-bold text-foreground flex items-center gap-1">
                         {node.label}
-                        {isActive && <span className="size-1.5 rounded-full bg-emerald-500" />}
+                        {isActive && <span className="size-1.5 rounded-full bg-primary" />}
                       </h4>
                       <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{node.role}</p>
                     </button>
@@ -268,7 +267,7 @@ export function Hero() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground shrink-0 self-end sm:self-auto">
-                  <span className="text-emerald-500 font-semibold flex items-center gap-1">
+                  <span className="text-foreground font-semibold flex items-center gap-1">
                     <CheckCircle2 className="size-3" /> Grounded
                   </span>
                   <span>•</span>
@@ -315,19 +314,22 @@ export function Hero() {
           className="pt-4 w-full max-w-2xl mx-auto grid grid-cols-3 gap-3.5"
         >
           {[
-            { label: "LangGraph Architecture", value: "5 Agent Nodes", icon: "🤖" },
-            { label: "BYOK Routing", value: "7 LLM Providers", icon: "⚡" },
-            { label: "Deliverable Exports", value: "PDF · DOCX · XLSX", icon: "📄" },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="flex flex-col items-center justify-center gap-1 px-4 py-3 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md text-center hover:border-primary/40 transition-colors"
-            >
-              <span className="text-lg">{stat.icon}</span>
-              <span className="text-base font-extrabold text-foreground tracking-tight">{stat.value}</span>
-              <span className="text-[10px] font-mono text-muted-foreground leading-tight">{stat.label}</span>
-            </div>
-          ))}
+            { label: "LangGraph Architecture", value: "5 Agent Nodes", Icon: Brain },
+            { label: "BYOK Routing", value: "7 LLM Providers", Icon: Zap },
+            { label: "Deliverable Exports", value: "PDF · DOCX · XLSX", Icon: FileText },
+          ].map((stat) => {
+            const StatIcon = stat.Icon;
+            return (
+              <div
+                key={stat.label}
+                className="flex flex-col items-center justify-center gap-1.5 px-4 py-3 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md text-center hover:border-foreground/30 transition-colors shadcn-specular-rim"
+              >
+                <StatIcon className="size-4 text-foreground" />
+                <span className="text-base font-extrabold text-foreground tracking-tight">{stat.value}</span>
+                <span className="text-[10px] font-mono text-muted-foreground leading-tight">{stat.label}</span>
+              </div>
+            );
+          })}
         </motion.div>
 
       </div>

@@ -217,103 +217,103 @@ function RealisticDocIcon({ filename, size = "md", className }: { filename: stri
 
   let theme = {
     badge: "PDF",
-    bg: "from-red-500/20 via-red-500/10 to-rose-600/20",
-    border: "border-red-500/40",
-    headerBg: "bg-red-600 text-white",
-    linesColor: "bg-red-400/50",
+    bg: "from-muted/90 via-muted/40 to-card",
+    border: "border-border",
+    headerBg: "bg-foreground text-background",
+    linesColor: "bg-foreground/25",
     IconComponent: FileText,
-    accent: "text-red-400",
+    accent: "text-foreground",
   }
 
   if (["pdf"].includes(ext)) {
     theme = {
       badge: "PDF",
-      bg: "from-red-500/20 via-red-500/10 to-rose-600/20",
-      border: "border-red-500/40",
-      headerBg: "bg-red-600 text-white",
-      linesColor: "bg-red-400/50",
+      bg: "from-muted/90 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileText,
-      accent: "text-red-400",
+      accent: "text-foreground",
     }
   } else if (["doc", "docx", "rtf", "odt"].includes(ext)) {
     theme = {
       badge: "DOCX",
-      bg: "from-blue-500/20 via-blue-500/10 to-indigo-600/20",
-      border: "border-blue-500/40",
-      headerBg: "bg-blue-600 text-white",
-      linesColor: "bg-blue-400/50",
+      bg: "from-secondary/80 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/90 text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FileText,
-      accent: "text-blue-400",
+      accent: "text-foreground",
     }
   } else if (["xls", "xlsx", "csv"].includes(ext)) {
     theme = {
       badge: "XLS",
-      bg: "from-emerald-500/20 via-emerald-500/10 to-teal-600/20",
-      border: "border-emerald-500/40",
-      headerBg: "bg-emerald-600 text-white",
-      linesColor: "bg-emerald-400/50",
+      bg: "from-muted/80 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileSpreadsheet,
-      accent: "text-emerald-400",
+      accent: "text-foreground",
     }
   } else if (["ppt", "pptx"].includes(ext)) {
     theme = {
       badge: "PPT",
-      bg: "from-orange-500/20 via-orange-500/10 to-amber-600/20",
-      border: "border-orange-500/40",
-      headerBg: "bg-orange-600 text-white",
-      linesColor: "bg-orange-400/50",
+      bg: "from-secondary/75 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/85 text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FilePieChart,
-      accent: "text-orange-400",
+      accent: "text-foreground",
     }
   } else if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"].includes(ext)) {
     theme = {
       badge: ext.toUpperCase().slice(0, 4),
-      bg: "from-purple-500/20 via-purple-500/10 to-pink-600/20",
-      border: "border-purple-500/40",
-      headerBg: "bg-purple-600 text-white",
-      linesColor: "bg-purple-400/50",
+      bg: "from-muted/80 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FileImage,
-      accent: "text-purple-400",
+      accent: "text-foreground",
     }
   } else if (["json", "jsonl"].includes(ext)) {
     theme = {
       badge: "JSON",
-      bg: "from-amber-500/20 via-amber-500/10 to-yellow-600/20",
-      border: "border-amber-500/40",
-      headerBg: "bg-amber-600 text-white",
-      linesColor: "bg-amber-400/50",
+      bg: "from-secondary/80 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/90 text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileJson,
-      accent: "text-amber-400",
+      accent: "text-foreground",
     }
   } else if (["py", "js", "ts", "jsx", "tsx", "java", "cpp", "c", "cs", "go", "rs", "html", "css", "sh", "sql"].includes(ext)) {
     theme = {
       badge: ext.toUpperCase().slice(0, 4),
-      bg: "from-cyan-500/20 via-cyan-500/10 to-blue-600/20",
-      border: "border-cyan-500/40",
-      headerBg: "bg-cyan-600 text-white",
-      linesColor: "bg-cyan-400/50",
+      bg: "from-muted/90 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileCode,
-      accent: "text-cyan-400",
+      accent: "text-foreground",
     }
   } else if (["mp3", "wav", "mp4", "mov", "avi"].includes(ext)) {
     theme = {
       badge: "MEDIA",
-      bg: "from-pink-500/20 via-pink-500/10 to-purple-600/20",
-      border: "border-pink-500/40",
-      headerBg: "bg-pink-600 text-white",
-      linesColor: "bg-pink-400/50",
+      bg: "from-secondary/80 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/90 text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FileVideo,
-      accent: "text-pink-400",
+      accent: "text-foreground",
     }
   } else {
     theme = {
       badge: ext.toUpperCase().slice(0, 4) || "TXT",
-      bg: "from-zinc-500/20 via-zinc-500/10 to-slate-600/20",
-      border: "border-zinc-500/40",
-      headerBg: "bg-zinc-600 text-white",
-      linesColor: "bg-zinc-400/50",
+      bg: "from-muted/70 via-muted/30 to-card",
+      border: "border-border",
+      headerBg: "bg-muted-foreground text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FileText,
-      accent: "text-zinc-400",
+      accent: "text-muted-foreground",
     }
   }
 
@@ -413,7 +413,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
             />
           ) : (
             <>
-              <FileImage className="h-7 w-7 text-purple-400 group-hover:scale-110 transition-transform" />
+              <FileImage className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
               <div className="w-full space-y-1 opacity-60">
                 <div className="h-1 w-4/5 mx-auto rounded bg-zinc-700/60" />
                 <div className="h-1 w-3/5 mx-auto rounded bg-zinc-800/80" />
@@ -439,7 +439,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         </div>
 
         <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
-          <FileText className="h-7 w-7 text-red-500 group-hover:scale-110 transition-transform" />
+          <FileText className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
             <div className="h-1 w-4/5 mx-auto rounded bg-zinc-700/60" />
             <div className="h-1 w-3/5 mx-auto rounded bg-zinc-800/80" />
@@ -463,7 +463,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         </div>
 
         <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
-          <FileText className="h-7 w-7 text-blue-500 group-hover:scale-110 transition-transform" />
+          <FileText className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
             <div className="h-1 w-4/5 mx-auto rounded bg-zinc-700/60" />
             <div className="h-1 w-3/5 mx-auto rounded bg-zinc-800/80" />
@@ -480,9 +480,9 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         <div className="flex items-center justify-between opacity-90 z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
             <div className="flex items-center gap-1 mr-1">
-              <span className="size-1.5 rounded-full bg-rose-500" />
-              <span className="size-1.5 rounded-full bg-amber-500" />
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+              <span className="size-1.5 rounded-full bg-foreground/25" />
+              <span className="size-1.5 rounded-full bg-foreground/45" />
+              <span className="size-1.5 rounded-full bg-foreground/70" />
             </div>
             <div className="h-4.5 px-1.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 text-[8.5px] font-extrabold flex items-center shadow-xs uppercase">
               {ext}
@@ -492,7 +492,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         </div>
 
         <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
-          <FileCode className="h-7 w-7 text-cyan-400 group-hover:scale-110 transition-transform" />
+          <FileCode className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
             <div className="h-1 w-3/4 mx-auto rounded bg-zinc-700/60" />
             <div className="h-1 w-1/2 mx-auto rounded bg-zinc-800/80" />
@@ -516,7 +516,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         </div>
 
         <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
-          <FileSpreadsheet className="h-7 w-7 text-emerald-500 group-hover:scale-110 transition-transform" />
+          <FileSpreadsheet className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="grid grid-cols-3 gap-1 w-full opacity-60">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-1.5 rounded bg-zinc-800 border border-zinc-700/60" />
@@ -541,7 +541,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         </div>
 
         <div className="my-1 p-2 bg-zinc-900/90 border border-zinc-800/70 rounded-lg flex-1 overflow-hidden flex flex-col justify-center items-center gap-1.5 z-10">
-          <FilePieChart className="h-7 w-7 text-orange-500 group-hover:scale-110 transition-transform" />
+          <FilePieChart className="h-7 w-7 text-foreground group-hover:scale-110 transition-transform" />
           <div className="w-full space-y-1 opacity-60">
             <div className="h-1 w-3/4 mx-auto rounded bg-zinc-700/60" />
             <div className="h-1 w-1/2 mx-auto rounded bg-zinc-800/80" />
@@ -557,7 +557,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
         <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.03] to-transparent pointer-events-none" />
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <FileVideo className="h-3.5 w-3.5 text-purple-400 shrink-0" />
+            <FileVideo className="h-3.5 w-3.5 text-foreground shrink-0" />
             <span className="text-[10px] font-mono text-zinc-300 font-medium truncate">{doc.filename}</span>
           </div>
         </div>
@@ -567,7 +567,7 @@ function DocVisualPreview({ doc }: { doc: Document }) {
             <div
               key={i}
               style={{ height: `${h}%` }}
-              className="w-1 rounded-full bg-purple-400 group-hover:bg-purple-300 transition-colors"
+              className="w-1 rounded-full bg-foreground/60 group-hover:bg-foreground transition-colors"
             />
           ))}
         </div>
@@ -785,10 +785,10 @@ function makeDocColumns(onView: (doc: Document) => void, onDelete: (doc: Documen
             <DropdownMenuItem onClick={() => onView(row.original)} className="gap-2">
               <Eye className="h-3.5 w-3.5" /> View details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => convertDocToTask(row.original)} className="gap-2 text-indigo-400">
+            <DropdownMenuItem onClick={() => convertDocToTask(row.original)} className="gap-2">
               <FileText className="h-3.5 w-3.5" /> Convert to Task
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => convertDocToNote(row.original)} className="gap-2 text-purple-400">
+            <DropdownMenuItem onClick={() => convertDocToNote(row.original)} className="gap-2">
               <FileCode className="h-3.5 w-3.5" /> Create Note
             </DropdownMenuItem>
             <DropdownMenuItem className="gap-2">
@@ -1321,13 +1321,13 @@ function DocumentDataTable({
                           className="h-6 px-2.5 rounded-md bg-zinc-900/90 hover:bg-zinc-800 text-zinc-100 border border-zinc-700/70 shadow-md backdrop-blur-md flex items-center gap-1 text-[10px] font-medium transition-transform hover:scale-105 cursor-pointer"
                           title="Download File"
                         >
-                          <Download className="size-3 text-emerald-400" /> Save
+                          <Download className="size-3 text-foreground" /> Save
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleDeleteDoc(doc)}
-                          className="h-6 w-6 rounded-md bg-rose-950/90 hover:bg-rose-900 text-rose-400 border border-rose-800/70 shadow-md backdrop-blur-md flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                          className="h-6 w-6 rounded-md bg-destructive/15 hover:bg-destructive/25 text-destructive border border-destructive/30 shadow-md backdrop-blur-md flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
                           title="Delete Document"
                         >
                           <Trash2 className="size-3" />

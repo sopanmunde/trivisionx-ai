@@ -317,13 +317,13 @@ export function NotesDashboard() {
   const getCategoryColor = (cat: string) => {
     switch (cat) {
       case "work":
-        return "bg-indigo-500/10 text-indigo-400 border-indigo-500/20";
+        return "bg-secondary text-secondary-foreground border-border";
       case "ideas":
-        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+        return "bg-muted text-foreground border-border";
       case "personal":
-        return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+        return "bg-background text-muted-foreground border-border";
       default:
-        return "bg-zinc-500/10 text-zinc-400 border-zinc-500/20";
+        return "bg-muted/60 text-muted-foreground border-border";
     }
   };
 
@@ -419,7 +419,7 @@ export function NotesDashboard() {
               {/* Metric 1: Total Notes */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <BookOpen className="size-4" />
                   </div>
                   <div>
@@ -437,7 +437,7 @@ export function NotesDashboard() {
               {/* Metric 2: Starred Notes */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <Star className="size-4" />
                   </div>
                   <div>
@@ -447,7 +447,7 @@ export function NotesDashboard() {
                     </div>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-amber-500/10 text-amber-600 border-amber-500/30">
+                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-secondary text-secondary-foreground border-border">
                   Priority
                 </Badge>
               </div>
@@ -455,7 +455,7 @@ export function NotesDashboard() {
               {/* Metric 3: Active Category */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <Folder className="size-4" />
                   </div>
                   <div>
@@ -466,7 +466,7 @@ export function NotesDashboard() {
                     </div>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-muted text-muted-foreground border-border">
                   Filter
                 </Badge>
               </div>
@@ -474,18 +474,18 @@ export function NotesDashboard() {
               {/* Metric 4: Knowledge Engine Latency */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <Sparkles className="size-4" />
                   </div>
                   <div>
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Vault Engine</span>
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-sm font-bold text-foreground">Sync Active</span>
-                      <span className="text-[10px] text-emerald-500 font-mono">MongoDB</span>
+                      <span className="text-[10px] text-muted-foreground font-mono">MongoDB</span>
                     </div>
                   </div>
                 </div>
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" title="Engine Active" />
+                <span className="size-2 rounded-full bg-foreground animate-pulse" title="Engine Active" />
               </div>
             </div>
           )}
@@ -573,7 +573,7 @@ export function NotesDashboard() {
                           <TableCell className="py-2 px-2.5 text-xs font-medium max-w-[140px] truncate">
                             <span className="inline-flex items-center gap-1.5">
                               {note.favorite && (
-                                <Star className="size-3 fill-amber-400 text-amber-400 shrink-0" />
+                                <Star className="size-3 fill-foreground text-foreground shrink-0" />
                               )}
                               <span className="truncate">{note.title || "Untitled Note"}</span>
                             </span>
@@ -621,7 +621,7 @@ export function NotesDashboard() {
                           <Star
                             className={cn(
                               "size-3.5",
-                              note.favorite && "fill-amber-400 text-amber-400"
+                              note.favorite && "fill-foreground text-foreground"
                             )}
                           />
                         </button>
@@ -630,7 +630,7 @@ export function NotesDashboard() {
                             e.stopPropagation();
                             handleDeleteNote(note.id);
                           }}
-                          className="p-1 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                          className="p-1 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -749,7 +749,7 @@ export function NotesDashboard() {
                             size="icon"
                             variant="outline"
                             onClick={() => convertNoteToTask(selectedNote)}
-                            className="size-8 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5 hover:bg-indigo-500/15 rounded-xl shadow-xs"
+                            className="size-8 border-border text-foreground bg-muted/40 hover:bg-accent rounded-xl shadow-xs"
                           >
                             <BookOpen className="size-3.5" />
                           </Button>
@@ -763,7 +763,7 @@ export function NotesDashboard() {
                             size="icon"
                             variant="outline"
                             onClick={() => convertNoteToEvent(selectedNote)}
-                            className="size-8 border-purple-500/30 text-purple-600 dark:text-purple-400 bg-purple-500/5 hover:bg-purple-500/15 rounded-xl shadow-xs"
+                            className="size-8 border-border text-foreground bg-muted/40 hover:bg-accent rounded-xl shadow-xs"
                           >
                             <Calendar className="size-3.5" />
                           </Button>
@@ -777,7 +777,7 @@ export function NotesDashboard() {
                             size="icon"
                             variant="outline"
                             onClick={() => handleDeleteNote(selectedNote.id)}
-                            className="size-8 text-rose-500 hover:bg-rose-500/10 border-rose-500/30 bg-rose-500/5 rounded-xl shadow-xs"
+                            className="size-8 text-destructive hover:bg-destructive/10 border-border bg-muted/40 rounded-xl shadow-xs"
                           >
                             <Trash2 className="size-3.5" />
                           </Button>
@@ -876,7 +876,7 @@ export function NotesDashboard() {
                             className={cn(
                               "size-4",
                               selectedNote.favorite &&
-                              "fill-amber-400 text-amber-400"
+                              "fill-foreground text-foreground"
                             )}
                           />
                         </button>
@@ -899,7 +899,7 @@ export function NotesDashboard() {
                             size="icon"
                             variant="outline"
                             onClick={() => convertNoteToTask(selectedNote)}
-                            className="size-8.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5 hover:bg-indigo-500/15 rounded-xl shadow-xs"
+                            className="size-8.5 border-border text-foreground bg-muted/40 hover:bg-accent rounded-xl shadow-xs"
                           >
                             <BookOpen className="size-3.5" />
                           </Button>
@@ -913,7 +913,7 @@ export function NotesDashboard() {
                             size="icon"
                             variant="outline"
                             onClick={() => convertNoteToEvent(selectedNote)}
-                            className="size-8.5 border-purple-500/30 text-purple-600 dark:text-purple-400 bg-purple-500/5 hover:bg-purple-500/15 rounded-xl shadow-xs"
+                            className="size-8.5 border-border text-foreground bg-muted/40 hover:bg-accent rounded-xl shadow-xs"
                           >
                             <Calendar className="size-3.5" />
                           </Button>
@@ -941,7 +941,7 @@ export function NotesDashboard() {
                             size="icon"
                             variant="outline"
                             onClick={() => handleDeleteNote(selectedNote.id)}
-                            className="size-8.5 text-rose-500 hover:bg-rose-500/10 border-rose-500/30 bg-rose-500/5 rounded-xl shadow-xs"
+                            className="size-8.5 text-destructive hover:bg-destructive/10 border-border bg-muted/40 rounded-xl shadow-xs"
                           >
                             <Trash2 className="size-3.5" />
                           </Button>
@@ -955,7 +955,7 @@ export function NotesDashboard() {
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1 flex items-center gap-1">
-                        <Sparkles className="size-3 text-purple-500" /> AI Copilot:
+                        <Sparkles className="size-3 text-primary" /> AI Copilot:
                       </span>
                       {(
                         [
@@ -975,7 +975,7 @@ export function NotesDashboard() {
                           {aiActionLoading ? (
                             <RefreshCw className="size-3 mr-1 animate-spin" />
                           ) : (
-                            <Sparkles className="size-3 mr-1 text-purple-500" />
+                            <Sparkles className="size-3 mr-1 text-primary" />
                           )}
                           {act.label}
                         </Button>
@@ -984,9 +984,9 @@ export function NotesDashboard() {
                   </div>
 
                   {aiActionResult && (
-                    <div className="mb-3 rounded-xl border border-purple-500/30 bg-purple-500/5 p-3.5 text-xs space-y-2">
+                    <div className="mb-3 rounded-xl border border-border bg-muted/40 p-3.5 text-xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold uppercase tracking-wider text-[10px] text-purple-600 dark:text-purple-400">
+                        <span className="font-bold uppercase tracking-wider text-[10px] text-foreground">
                           AI {aiActionResult.action.replace("_", " ")} Output
                         </span>
                         <div className="flex items-center gap-1.5">

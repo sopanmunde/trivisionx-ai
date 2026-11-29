@@ -40,9 +40,9 @@ export interface BlogPost {
 }
 
 const categoryVariant: Record<string, string> = {
-  Engineering: "bg-orange-500/10 text-orange-600 border-orange-500/20 dark:text-orange-400",
-  Research: "bg-violet-500/10 text-violet-600 border-violet-500/20 dark:text-violet-400",
-  Product: "bg-sky-500/10 text-sky-600 border-sky-500/20 dark:text-sky-400",
+  Engineering: "bg-secondary text-secondary-foreground border-border",
+  Research: "bg-muted text-foreground border-border",
+  Product: "bg-primary/10 text-foreground border-border",
 };
 
 const ARTICLE_BODIES: Record<string, { paragraphs: string[]; code?: string; takeaways: string[] }> = {
@@ -252,7 +252,7 @@ export function BlogReader({ posts }: { posts: BlogPost[] }) {
                     onClick={() => handleShare(selectedPost.title)}
                     className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1.5"
                   >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Share2 className="h-3.5 w-3.5" />}
+                    {copied ? <Check className="h-3.5 w-3.5 text-foreground" /> : <Share2 className="h-3.5 w-3.5" />}
                     Share
                   </Button>
                   <button

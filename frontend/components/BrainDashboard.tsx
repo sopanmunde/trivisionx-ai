@@ -512,9 +512,9 @@ export function BrainDashboard() {
 
   const workspaceModes: { id: MainTabType; label: string; icon: any; color: string }[] = [
     { id: "overview", label: "CMD Center", icon: Sparkles, color: "text-primary" },
-    { id: "telemetry", label: "Tracking", icon: Activity, color: "text-emerald-400" },
-    { id: "configure", label: "Config", icon: Sliders, color: "text-blue-400" },
-    { id: "matrix", label: "Metrics", icon: Scale, color: "text-amber-400" },
+    { id: "telemetry", label: "Tracking", icon: Activity, color: "text-foreground" },
+    { id: "configure", label: "Config", icon: Sliders, color: "text-foreground" },
+    { id: "matrix", label: "Metrics", icon: Scale, color: "text-foreground" },
   ];
 
   return (
@@ -539,11 +539,11 @@ export function BrainDashboard() {
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {activeProvider && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 shadow-2xs">
-                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold hidden sm:inline">Active Engine:</span>
+                <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary/80 px-3 py-1.5 shadow-2xs">
+                  <span className="size-2 rounded-full bg-foreground animate-pulse" />
+                  <span className="text-xs text-muted-foreground font-bold hidden sm:inline">Active Engine:</span>
                   <span className="text-xs font-extrabold text-foreground">{activeProvider.name}</span>
-                  <Badge variant="outline" className="text-[9px] font-semibold h-4.5 px-1.5 border-emerald-500/40 text-emerald-400">
+                  <Badge variant="outline" className="text-[9px] font-semibold h-4.5 px-1.5 border-border text-foreground bg-background/60">
                     {activeProvider.type === "local" ? "Local" : "Cloud"}
                   </Badge>
                 </div>
@@ -552,7 +552,7 @@ export function BrainDashboard() {
                 size="sm"
                 variant="outline"
                 onClick={() => setIsExportOpen(true)}
-                className="h-8 sm:h-9 text-xs font-bold gap-1.5 sm:gap-2 border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 shadow-xs cursor-pointer"
+                className="h-8 sm:h-9 text-xs font-bold gap-1.5 sm:gap-2 border-border bg-secondary text-secondary-foreground hover:bg-accent shadow-xs cursor-pointer"
               >
                 <Plug className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="hidden xs:inline sm:inline">Export &amp; Integrations Hub</span>
@@ -568,9 +568,9 @@ export function BrainDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3 border-b border-black/15 dark:border-white/20 bg-muted/30 shrink-0 gap-2">
             <div className="flex items-center gap-2">
               {mainTab === "overview" && <Sparkles className="size-4 text-primary animate-pulse" />}
-              {mainTab === "telemetry" && <Activity className="size-4 text-emerald-400 animate-pulse" />}
-              {mainTab === "configure" && <Sliders className="size-4 text-blue-400" />}
-              {mainTab === "matrix" && <Scale className="size-4 text-amber-400" />}
+              {mainTab === "telemetry" && <Activity className="size-4 text-foreground animate-pulse" />}
+              {mainTab === "configure" && <Sliders className="size-4 text-foreground" />}
+              {mainTab === "matrix" && <Scale className="size-4 text-foreground" />}
               <h2 className="text-sm font-extrabold text-foreground capitalize truncate">
                 {mainTab === "overview" ? "Command Center" :
                   mainTab === "telemetry" ? "Real-Time Telemetry" :
@@ -596,7 +596,7 @@ export function BrainDashboard() {
                     <Icon className={cn("size-3", item.color, isActive && "animate-pulse")} />
                     {item.label}
                     {item.id === "telemetry" && (
-                      <span className="inline-flex items-center rounded-full bg-emerald-500/20 text-emerald-400 text-[8px] font-extrabold px-1 py-0 border border-emerald-500/30">LIVE</span>
+                      <span className="inline-flex items-center rounded-full bg-foreground text-background text-[8px] font-extrabold px-1.5 py-0 border border-border">LIVE</span>
                     )}
                   </button>
                 );

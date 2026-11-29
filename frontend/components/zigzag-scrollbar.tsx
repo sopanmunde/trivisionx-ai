@@ -285,10 +285,10 @@ export function ZigZagScrollBar() {
           mainEl?.querySelector("[data-landing-sections]") ?? mainEl;
         const children = sectionsRoot
           ? Array.from(sectionsRoot.children).filter(
-              (el) =>
-                !el.hasAttribute("data-zigzag-scrollbar") &&
-                !el.hasAttribute("data-scroll-road")
-            )
+            (el) =>
+              !el.hasAttribute("data-zigzag-scrollbar") &&
+              !el.hasAttribute("data-scroll-road")
+          )
           : [];
 
         const discovered: SectionInfo[] = children.map((el, idx) => {
@@ -465,12 +465,12 @@ export function ZigZagScrollBar() {
           "hidden md:block fixed right-1.5 lg:right-2 top-1.5 bottom-1.5 w-[22px] z-40 select-none touch-none outline-none",
           "rounded-lg border transition-colors duration-200",
           isHovered || isDragging
-            ? "bg-emerald-500/[0.06] backdrop-blur-sm border-emerald-500/25"
+            ? "bg-muted/70 backdrop-blur-sm border-border"
             : "bg-transparent border-transparent hover:bg-muted/40",
           isDragging ? "cursor-grabbing" : "cursor-pointer"
         )}
       >
-        {/* Compact Shadcn Popover HUD (clean label + green percentage, no dots) */}
+        {/* Compact Shadcn Popover HUD (clean label + percentage, monochrome) */}
         <div
           ref={tooltipRef}
           className={cn(
@@ -488,14 +488,14 @@ export function ZigZagScrollBar() {
             <span className="h-2.5 w-px bg-border" />
             <span
               ref={percentTextRef}
-              className="font-mono text-[10px] font-semibold tabular-nums text-emerald-600 dark:text-emerald-400"
+              className="font-mono text-[10px] font-semibold tabular-nums text-foreground"
             >
               0%
             </span>
           </div>
         </div>
 
-        {/* Hairline Top-to-Bottom Stepped SVG Track (Green) */}
+        {/* Hairline Top-to-Bottom Stepped SVG Track (Shadcn Monochrome) */}
         <svg
           width={railSize.width}
           height={railSize.height}
@@ -504,9 +504,9 @@ export function ZigZagScrollBar() {
         >
           <defs>
             <linearGradient id={gradMainId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#4ade80" />
-              <stop offset="50%" stopColor="#22c55e" />
-              <stop offset="100%" stopColor="#16a34a" />
+              <stop offset="0%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="hsl(var(--foreground))" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="1" />
             </linearGradient>
           </defs>
 
@@ -520,10 +520,10 @@ export function ZigZagScrollBar() {
                 strokeWidth={1.15}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="stroke-border dark:stroke-white/15"
+                className="stroke-border"
               />
 
-              {/* Thin Active Green Progress Line */}
+              {/* Thin Active Progress Line */}
               <motion.path
                 d={desktopPathD}
                 fill="none"
@@ -538,7 +538,7 @@ export function ZigZagScrollBar() {
         </svg>
       </div>
 
-      {/* Mobile Slim Hairline Top-to-Bottom Zig-Zag Progress Trace (Green, dot-free) */}
+      {/* Mobile Slim Hairline Top-to-Bottom Zig-Zag Progress Trace (Shadcn Monochrome) */}
       <div
         ref={mobileContainerRef}
         aria-hidden="true"
@@ -552,8 +552,8 @@ export function ZigZagScrollBar() {
         >
           <defs>
             <linearGradient id={gradMobileId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#4ade80" />
-              <stop offset="100%" stopColor="#16a34a" />
+              <stop offset="0%" stopColor="hsl(var(--muted-foreground))" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="hsl(var(--foreground))" stopOpacity="1" />
             </linearGradient>
           </defs>
           {mobilePathD && (
@@ -564,7 +564,7 @@ export function ZigZagScrollBar() {
                 strokeWidth={1}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="stroke-border dark:stroke-white/15"
+                className="stroke-border"
               />
               <motion.path
                 d={mobilePathD}

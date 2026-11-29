@@ -329,7 +329,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
               : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
           )}
         >
-          <Plug className="h-3.5 w-3.5 text-indigo-500" />
+          <Plug className="h-3.5 w-3.5 text-foreground" />
           Export &amp; Hub
         </button>
       </div>
@@ -353,7 +353,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckSquare className="h-4.5 w-4.5 text-indigo-500" />
+                  <CheckSquare className="h-4.5 w-4.5 text-foreground" />
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Tasks Sync</span>
                 </div>
                 <input
@@ -392,7 +392,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4.5 w-4.5 text-emerald-500" />
+                  <Calendar className="h-4.5 w-4.5 text-foreground" />
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Calendar Agenda</span>
                 </div>
                 <input
@@ -422,7 +422,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Mail className="h-4.5 w-4.5 text-sky-500" />
+                  <Mail className="h-4.5 w-4.5 text-foreground" />
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Email Gateway</span>
                 </div>
                 <input
@@ -451,7 +451,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FolderHeart className="h-4.5 w-4.5 text-pink-500" />
+                  <FolderHeart className="h-4.5 w-4.5 text-foreground" />
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Gallery &amp; Docs</span>
                 </div>
                 <input
@@ -481,7 +481,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4.5 w-4.5 text-amber-500" />
+                  <FileText className="h-4.5 w-4.5 text-foreground" />
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Notes &amp; Notion</span>
                 </div>
                 <input
@@ -537,7 +537,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                         />
                         <button
                           onClick={() => handleDeleteSkill(s.id)}
-                          className="text-zinc-400 hover:text-red-500 transition-colors"
+                          className="text-muted-foreground hover:text-destructive transition-colors"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -588,7 +588,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             {/* MCP PLUGINS */}
             <div className="space-y-3">
               <h4 className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
-                <Plug className="h-3.5 w-3.5 text-amber-500" /> MCP Plugins (Model Context Protocol)
+                <Plug className="h-3.5 w-3.5 text-foreground" /> MCP Plugins (Model Context Protocol)
               </h4>
               <div className="space-y-2">
                 {config.mcp_plugins.map((m: any) => (
@@ -597,7 +597,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                       <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">{m.name}</span>
                       <button
                         onClick={() => handleDeleteMcp(m.id)}
-                        className="text-zinc-400 hover:text-red-500 transition-colors"
+                        className="text-muted-foreground hover:text-destructive transition-colors"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -606,7 +606,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
                       <span className="text-zinc-400 truncate max-w-[280px]">{m.endpoint}</span>
                       <span className={cn(
                         "px-1.5 py-0.5 rounded-full font-bold",
-                        m.status === "connected" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-zinc-500/10 text-zinc-500"
+                        m.status === "connected" ? "bg-secondary text-secondary-foreground border border-border" : "bg-muted text-muted-foreground"
                       )}>
                         {m.status}
                       </span>
@@ -654,7 +654,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Code className="h-4.5 w-4.5 text-blue-500" />
+                  <Code className="h-4.5 w-4.5 text-foreground" />
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">LSP (Language Server Protocol)</span>
                 </div>
                 <input
@@ -743,7 +743,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs text-emerald-500">#</span>
+                  <span className="font-bold text-xs text-foreground">#</span>
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Slack Webhook</span>
                 </div>
                 <input
@@ -782,7 +782,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs text-indigo-500">T</span>
+                  <span className="font-bold text-xs text-foreground">T</span>
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Microsoft Teams</span>
                 </div>
                 <input
@@ -848,7 +848,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs text-blue-500">C</span>
+                  <span className="font-bold text-xs text-foreground">C</span>
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Confluence Wiki</span>
                 </div>
                 <input
@@ -901,7 +901,7 @@ export default function IntegrationsPanel({ isOpen, onClose }: IntegrationsPanel
             <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs text-sky-500">J</span>
+                  <span className="font-bold text-xs text-foreground">J</span>
                   <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">Jira Integration</span>
                 </div>
                 <input

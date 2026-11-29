@@ -8,9 +8,9 @@ import { motion } from "framer-motion";
 
 export default function NotFound() {
   return (
-    <div className="flex h-screen w-full flex-col items-center justify-center bg-muted dark:bg-[#121212] overflow-hidden relative">
-      {/* Background gradients */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-violet-500/10 to-blue-500/10 blur-3xl rounded-full opacity-50 pointer-events-none" />
+    <div className="flex h-screen w-full flex-col items-center justify-center bg-background dot-grid overflow-hidden relative">
+      {/* Subtle Monochrome Background Spotlight */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-foreground/[0.04] blur-3xl rounded-full pointer-events-none" />
 
       <div className="z-10 flex flex-col items-center text-center px-4">
         <motion.div
@@ -28,7 +28,7 @@ export default function NotFound() {
           transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
           className="text-7xl sm:text-9xl font-black tracking-tighter text-foreground mb-4 drop-shadow-sm"
         >
-          4<span className="bg-gradient-to-r from-emerald-500 to-teal-500 bg-clip-text text-transparent">0</span>4
+          4<span className="text-muted-foreground">0</span>4
         </motion.h1>
 
         <motion.h2

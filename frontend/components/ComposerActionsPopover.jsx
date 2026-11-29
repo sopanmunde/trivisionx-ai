@@ -219,7 +219,7 @@ export default function ComposerActionsPopover({ children, onFileSelect, activeA
       <PopoverTrigger asChild>{children}</PopoverTrigger>
 
       <PopoverContent
-        className="p-1.5 w-[210px] overflow-hidden rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/90 dark:bg-[#0C0C0D]/95 backdrop-blur-2xl shadow-2xl z-50 transition-all"
+        className="p-1.5 w-[210px] overflow-hidden rounded-2xl border border-border bg-popover/95 text-popover-foreground backdrop-blur-2xl shadow-2xl z-50 transition-all"
         align="start"
         side="top"
         sideOffset={10}

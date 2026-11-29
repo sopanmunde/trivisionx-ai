@@ -44,18 +44,22 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
-  --color-color-5: var(--color-5);
-  --color-color-4: var(--color-4);
-  --color-color-3: var(--color-3);
-  --color-color-2: var(--color-2);
-  --color-color-1: var(--color-1);
-  @keyframes rainbow {
-    0% {
-      background-position: 0%;
+  --animate-marquee: marquee var(--duration, 40s) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
     }
-    100% {
-      background-position: 200%;
+    to {
+      transform: translateX(calc(-100% - var(--gap, 1rem)));
+    }
+  }
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap, 1rem)));
     }
   }
   --animate-meteor: meteor 5s linear infinite
@@ -204,11 +208,11 @@
   --border: hsl(0 0% 89.8%);
   --input: hsl(0 0% 89.8%);
   --ring: hsl(0 0% 3.9%);
-  --chart-1: hsl(12 76% 61%);
-  --chart-2: hsl(173 58% 39%);
-  --chart-3: hsl(197 37% 24%);
-  --chart-4: hsl(43 74% 66%);
-  --chart-5: hsl(27 87% 67%);
+  --chart-1: hsl(0 0% 15%);
+  --chart-2: hsl(0 0% 32%);
+  --chart-3: hsl(0 0% 48%);
+  --chart-4: hsl(0 0% 62%);
+  --chart-5: hsl(0 0% 76%);
   --radius: 0.5rem;
   --sidebar: hsl(0 0% 98%);
   --sidebar-foreground: hsl(0 0% 26%);
@@ -218,11 +222,6 @@
   --sidebar-accent-foreground: hsl(0 0% 9%);
   --sidebar-border: hsl(0 0% 89.8%);
   --sidebar-ring: hsl(0 0% 3.9%);
-  --color-1: oklch(66.2% 0.225 25.9);
-  --color-2: oklch(60.4% 0.26 302);
-  --color-3: oklch(69.6% 0.165 251);
-  --color-4: oklch(80.2% 0.134 225);
-  --color-5: oklch(90.7% 0.231 133);
 }
 
 .dark {
@@ -245,11 +244,11 @@
   --border: hsl(0 0% 14.9%);
   --input: hsl(0 0% 14.9%);
   --ring: hsl(0 0% 83.1%);
-  --chart-1: hsl(220 70% 50%);
-  --chart-2: hsl(160 60% 45%);
-  --chart-3: hsl(30 80% 55%);
-  --chart-4: hsl(280 65% 60%);
-  --chart-5: hsl(340 75% 55%);
+  --chart-1: hsl(0 0% 92%);
+  --chart-2: hsl(0 0% 74%);
+  --chart-3: hsl(0 0% 58%);
+  --chart-4: hsl(0 0% 42%);
+  --chart-5: hsl(0 0% 28%);
   --sidebar: hsl(0 0% 3.9%);
   --sidebar-foreground: hsl(0 0% 98%);
   --sidebar-primary: hsl(0 0% 98%);
@@ -258,11 +257,6 @@
   --sidebar-accent-foreground: hsl(0 0% 98%);
   --sidebar-border: hsl(0 0% 14.9%);
   --sidebar-ring: hsl(0 0% 83.1%);
-  --color-1: oklch(66.2% 0.225 25.9);
-  --color-2: oklch(60.4% 0.26 302);
-  --color-3: oklch(69.6% 0.165 251);
-  --color-4: oklch(80.2% 0.134 225);
-  --color-5: oklch(90.7% 0.231 133);
 }
 
 @layer base {
@@ -356,15 +350,15 @@
 }
 
 .glass-panel-dual:hover {
-  border-color: hsl(var(--primary) / 0.45);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 16px 36px rgba(59, 130, 246, 0.08);
+  border-color: hsl(var(--foreground) / 0.28);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 16px 36px rgba(0, 0, 0, 0.08);
 }
 
 .dark .glass-panel-dual:hover {
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(59, 130, 246, 0.15);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 20px 50px rgba(0, 0, 0, 0.75);
 }
 
-/* ── Dual-Theme Ambient Radial Glow ── */
+/* ── Dual-Theme Monochrome Shadcn Spotlight & Horizon Effects ── */
 .ambient-glow-dual {
   position: relative;
 }
@@ -378,65 +372,90 @@
   width: 70%;
   height: 60%;
   border-radius: 9999px;
-  background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.12), rgba(147, 51, 234, 0.08), transparent 70%);
+  background: radial-gradient(ellipse at center, hsl(var(--foreground) / 0.06), transparent 70%);
   filter: blur(60px);
   pointer-events: none;
   z-index: 0;
 }
 
 .dark .ambient-glow-dual::before {
-  background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.22), rgba(168, 85, 247, 0.18), transparent 70%);
+  background: radial-gradient(ellipse at center, hsl(var(--foreground) / 0.09), transparent 70%);
   filter: blur(80px);
 }
 
-/* ── 3D Landing-Page Grade Dashboard Containers ── */
+.cinema-grid-horizon {
+  background-image:
+    linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 15%, #000 35%, transparent 100%);
+}
+
+.cinema-spotlight {
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 0%,
+    hsl(var(--foreground) / 0.09) 0%,
+    hsl(var(--foreground) / 0.03) 45%,
+    transparent 80%
+  );
+}
+
+.shadcn-specular-rim {
+  position: relative;
+}
+
+.shadcn-specular-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0 10% auto 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.25), transparent);
+  pointer-events: none;
+}
+
 .dashboard-3d-container {
   position: relative;
   border-radius: 1.5rem;
-  border: 1px solid rgba(0, 0, 0, 0.16) !important;
+  border: 1px solid hsl(var(--border)) !important;
   background: color-mix(in srgb, var(--card) 95%, transparent);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  box-shadow: 
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 6px 24px rgba(0, 0, 0, 0.06),
-    0 18px 45px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.04),
+    0 14px 36px rgba(0, 0, 0, 0.05);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .dark .dashboard-3d-container {
   background: color-mix(in srgb, var(--card) 78%, transparent);
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid hsl(var(--border)) !important;
   box-shadow:
-    inset 0 -20px 80px -20px rgba(255, 255, 255, 0.06),
-    0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 16px 45px rgba(0, 0, 0, 0.8),
-    0 30px 80px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 20px 55px rgba(0, 0, 0, 0.72);
 }
 
 .dashboard-3d-card {
   position: relative;
   border-radius: 1.125rem;
-  border: 1px solid rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid hsl(var(--border)) !important;
   background: color-mix(in srgb, var(--card) 92%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 
-    0 0 0 1px rgba(0, 0, 0, 0.05),
-    0 3px 12px rgba(0, 0, 0, 0.05),
-    0 10px 25px rgba(0, 0, 0, 0.03);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 20px rgba(0, 0, 0, 0.03);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .dark .dashboard-3d-card {
   background: color-mix(in srgb, var(--card) 72%, transparent);
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid hsl(var(--border)) !important;
   box-shadow:
-    inset 0 -10px 30px -10px rgba(255, 255, 255, 0.05),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 12px 36px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
 .dashboard-3d-card-interactive {
@@ -444,93 +463,55 @@
 }
 
 .dashboard-3d-card-interactive:hover {
-  border-color: rgba(59, 130, 246, 0.75) !important;
+  border-color: hsl(var(--foreground) / 0.3) !important;
   transform: translateY(-2px);
-  box-shadow: 
-    0 0 0 1px rgba(59, 130, 246, 0.45),
-    0 10px 28px rgba(0, 0, 0, 0.09),
-    0 20px 45px rgba(59, 130, 246, 0.15);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.07),
+    0 16px 36px rgba(0, 0, 0, 0.06);
 }
 
 .dark .dashboard-3d-card-interactive:hover {
-  border-color: rgba(96, 165, 250, 0.8) !important;
+  border-color: hsl(var(--foreground) / 0.35) !important;
   box-shadow:
-    0 0 0 1px rgba(96, 165, 250, 0.55),
-    0 16px 45px rgba(0, 0, 0, 0.85),
-    0 0 32px rgba(59, 130, 246, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 16px 45px rgba(0, 0, 0, 0.85);
 }
 
 /* ── Inner Sub-Card with High Visibility Borders ── */
 .dashboard-inner-card {
   position: relative;
   border-radius: 0.875rem;
-  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border: 1px solid hsl(var(--border)) !important;
   background: color-mix(in srgb, var(--card) 96%, transparent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease;
 }
 
 .dark .dashboard-inner-card {
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid hsl(var(--border)) !important;
   background: color-mix(in srgb, var(--card) 60%, transparent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-/* ── Colorized 3D Cards for SWOT & Telemetry ── */
-.dashboard-3d-card-emerald {
-  border: 1px solid rgba(16, 185, 129, 0.5) !important;
-  background: color-mix(in srgb, var(--card) 90%, rgba(16, 185, 129, 0.08));
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2), 0 8px 25px rgba(16, 185, 129, 0.06);
-}
-
-.dark .dashboard-3d-card-emerald {
-  border: 1px solid rgba(52, 211, 153, 0.55) !important;
-  background: color-mix(in srgb, var(--card) 75%, rgba(16, 185, 129, 0.12));
-  box-shadow:
-    0 0 0 1px rgba(52, 211, 153, 0.25),
-    0 12px 35px rgba(0, 0, 0, 0.7);
-}
-
-.dashboard-3d-card-rose {
-  border: 1px solid rgba(244, 63, 94, 0.5) !important;
-  background: color-mix(in srgb, var(--card) 90%, rgba(244, 63, 94, 0.08));
-  box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.2), 0 8px 25px rgba(244, 63, 94, 0.06);
-}
-
-.dark .dashboard-3d-card-rose {
-  border: 1px solid rgba(251, 113, 133, 0.55) !important;
-  background: color-mix(in srgb, var(--card) 75%, rgba(244, 63, 94, 0.12));
-  box-shadow:
-    0 0 0 1px rgba(251, 113, 133, 0.25),
-    0 12px 35px rgba(0, 0, 0, 0.7);
-}
-
-.dashboard-3d-card-amber {
-  border: 1px solid rgba(245, 158, 11, 0.5) !important;
-  background: color-mix(in srgb, var(--card) 90%, rgba(245, 158, 11, 0.08));
-  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2), 0 8px 25px rgba(245, 158, 11, 0.06);
-}
-
-.dark .dashboard-3d-card-amber {
-  border: 1px solid rgba(251, 191, 36, 0.55) !important;
-  background: color-mix(in srgb, var(--card) 75%, rgba(245, 158, 11, 0.12));
-  box-shadow:
-    0 0 0 1px rgba(251, 191, 36, 0.25),
-    0 12px 35px rgba(0, 0, 0, 0.7);
-}
-
+/* ── Monochrome 3D Cards for SWOT & Telemetry (Pure Shadcn Tokens) ── */
+.dashboard-3d-card-emerald,
+.dashboard-3d-card-rose,
+.dashboard-3d-card-amber,
 .dashboard-3d-card-blue {
-  border: 1px solid rgba(59, 130, 246, 0.5) !important;
-  background: color-mix(in srgb, var(--card) 90%, rgba(59, 130, 246, 0.08));
-  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.2), 0 8px 25px rgba(59, 130, 246, 0.06);
+  border: 1px solid hsl(var(--border)) !important;
+  background: color-mix(in srgb, var(--card) 92%, var(--muted));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
+.dark .dashboard-3d-card-emerald,
+.dark .dashboard-3d-card-rose,
+.dark .dashboard-3d-card-amber,
 .dark .dashboard-3d-card-blue {
-  border: 1px solid rgba(96, 165, 250, 0.55) !important;
-  background: color-mix(in srgb, var(--card) 75%, rgba(59, 130, 246, 0.12));
+  border: 1px solid hsl(var(--border)) !important;
+  background: color-mix(in srgb, var(--card) 75%, var(--muted));
   box-shadow:
-    0 0 0 1px rgba(96, 165, 250, 0.25),
-    0 12px 35px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 35px rgba(0, 0, 0, 0.65);
 }
 
 /* ── Smooth Theme Morphing ── */

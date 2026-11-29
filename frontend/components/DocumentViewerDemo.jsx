@@ -19,8 +19,8 @@ const DEMO_FILES = [
     size: 2048,
     uploadedAt: new Date().toISOString(),
     icon: FileText,
-    color: "text-blue-500",
-    bg: "bg-blue-500/10 border-blue-500/20",
+    color: "text-foreground",
+    bg: "bg-muted border-border",
     content: `# TriVisionX Documentation
 
 Welcome to the **TriVisionX** platform — an AI-powered research assistant.
@@ -63,8 +63,8 @@ MIT © TriVisionX Team
     size: 512,
     uploadedAt: new Date().toISOString(),
     icon: FileJson,
-    color: "text-yellow-500",
-    bg: "bg-yellow-500/10 border-yellow-500/20",
+    color: "text-foreground",
+    bg: "bg-muted border-border",
     content: JSON.stringify({
       version: "1.0.0",
       app: "TriVisionX",
@@ -88,8 +88,8 @@ MIT © TriVisionX Team
     size: 1024,
     uploadedAt: new Date().toISOString(),
     icon: FileSpreadsheet,
-    color: "text-green-500",
-    bg: "bg-green-500/10 border-green-500/20",
+    color: "text-foreground",
+    bg: "bg-muted border-border",
     content: `Date,Users,Sessions,Pages Viewed,Avg Duration
 2026-06-01,1240,2100,8400,3.5
 2026-06-02,1380,2350,9200,3.8
@@ -105,8 +105,8 @@ MIT © TriVisionX Team
     size: 3072,
     uploadedAt: new Date().toISOString(),
     icon: FileCode,
-    color: "text-indigo-500",
-    bg: "bg-indigo-500/10 border-indigo-500/20",
+    color: "text-foreground",
+    bg: "bg-muted border-border",
     content: `"""
 TriVisionX Research Agent
 Multi-agent RAG pipeline for document analysis
@@ -205,13 +205,13 @@ Next Meeting: July 7, 2026
     size: 1200,
     uploadedAt: new Date().toISOString(),
     icon: FileImage,
-    color: "text-purple-500",
-    bg: "bg-purple-500/10 border-purple-500/20",
+    color: "text-foreground",
+    bg: "bg-muted border-border",
     url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="0%" style="stop-color:rgb(24,24,27);stop-opacity:1" />
+      <stop offset="100%" style="stop-color:rgb(63,63,70);stop-opacity:1" />
     </linearGradient>
   </defs>
   <rect width="200" height="200" rx="40" fill="url(#g)"/>

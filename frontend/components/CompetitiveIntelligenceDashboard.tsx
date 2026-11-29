@@ -310,11 +310,10 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
           <button
             key={target.key}
             onClick={() => setSelectedTarget(target.label)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-              selectedTarget === target.label
-                ? "bg-primary text-primary-foreground border-primary shadow-sm ring-1 ring-primary/40"
-                : "dashboard-inner-card text-muted-foreground hover:text-foreground hover:border-primary/40"
-            }`}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${selectedTarget === target.label
+              ? "bg-primary text-primary-foreground border-primary shadow-sm ring-1 ring-primary/40"
+              : "dashboard-inner-card text-muted-foreground hover:text-foreground hover:border-primary/40"
+              }`}
           >
             {target.label}
           </button>
@@ -388,7 +387,7 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
                 </div>
                 <div className="space-y-1.5 p-4 dashboard-inner-card">
                   <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Award className="size-3 text-amber-500" /> Primary Moat
+                    <Award className="size-3 text-primary" /> Primary Moat
                   </span>
                   <p className="text-xs font-semibold text-foreground leading-relaxed">{currentData.moat}</p>
                 </div>
@@ -400,7 +399,7 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
                 </div>
                 <div className="space-y-1.5 p-4 dashboard-inner-card">
                   <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Zap className="size-3 text-emerald-500" /> Pricing Overview
+                    <Zap className="size-3 text-primary" /> Pricing Overview
                   </span>
                   <p className="text-xs font-mono font-bold text-foreground">{currentData.pricing}</p>
                 </div>
@@ -412,31 +411,28 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
           <div className="dashboard-inner-card p-1.5 flex items-center gap-2 overflow-x-auto scrollbar-none w-fit">
             <button
               onClick={() => setActiveTab("swot")}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "swot"
-                  ? "bg-primary text-primary-foreground border border-primary shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
-              }`}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeTab === "swot"
+                ? "bg-primary text-primary-foreground border border-primary shadow-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+                }`}
             >
               <Layers className="h-3.5 w-3.5" /> SWOT Decomposition
             </button>
             <button
               onClick={() => setActiveTab("matrix")}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "matrix"
-                  ? "bg-primary text-primary-foreground border border-primary shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
-              }`}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeTab === "matrix"
+                ? "bg-primary text-primary-foreground border border-primary shadow-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+                }`}
             >
               <BarChart3 className="h-3.5 w-3.5" /> Feature Parity Matrix
             </button>
             <button
               onClick={() => setActiveTab("signals")}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === "signals"
-                  ? "bg-primary text-primary-foreground border border-primary shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
-              }`}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${activeTab === "signals"
+                ? "bg-primary text-primary-foreground border border-primary shadow-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+                }`}
             >
               <Flame className="h-3.5 w-3.5" /> Signals &amp; Citations
             </button>
@@ -447,15 +443,15 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Strengths */}
               <Card className="dashboard-3d-card-emerald">
-                <CardHeader className="pb-3 border-b border-emerald-500/25 bg-emerald-500/10">
-                  <CardTitle className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4" /> Strengths (Target Advantages)
+                <CardHeader className="pb-3 border-b border-border bg-muted/40">
+                  <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-primary" /> Strengths (Target Advantages)
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2.5 p-5">
                   {currentData.swot.strengths.map((s, idx) => (
-                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-emerald-500/50 transition-colors">
-                      <span className="font-mono text-emerald-500 font-bold shrink-0">0{idx + 1}</span>
+                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-foreground/30 transition-colors">
+                      <span className="font-mono text-primary font-bold shrink-0">0{idx + 1}</span>
                       <span className="leading-relaxed">{s}</span>
                     </div>
                   ))}
@@ -464,15 +460,15 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
 
               {/* Weaknesses */}
               <Card className="dashboard-3d-card-rose">
-                <CardHeader className="pb-3 border-b border-rose-500/25 bg-rose-500/10">
-                  <CardTitle className="text-sm font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4" /> Vulnerabilities (TriVisionX Opportunity)
+                <CardHeader className="pb-3 border-b border-border bg-muted/40">
+                  <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4 text-muted-foreground" /> Vulnerabilities (TriVisionX Opportunity)
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2.5 p-5">
                   {currentData.swot.weaknesses.map((w, idx) => (
-                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-rose-500/50 transition-colors">
-                      <span className="font-mono text-rose-500 font-bold shrink-0">0{idx + 1}</span>
+                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-foreground/30 transition-colors">
+                      <span className="font-mono text-muted-foreground font-bold shrink-0">0{idx + 1}</span>
                       <span className="leading-relaxed">{w}</span>
                     </div>
                   ))}
@@ -481,15 +477,15 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
 
               {/* Opportunities */}
               <Card className="dashboard-3d-card-blue">
-                <CardHeader className="pb-3 border-b border-blue-500/25 bg-blue-500/10">
-                  <CardTitle className="text-sm font-bold text-blue-600 dark:text-blue-400 flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4" /> Market Opportunities
+                <CardHeader className="pb-3 border-b border-border bg-muted/40">
+                  <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-primary" /> Market Opportunities
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2.5 p-5">
                   {currentData.swot.opportunities.map((o, idx) => (
-                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-blue-500/50 transition-colors">
-                      <span className="font-mono text-blue-500 font-bold shrink-0">0{idx + 1}</span>
+                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-foreground/30 transition-colors">
+                      <span className="font-mono text-primary font-bold shrink-0">0{idx + 1}</span>
                       <span className="leading-relaxed">{o}</span>
                     </div>
                   ))}
@@ -498,15 +494,15 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
 
               {/* Threats */}
               <Card className="dashboard-3d-card-amber">
-                <CardHeader className="pb-3 border-b border-amber-500/25 bg-amber-500/10">
-                  <CardTitle className="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4" /> Industry Threats &amp; Headwinds
+                <CardHeader className="pb-3 border-b border-border bg-muted/40">
+                  <CardTitle className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-muted-foreground" /> Industry Threats &amp; Headwinds
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2.5 p-5">
                   {currentData.swot.threats.map((t, idx) => (
-                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-amber-500/50 transition-colors">
-                      <span className="font-mono text-amber-500 font-bold shrink-0">0{idx + 1}</span>
+                    <div key={idx} className="dashboard-inner-card flex items-start gap-3 text-xs text-foreground p-3 hover:border-foreground/30 transition-colors">
+                      <span className="font-mono text-muted-foreground font-bold shrink-0">0{idx + 1}</span>
                       <span className="leading-relaxed">{t}</span>
                     </div>
                   ))}
@@ -517,19 +513,19 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
 
           {activeTab === "matrix" && (
             <Card className="dashboard-3d-container">
-              <CardHeader className="pb-3 border-b border-black/15 dark:border-white/20 bg-muted/40 flex flex-row items-center justify-between">
+              <CardHeader className="pb-3 border-b border-border bg-muted/40 flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-sm font-bold text-foreground">TriVisionX vs {currentData.name}</CardTitle>
                   <CardDescription className="text-xs">Generated capability comparison</CardDescription>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-mono text-emerald-500 border-emerald-500/40 bg-emerald-500/10">
+                <Badge variant="outline" className="text-[10px] font-mono text-foreground border-border bg-secondary">
                   Agent Matrix
                 </Badge>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-muted/50 border-b border-black/15 dark:border-white/20 text-muted-foreground font-semibold">
+                    <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
                       <tr>
                         <th className="px-5 py-3">Feature Capability</th>
                         <th className="px-5 py-3 bg-primary/5 text-primary">TriVisionX Platform</th>
@@ -537,20 +533,20 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
                         <th className="px-5 py-3">Advantage</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/10 dark:divide-white/10">
+                    <tbody className="divide-y divide-border/70">
                       {currentData.matrix.map((row, i) => (
                         <tr key={i} className="hover:bg-muted/40 transition-colors">
                           <td className="px-5 py-3.5 font-medium text-foreground">{row.feature}</td>
                           <td className="px-5 py-3.5 bg-primary/5 font-semibold text-foreground">
                             {typeof row.triVisionX === "boolean" ? (
-                              row.triVisionX ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <XCircle className="h-4 w-4 text-rose-500" />
+                              row.triVisionX ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <XCircle className="h-4 w-4 text-destructive" />
                             ) : (
                               row.triVisionX
                             )}
                           </td>
                           <td className="px-5 py-3.5 text-muted-foreground">
                             {typeof row.competitor === "boolean" ? (
-                              row.competitor ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <XCircle className="h-4 w-4 text-rose-500" />
+                              row.competitor ? <CheckCircle2 className="h-4 w-4 text-foreground" /> : <XCircle className="h-4 w-4 text-muted-foreground/50" />
                             ) : (
                               row.competitor
                             )}
@@ -558,11 +554,7 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
                           <td className="px-5 py-3.5">
                             <Badge
                               variant={row.status === "win" ? "default" : row.status === "tie" ? "secondary" : "outline"}
-                              className={`text-[10px] font-mono ${
-                                row.status === "win"
-                                  ? "bg-emerald-500 text-white dark:bg-emerald-600"
-                                  : ""
-                              }`}
+                              className="text-[10px] font-mono"
                             >
                               {row.status === "win" ? "TriVisionX Lead" : row.status === "tie" ? "Parity" : "Competitor"}
                             </Badge>

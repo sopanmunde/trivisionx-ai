@@ -82,7 +82,7 @@ export default function FeaturesPage() {
 
           {pipelineSteps.map((step) => (
             <TabsContent key={step.id} value={step.id}>
-              <Card className="rounded-3xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl [box-shadow:0_0_0_1px_rgba(0,0,0,.04),0_20px_50px_rgba(0,0,0,.1),0_40px_80px_rgba(0,0,0,.06)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff10_inset,0_0_0_1px_rgba(255,255,255,.06),0_20px_60px_rgba(0,0,0,.8)] overflow-hidden">
+              <Card className="rounded-3xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl shadow-xl shadcn-specular-rim overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2">
                   <div className="p-8 flex flex-col justify-center border-b md:border-b-0 md:border-r border-border">
                     <Badge className="w-max mb-4 font-mono">{step.name} Agent</Badge>
@@ -93,9 +93,9 @@ export default function FeaturesPage() {
                   </div>
                   <div className="p-8 bg-muted/30">
                     <div className="flex items-center gap-2 mb-4">
-                      <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-green-500/80" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-foreground/25" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-foreground/10" />
                       <span className="text-xs font-mono text-muted-foreground ml-2">Trace Log</span>
                     </div>
                     <pre className="text-[11px] sm:text-xs font-mono text-muted-foreground bg-background p-4 rounded-lg border border-border overflow-x-auto">

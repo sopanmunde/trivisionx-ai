@@ -157,28 +157,8 @@ export function EmailDashboard() {
       .join("")
       .toUpperCase() || "G";
 
-    const colorMap: Record<string, string> = {
-      A: "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30",
-      B: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
-      C: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-      D: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
-      E: "bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30",
-      F: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30",
-      G: "bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30",
-      H: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
-      K: "bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30",
-      M: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30",
-      P: "bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30",
-      S: "bg-blue-600/15 text-blue-600 dark:text-blue-400 border-blue-600/30",
-      T: "bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 border-emerald-600/30",
-      V: "bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 border-indigo-600/30",
-    };
-
-    const firstLetter = initials[0] || "G";
-    const badgeStyle = colorMap[firstLetter] || "bg-muted text-foreground border-border";
-
     return (
-      <div className={cn(sizeClass, "rounded-full border flex items-center justify-center font-bold text-[10px] shrink-0 shadow-xs select-none", badgeStyle)}>
+      <div className={cn(sizeClass, "rounded-full border border-border bg-muted text-foreground flex items-center justify-center font-bold text-[10px] shrink-0 shadow-xs select-none")}>
         {initials}
       </div>
     );
@@ -614,11 +594,11 @@ export function EmailDashboard() {
                 <span
                   className={cn(
                     "size-2 rounded-full shrink-0",
-                    item.id === "social" && "bg-blue-500",
-                    item.id === "updates" && "bg-teal-500",
-                    item.id === "forums" && "bg-orange-500",
-                    item.id === "shopping" && "bg-green-500",
-                    item.id === "promotions" && "bg-pink-500"
+                    item.id === "social" && "bg-primary",
+                    item.id === "updates" && "bg-foreground/75",
+                    item.id === "forums" && "bg-foreground/55",
+                    item.id === "shopping" && "bg-muted-foreground",
+                    item.id === "promotions" && "bg-muted-foreground/60"
                   )}
                 />
                 <span>{item.label}</span>
@@ -643,7 +623,7 @@ export function EmailDashboard() {
       {/* Mini Telemetry Status Footer */}
       <div className="p-3 bg-muted/20 rounded-xl border border-border/40 text-[10px] text-muted-foreground flex items-center justify-between mt-4">
         <div className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="size-1.5 rounded-full bg-primary animate-pulse" />
           <span>SMTP Engine</span>
         </div>
         <span className="font-semibold">{emails.length} total</span>
@@ -904,9 +884,9 @@ export function EmailDashboard() {
               {/* SMTP Status */}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs font-bold text-foreground select-none cursor-help hover:bg-emerald-500/20 transition-colors shadow-2xs">
-                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-emerald-600 dark:text-emerald-400">Google SMTP Secure</span>
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-secondary text-xs font-bold text-foreground select-none cursor-help hover:bg-accent transition-colors shadow-2xs">
+                    <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+                    <span className="text-foreground">Google SMTP Secure</span>
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -918,12 +898,12 @@ export function EmailDashboard() {
 
           {/* Brain Dashboard Style Visual Analytics Bar */}
           {showVisuals && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-black/15 dark:border-white/20 select-none">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-border select-none">
 
               {/* Metric 1: Total Emails & Read Ratio */}
               <div className="p-3 dashboard-inner-card flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-muted border border-black/10 dark:border-white/10 flex items-center justify-center">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
                     <Inbox className="size-4 text-foreground" />
                   </div>
                   <div>
@@ -940,7 +920,7 @@ export function EmailDashboard() {
               {/* Metric 2: AI Copilot Assistant Engine Status */}
               <div className="p-3 dashboard-inner-card flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-muted border border-black/10 dark:border-white/10 flex items-center justify-center">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
                     <Sparkles className="size-4 text-primary" />
                   </div>
                   <div>
@@ -948,7 +928,7 @@ export function EmailDashboard() {
                     <span className="text-xs font-bold text-foreground">LangGraph Ready</span>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[9px] border-black/15 dark:border-white/20 text-foreground font-mono bg-muted">
+                <Badge variant="outline" className="text-[9px] border-border text-foreground font-mono bg-muted">
                   ~120ms
                 </Badge>
               </div>
@@ -956,15 +936,15 @@ export function EmailDashboard() {
               {/* Metric 3: SMTP Connection Telemetry */}
               <div className="p-3 dashboard-inner-card flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-muted border border-black/10 dark:border-white/10 flex items-center justify-center">
-                    <Gauge className="size-4 text-emerald-400" />
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
+                    <Gauge className="size-4 text-primary" />
                   </div>
                   <div>
                     <span className="text-[10px] text-muted-foreground block font-medium">SMTP Gateway</span>
                     <span className="text-xs font-bold text-foreground">99.9% Uptime</span>
                   </div>
                 </div>
-                <span className="text-[9px] text-emerald-500 font-semibold font-mono">TLS 587</span>
+                <span className="text-[9px] text-foreground font-semibold font-mono">TLS 587</span>
               </div>
 
               {/* Metric 4: Category Visual Breakdown Bar */}
@@ -975,10 +955,10 @@ export function EmailDashboard() {
                 </div>
                 {/* Visual Progress Meter */}
                 <div className="h-2 w-full rounded-full bg-muted overflow-hidden flex">
-                  <div className="h-full bg-blue-500" style={{ width: "45%" }} title="Work 45%" />
-                  <div className="h-full bg-teal-500" style={{ width: "25%" }} title="Updates 25%" />
-                  <div className="h-full bg-orange-500" style={{ width: "15%" }} title="Social 15%" />
-                  <div className="h-full bg-pink-500" style={{ width: "15%" }} title="Promotions 15%" />
+                  <div className="h-full bg-primary" style={{ width: "45%" }} title="Work 45%" />
+                  <div className="h-full bg-foreground/70" style={{ width: "25%" }} title="Updates 25%" />
+                  <div className="h-full bg-foreground/45" style={{ width: "15%" }} title="Social 15%" />
+                  <div className="h-full bg-muted-foreground/50" style={{ width: "15%" }} title="Promotions 15%" />
                 </div>
               </div>
 

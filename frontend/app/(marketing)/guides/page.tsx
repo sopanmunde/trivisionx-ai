@@ -21,10 +21,10 @@ const guides = [
 ];
 
 const levelColor: Record<string, string> = {
-  Beginner: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shadow-emerald-500/10",
-  Intermediate: "bg-blue-500/10 text-blue-500 border-blue-500/20 shadow-blue-500/10",
-  Advanced: "bg-orange-500/10 text-orange-500 border-orange-500/20 shadow-orange-500/10",
-  Enterprise: "bg-purple-500/10 text-purple-500 border-purple-500/20 shadow-purple-500/10",
+  Beginner: "bg-secondary text-secondary-foreground border-border",
+  Intermediate: "bg-muted text-foreground border-border",
+  Advanced: "bg-accent text-accent-foreground border-border",
+  Enterprise: "bg-primary text-primary-foreground border-primary",
 };
 
 function GuideCard({ guide }: { guide: (typeof guides)[number] }) {

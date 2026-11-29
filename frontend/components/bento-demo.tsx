@@ -146,7 +146,7 @@ export function BentoDemoSection() {
             <br />
             <span className="text-muted-foreground font-semibold">
               Fully{" "}
-              <Highlighter action="underline" color="#3b82f6" strokeWidth={2.5} isView={true}>
+              <Highlighter action="underline" color="currentColor" strokeWidth={2.5} isView={true}>
                 connected
               </Highlighter>{" "}
               out of the box.

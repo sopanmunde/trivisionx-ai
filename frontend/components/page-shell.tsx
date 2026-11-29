@@ -93,7 +93,7 @@ export function FeatureCard({
   delay?: number;
 }) {
   const IconComponent = icon ? getIconComponent(icon) : null;
-  
+
   return (
     <Card className={`group relative h-full rounded-2xl border border-border/80 bg-card/85 dark:bg-card/65 backdrop-blur-xl transition-all duration-500 ease-out hover:-translate-y-1.5 [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_4px_16px_rgba(0,0,0,.04),0_16px_36px_rgba(0,0,0,.04)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff0d_inset,0_0_0_1px_rgba(255,255,255,.05),0_16px_36px_rgba(0,0,0,.5)] hover:shadow-2xl hover:border-primary/50 ${className}`}>
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-primary/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
@@ -113,11 +113,11 @@ export function FeatureCard({
 
 export function MacPanel({ children, className = "" }: { children: React.ReactNode, className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl [box-shadow:0_0_0_1px_rgba(0,0,0,.04),0_12px_36px_rgba(0,0,0,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff10_inset,0_0_0_1px_rgba(255,255,255,.06),0_16px_40px_rgba(0,0,0,.8)] ${className}`}>
+    <div className={`overflow-hidden rounded-2xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl shadow-lg shadcn-specular-rim ${className}`}>
       <div className="h-10 bg-muted/50 border-b border-border/70 flex items-center px-4 gap-2">
-        <div className="w-3 h-3 rounded-full bg-red-500/80" />
-        <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-        <div className="w-3 h-3 rounded-full bg-green-500/80" />
+        <div className="w-2.5 h-2.5 rounded-full bg-foreground/25" />
+        <div className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+        <div className="w-2.5 h-2.5 rounded-full bg-foreground/10" />
       </div>
       <div className="p-0 bg-background">
         {children}

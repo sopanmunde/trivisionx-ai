@@ -69,7 +69,7 @@ export function TriVisionXLogo({
 
           {/* Trident / fork SVG */}
           <svg
-            className={`relative ${cfg.icon} text-zinc-900 dark:text-zinc-100 transition-colors duration-300`}
+            className={`relative ${cfg.icon} text-foreground transition-colors duration-300`}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -95,7 +95,7 @@ export function TriVisionXLogo({
         <span
           className={`font-semibold tracking-tight ${cfg.text} ${shimmer
             ? "animate-shimmer-text"
-            : "text-zinc-900 dark:text-zinc-100"
+            : "text-foreground"
             }`}
         >
           {wordmark}

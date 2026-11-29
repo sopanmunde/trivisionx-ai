@@ -1,562 +1,514 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useState } from "react";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import {
   Activity,
-  Cpu,
   Database,
-  TrendingUp,
-  Server,
+  Cpu,
+  FileJson,
+  X,
   CheckCircle2,
-  Terminal as TerminalIcon,
+  Shield,
   Sparkles,
+  Terminal,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { TextAnimate } from "@/components/ui/text-animate";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from "@/components/ui/chart";
-import { AreaChart, Area, XAxis, YAxis } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
-const chartData = [
-  { time: "00:00", tps: 110, tokens: 3200 },
-  { time: "00:02", tps: 132, tokens: 3900 },
-  { time: "00:04", tps: 125, tokens: 3700 },
-  { time: "00:06", tps: 168, tokens: 4600 },
-  { time: "00:08", tps: 142, tokens: 4200 },
-  { time: "00:10", tps: 184, tokens: 5100 },
-  { time: "00:12", tps: 175, tokens: 4820 },
+const TELEMETRY_DATA = [
+  { stage: "Planner", latency: 120, coherence: 94 },
+  { stage: "Retriever", latency: 260, coherence: 96 },
+  { stage: "Auditor", latency: 180, coherence: 98 },
+  { stage: "Summarizer", latency: 210, coherence: 95 },
+  { stage: "Reporter", latency: 290, coherence: 99 },
 ];
 
 const chartConfig = {
-  tps: {
-    label: "Requests / Sec",
-    color: "#22c55e",
+  latency: {
+    label: "Stage Latency (ms)",
+    color: "hsl(var(--foreground))",
   },
-  tokens: {
-    label: "Tokens / Sec",
-    color: "#10b981",
+  coherence: {
+    label: "Citation Grounding Index (%)",
+    color: "hsl(var(--muted-foreground))",
   },
 } satisfies ChartConfig;
 
-interface LogEntry {
-  id: string;
-  timestamp: string;
-  category: "ROUTER" | "RAG_VECTOR" | "LLM_CALL" | "CODE_EXEC" | "CITATIONS";
-  level: "INFO" | "SUCCESS" | "WARN" | "EXEC";
-  agent: string;
-  message: string;
-  latency: string;
-  payload?: Record<string, any>;
-}
-
-const MOCK_LOGS: Omit<LogEntry, "id" | "timestamp">[] = [
+const RETRIEVAL_METRICS = [
   {
-    category: "ROUTER",
-    level: "INFO",
-    agent: "LangGraph Intent Router",
-    message: "Evaluating query intent: 'Compare DeepSeek R1 vs Claude 3.7'",
-    latency: "+2ms",
-    payload: { confidence: 0.98, target_agents: ["retriever", "coder"] },
+    label: "MMR Diversity Calibration (λ)",
+    value: "0.75",
+    fillPercent: 75,
+    note: "Configured balance between semantic similarity & chunk diversity",
   },
   {
-    category: "RAG_VECTOR",
-    level: "EXEC",
-    agent: "Pinecone MMR Engine",
-    message: "Querying index 'trivisionx-mmr' with diversity lambda = 0.75",
-    latency: "+18ms",
-    payload: { top_k: 5, similarity_avg: 0.942 },
+    label: "Namespace Isolation Scope",
+    value: "User-Scoped",
+    fillPercent: 100,
+    note: "Strict per-user Pinecone vector partitioning",
   },
   {
-    category: "RAG_VECTOR",
-    level: "SUCCESS",
-    agent: "Vector Context Assembly",
-    message: "Retrieved 5 dense context chunks (1,024 tokens)",
-    latency: "+6ms",
-    payload: { chunk_ids: ["doc_881", "doc_902", "doc_411"] },
+    label: "Embedding Pipeline",
+    value: "Google GenAI",
+    fillPercent: 90,
+    note: "Dense document chunk vectors + Gemini Vision OCR fallback",
   },
   {
-    category: "LLM_CALL",
-    level: "EXEC",
-    agent: "Gemini 1.5 Gateway",
-    message: "Initiating stream request with temperature=0.2",
-    latency: "+110ms",
-    payload: { model: "gemini-1.5-pro", prompt_tokens: 1420 },
-  },
-  {
-    category: "CODE_EXEC",
-    level: "SUCCESS",
-    agent: "Unit Test Executor",
-    message: "Pytest suite passed: test_agent_graph() -> PASS (0 errors)",
-    latency: "+84ms",
-    payload: { exit_code: 0 },
-  },
-  {
-    category: "CITATIONS",
-    level: "SUCCESS",
-    agent: "Citation Auditor",
-    message: "Verified 5 inline citations with 99.4% confidence match",
-    latency: "+12ms",
-    payload: { verified_hashes: 5, audit_status: "PASSED" },
+    label: "Citation Verification Gate",
+    value: "Pre-Synthesis",
+    fillPercent: 95,
+    note: "Auditor node inspects retrieved spans prior to final output",
   },
 ];
 
+const MODEL_ROUTES = [
+  { provider: "Google Gemini 2.5", runtime: "Cloud BYOK", role: "Multimodal & OCR", fill: 92 },
+  { provider: "OpenAI GPT-4o", runtime: "Cloud BYOK", role: "Structured Synthesis", fill: 88 },
+  { provider: "Anthropic Claude Sonnet 4", runtime: "Cloud BYOK", role: "Deep Code & Analysis", fill: 90 },
+  { provider: "Groq Llama 3.3", runtime: "Cloud BYOK", role: "Low-Latency Drafts", fill: 84 },
+  { provider: "Mistral / Cohere", runtime: "Cloud BYOK", role: "Multilingual & Retrieval", fill: 78 },
+  { provider: "Ollama / LM Studio", runtime: "Local Endpoint", role: "Private Inference", fill: 96 },
+];
+
+interface TraceEvent {
+  id: string;
+  event: string;
+  node: string;
+  status: string;
+  payload: Record<string, unknown>;
+}
+
+const SAMPLE_TRACES: TraceEvent[] = [
+  {
+    id: "tr_01",
+    event: "planner.dispatched",
+    node: "planner",
+    status: "OK",
+    payload: {
+      graph: "research",
+      subtasks: ["pinecone_mmr_lookup", "workspace_notes_crossref"],
+      mode: "illustrative_preview",
+    },
+  },
+  {
+    id: "tr_02",
+    event: "pinecone.mmr_query",
+    node: "retriever",
+    status: "OK",
+    payload: {
+      namespace: "user_workspace_isolated",
+      lambda: 0.75,
+      ocr_fallback: "gemini_vision",
+      note: "Illustrative Sample Trace",
+    },
+  },
+  {
+    id: "tr_03",
+    event: "citation.verified",
+    node: "citation_auditor",
+    status: "VERIFIED",
+    payload: {
+      grounded_spans: 6,
+      policy: "reject_unsupported_claims",
+      audit_endpoint: "/api/audit-logs",
+    },
+  },
+  {
+    id: "tr_04",
+    event: "reporter.sse_chunk",
+    node: "reporter",
+    status: "STREAMED",
+    payload: {
+      transport: "Server-Sent Events",
+      export_targets: ["PDF", "DOCX", "XLSX"],
+      endpoint: "/api/reports/generate",
+    },
+  },
+];
+
+type PillarId = "telemetry" | "retrieval" | "routing" | "audit";
+
 export function FeatureShowcaseSections() {
-  const [currentTps, setCurrentTps] = useState(142);
-  const [avgLatency, setAvgLatency] = useState(24);
-  const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null);
-  const logBoxRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [activePillar, setActivePillar] = useState<PillarId>("telemetry");
+  const [selectedTrace, setSelectedTrace] = useState<TraceEvent | null>(null);
 
-  useEffect(() => {
-    const tpsInterval = setInterval(() => {
-      setCurrentTps(Math.floor(138 + Math.random() * 14));
-      setAvgLatency(Math.floor(21 + Math.random() * 6));
-    }, 2000);
-    return () => clearInterval(tpsInterval);
-  }, []);
-
-  useEffect(() => {
-    const initialLogs: LogEntry[] = MOCK_LOGS.map((item, i) => {
-      const now = new Date(Date.now() - (MOCK_LOGS.length - i) * 1200);
-      return {
-        id: `log-init-${i}`,
-        timestamp: now.toISOString().slice(11, 23),
-        ...item,
-      };
-    });
-    setLogs(initialLogs);
-
-    let index = 0;
-    const logInterval = setInterval(() => {
-      const template = MOCK_LOGS[index % MOCK_LOGS.length];
-      const now = new Date();
-      const newEntry: LogEntry = {
-        id: `log-${Date.now()}-${Math.random()}`,
-        timestamp: now.toISOString().slice(11, 23),
-        ...template,
-      };
-
-      setLogs((prev) => [...prev.slice(-30), newEntry]);
-      index++;
-    }, 1800);
-
-    return () => clearInterval(logInterval);
-  }, []);
-
-  useEffect(() => {
-    if (logBoxRef.current) {
-      logBoxRef.current.scrollTop = logBoxRef.current.scrollHeight;
-    }
-  }, [logs]);
+  const pillars: { id: PillarId; label: string; icon: React.ElementType; desc: string }[] = [
+    {
+      id: "telemetry",
+      label: "Execution Telemetry",
+      icon: Activity,
+      desc: "Inspect stage timing & flow patterns (Illustrative Preview)",
+    },
+    {
+      id: "retrieval",
+      label: "Retrieval Intelligence",
+      icon: Database,
+      desc: "Pinecone namespace isolation & MMR calibration",
+    },
+    {
+      id: "routing",
+      label: "Model Routing",
+      icon: Cpu,
+      desc: "Fernet-encrypted BYOK cloud & local providers",
+    },
+    {
+      id: "audit",
+      label: "Audit & Streaming",
+      icon: FileJson,
+      desc: "SSE event stream & citation audit payloads",
+    },
+  ];
 
   return (
-    <div className="bg-background text-foreground space-y-0 selection:bg-primary/20 select-none">
-      {/* =========================================================================
-         SECTION 1: AGENT EXECUTION VELOCITY
-         ========================================================================= */}
-      <section className="relative py-24 px-4 sm:px-6 lg:px-8 bg-background overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-          {/* LEFT SIDE: Description & Metrics */}
-          <div className="lg:col-span-6 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium tracking-wide shadow-xs mb-2">
-                <Activity className="w-3.5 h-3.5 text-emerald-500" />
-                <span>REAL-TIME EXECUTION VELOCITY</span>
-              </div>
-            </motion.div>
-
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight leading-[1.12]">
-              <TextAnimate animation="blurInUp" by="word" startOnView once>
-                Sub-Second Agent Concurrency & Throughput
-              </TextAnimate>
-            </h2>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-muted-foreground text-sm sm:text-base leading-relaxed"
-            >
-              <TextAnimate animation="fadeIn" by="line" startOnView once delay={0.2} as="div">
-                Orchestrate high-frequency multi-agent state machines with zero latency bottlenecks. Monitor real-time execution speeds, sub-agent token throughput, and parallel execution pipelines.
-              </TextAnimate>
-            </motion.div>
-
-            {/* BORDERLESS STATS ROW */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="grid grid-cols-3 gap-6 font-mono pt-4 border-t border-border/70"
-            >
-              <div>
-                <span className="text-muted-foreground text-xs block mb-1">Requests / Sec</span>
-                <span className="text-3xl font-extrabold text-foreground">{currentTps}</span>
-                <Badge variant="outline" className="mt-1.5 text-[10px] border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-mono font-medium">
-                  +14.2% peak
-                </Badge>
-              </div>
-              <div>
-                <span className="text-muted-foreground text-xs block mb-1">Tokens / Sec</span>
-                <span className="text-3xl font-extrabold text-foreground">
-                  4,820
-                </span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-1 font-mono font-medium">
-                  <span className="size-1.5 rounded-full bg-emerald-500" />
-                  streaming
-                </span>
-              </div>
-              <div>
-                <span className="text-muted-foreground text-xs block mb-1">Avg Latency</span>
-                <span className="text-3xl font-extrabold text-foreground">
-                  {avgLatency}ms
-                </span>
-                <Badge variant="outline" className="mt-1.5 text-[10px] border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-mono font-medium">
-                  optimal
-                </Badge>
-              </div>
-            </motion.div>
+    <section
+      id="architecture"
+      data-section-label="ACT 04 // OBSERVATORY"
+      className="relative py-24 px-4 sm:px-6 lg:px-8 bg-background text-foreground border-t border-border/60 overflow-hidden select-none"
+    >
+      <div className="max-w-7xl mx-auto space-y-12 relative z-10">
+        {/* Section Header */}
+        <div className="max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-muted/60 text-foreground font-mono text-[11px] uppercase tracking-wider shadow-xs">
+            <Activity className="w-3.5 h-3.5 text-foreground" />
+            <span>ACT 04 // ARCHITECTURE OBSERVATORY</span>
           </div>
-
-          {/* RIGHT SIDE: CLEAN SHADCN CHART CARD */}
-          <div className="lg:col-span-6 relative w-full h-[360px] rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm flex flex-col justify-between">
-            <div className="w-full h-full flex flex-col justify-between font-mono text-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-border/70">
-                <span className="text-foreground font-bold flex items-center gap-2 text-sm">
-                  <TrendingUp className="w-4 h-4 text-emerald-500" />
-                  <TextAnimate animation="fadeIn" by="character" startOnView once as="span">
-                    Execution Telemetry Stream
-                  </TextAnimate>
-                </span>
-                <Badge variant="secondary" className="font-mono text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
-                  142 REQ/S LIVE
-                </Badge>
-              </div>
-
-              {/* CHART CONTAINER */}
-              <div className="h-64 w-full relative">
-                <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="fillGreenTps" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="time" stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} />
-                    <YAxis stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} domain={["dataMin - 20", "dataMax + 20"]} />
-                    <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-                    <Area type="monotone" dataKey="tps" stroke="#22c55e" strokeWidth={2} fill="url(#fillGreenTps)" />
-                  </AreaChart>
-                </ChartContainer>
-              </div>
-            </div>
-          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] text-foreground leading-[1.1]">
+            Inspect Every Layer of the Multi-Agent Stack.
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Explore how TriVisionX decomposes LangGraph workflows, isolates user Pinecone namespaces with MMR reranking, dispatches encrypted BYOK credentials across 7+ runtimes, and streams auditable events.
+          </p>
         </div>
-      </section>
 
-      {/* =========================================================================
-         SECTION 2: VECTOR RAG INTELLIGENCE
-         ========================================================================= */}
-      <section className="relative py-24 px-4 sm:px-6 lg:px-8 bg-background overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-          {/* LEFT SIDE: CLEAN SHADCN VECTOR CARD */}
-          <div className="lg:col-span-6 relative w-full h-[360px] rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm flex items-center justify-center order-2 lg:order-1">
-            <div className="w-full h-full flex flex-col justify-between font-mono text-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-border/70">
-                <span className="text-foreground font-bold flex items-center gap-2 text-sm">
-                  <Database className="w-4 h-4 text-primary" />
-                  <TextAnimate animation="fadeIn" by="character" startOnView once as="span">
-                    Pinecone MMR Embedding Space
-                  </TextAnimate>
-                </span>
-                <Badge variant="secondary" className="font-mono">
-                  1536-DIM COHERE
-                </Badge>
-              </div>
+        {/* Observatory Console */}
+        <div className="rounded-3xl border border-border/80 bg-card/80 backdrop-blur-xl shadow-2xl overflow-hidden shadcn-specular-rim">
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-foreground/20 to-transparent" />
 
-              {/* FLOATING SCATTER MATRIX */}
-              <div className="h-64 w-full relative flex items-center justify-center">
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-56 h-56 rounded-full border border-border/70" />
-                  <div className="w-36 h-36 rounded-full border border-border/70 absolute" />
-                </div>
-
-                <div className="relative z-10 w-full h-full flex items-center justify-center">
-                  {[
-                    { score: "0.98", label: "Agentic Loop Spec", color: "#3b82f6", top: "15%", left: "15%" },
-                    { score: "0.94", label: "Pinecone Index Config", color: "#8b5cf6", top: "60%", left: "20%" },
-                    { score: "0.91", label: "LangGraph State Schema", color: "#06b6d4", top: "30%", left: "60%" },
-                    { score: "0.89", label: "DeepSeek R1 Benchmark", color: "#f59e0b", top: "70%", left: "55%" },
-                  ].map((vec, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: i * 0.1 }}
-                      style={{ position: "absolute", top: vec.top, left: vec.left }}
-                      className="flex items-center gap-2 px-3 py-1 rounded-full bg-background border border-border text-foreground text-[10.5px] shadow-xs font-mono"
-                    >
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: vec.color }} />
-                      <span className="text-foreground">{vec.label}</span>
-                      <span className="font-bold text-primary">{vec.score}</span>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE: Description & Metrics */}
-          <div className="lg:col-span-6 space-y-6 order-1 lg:order-2">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-muted/50 text-foreground text-xs font-medium tracking-wide shadow-xs mb-2">
-                <Database className="w-3.5 h-3.5 text-primary" />
-                <span>AUTONOMOUS VECTOR RAG</span>
-              </div>
-            </motion.div>
-
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight leading-[1.12]">
-              <TextAnimate animation="blurInUp" by="word" startOnView once>
-                Semantic Context Injection with Pinecone MMR
-              </TextAnimate>
-            </h2>
-
-            <div className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              <TextAnimate animation="fadeIn" by="line" startOnView once delay={0.2} as="div">
-                Eliminate hallucinations with dense semantic context injection. Our retriever agent applies Maximal Marginal Relevance (MMR) over Pinecone vector indexes to filter noise and surface pristine document chunks.
-              </TextAnimate>
-            </div>
-
-            <div className="space-y-3 font-mono text-sm pt-4 border-t border-border/70">
-              <div className="flex items-center gap-3 text-foreground">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
-                <span>1,420,890+ high-dimensional document vectors indexed</span>
-              </div>
-              <div className="flex items-center gap-3 text-foreground">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
-                <span>Sub-15ms vector query latency with MMR lambda = 0.75</span>
-              </div>
-              <div className="flex items-center gap-3 text-foreground">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
-                <span>Automated source hashing & citation audit verification</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-         SECTION 3: DYNAMIC MULTI-LLM GATEWAY
-         ========================================================================= */}
-      <section className="relative py-24 px-4 sm:px-6 lg:px-8 bg-background overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-          {/* LEFT SIDE: Description & Metrics */}
-          <div className="lg:col-span-6 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-muted/50 text-foreground text-xs font-medium tracking-wide shadow-xs mb-2">
-                <Cpu className="w-3.5 h-3.5 text-primary" />
-                <span>DYNAMIC MODEL GATEWAY</span>
-              </div>
-            </motion.div>
-
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight leading-[1.12]">
-              <TextAnimate animation="blurInUp" by="word" startOnView once>
-                Intelligent Multi-Model Load Balancing
-              </TextAnimate>
-            </h2>
-
-            <div className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              <TextAnimate animation="fadeIn" by="line" startOnView once delay={0.2} as="div">
-                Dynamically route sub-agent prompts to the optimal LLM runtime based on reasoning complexity, latency requirements, and cost thresholds—switching seamlessly between Gemini 1.5, Claude 3.7, DeepSeek R1, and GPT-4o.
-              </TextAnimate>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6 font-mono text-xs pt-4 border-t border-border/70">
-              <div>
-                <span className="font-bold block mb-1 text-sm text-foreground">
-                  Gemini 1.5 Pro
-                </span>
-                <span className="text-muted-foreground text-xs">45% Traffic (110ms avg)</span>
-              </div>
-              <div>
-                <span className="font-bold block mb-1 text-sm text-foreground">
-                  Claude 3.7 Sonnet
-                </span>
-                <span className="text-muted-foreground text-xs">30% Traffic (180ms avg)</span>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE: CLEAN SHADCN MODEL DISTRIBUTION CARD */}
-          <div className="lg:col-span-6 relative w-full h-[360px] rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm flex flex-col justify-center">
-            <div className="w-full space-y-6 font-mono text-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-border/70">
-                <span className="text-foreground font-bold flex items-center gap-2 text-sm">
-                  <Server className="w-4 h-4 text-primary" />
-                  <TextAnimate animation="fadeIn" by="character" startOnView once as="span">
-                    Model Traffic Distribution
-                  </TextAnimate>
-                </span>
-                <Badge variant="secondary" className="font-mono">
-                  ACTIVE ROUTER
-                </Badge>
-              </div>
-
-              {[
-                { name: "Google Gemini 1.5 Pro", usage: 45, latency: "110ms", color: "#3b82f6" },
-                { name: "Claude 3.7 Sonnet", usage: 30, latency: "180ms", color: "#8b5cf6" },
-                { name: "DeepSeek R1 Reasoning", usage: 15, latency: "140ms", color: "#ec4899" },
-                { name: "OpenAI GPT-4o Gateway", usage: 10, latency: "160ms", color: "#10b981" },
-              ].map((model, i) => (
-                <div key={i} className="space-y-2">
-                  <div className="flex justify-between text-xs text-foreground">
-                    <span className="font-bold flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: model.color }} />
-                      {model.name}
-                    </span>
-                    <span className="text-muted-foreground">{model.usage}% ({model.latency})</span>
-                  </div>
-                  <Progress value={model.usage} className="h-1.5 bg-muted border border-border/70" style={{ "--primary": model.color } as React.CSSProperties} />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-         SECTION 4: REAL-TIME LOGS & OBSERVABILITY
-         ========================================================================= */}
-      <section className="relative py-24 px-4 sm:px-6 lg:px-8 bg-background overflow-hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-          {/* LEFT SIDE: ELEVATED 3D STREAMING LOG LINES */}
-          <div className="lg:col-span-6 relative w-full h-[360px] rounded-3xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl p-6 [box-shadow:0_0_0_1px_rgba(0,0,0,.04),0_20px_50px_rgba(0,0,0,.1),0_40px_80px_rgba(0,0,0,.06)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff10_inset,0_0_0_1px_rgba(255,255,255,.06),0_20px_60px_rgba(0,0,0,.8)] font-mono text-xs order-2 lg:order-1 flex flex-col justify-between">
-            <div className="w-full h-full flex flex-col justify-between">
-              <div className="flex items-center justify-between pb-3 border-b border-border/70">
-                <span className="text-foreground font-bold flex items-center gap-2 text-sm">
-                  <TerminalIcon className="w-4 h-4 text-primary" />
-                  <TextAnimate animation="fadeIn" by="character" startOnView once as="span">
-                    Live Event Telemetry Stream
-                  </TextAnimate>
-                </span>
-                <Badge variant="secondary" className="font-mono text-primary border-primary/30 bg-primary/10">
-                  LIVE LOGS
-                </Badge>
-              </div>
-
-              {/* STREAMING LOG LINES */}
-              <div ref={logBoxRef} className="h-64 overflow-y-auto space-y-2 scrollbar-thin">
-                {logs.map((log) => (
-                  <div
-                    key={log.id}
-                    onClick={() => setSelectedLog(log)}
-                    className="py-2.5 px-3.5 rounded-xl border-l-2 border-l-primary border border-border/70 bg-muted/40 text-card-foreground cursor-pointer hover:bg-accent hover:text-accent-foreground transition-all duration-200"
+          {/* Pillar Selector Bar */}
+          <div className="px-5 sm:px-8 py-4 border-b border-border/70 bg-muted/30 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {pillars.map((pillar) => {
+                const Icon = pillar.icon;
+                const isActive = activePillar === pillar.id;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    onClick={() => setActivePillar(pillar.id)}
+                    className={`relative px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer ${
+                      isActive
+                        ? "text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    }`}
                   >
-                    <div className="flex items-center justify-between text-[10.5px]">
-                      <span className="text-muted-foreground">{log.timestamp}</span>
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-border text-primary">
-                        {log.category}
-                      </Badge>
+                    {isActive && (
+                      <motion.span
+                        layoutId="observatory-pillar-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                      />
+                    )}
+                    <Icon className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                    <span className="relative z-10">{pillar.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-background/80 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="w-3 h-3 text-foreground" />
+              Illustrative Telemetry Preview
+            </span>
+          </div>
+
+          {/* Pillar Body */}
+          <div className="p-6 sm:p-8">
+            <AnimatePresence mode="wait">
+              {activePillar === "telemetry" && (
+                <motion.div
+                  key="telemetry"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+                >
+                  <div className="lg:col-span-4 space-y-4">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-foreground">
+                      01 // STAGE PROFILING (ILLUSTRATIVE)
                     </div>
-                    <div className="text-foreground font-bold text-[11px] mt-0.5">{log.agent}</div>
-                    <div className="text-muted-foreground text-[10.5px] truncate">{log.message}</div>
+                    <h3 className="text-xl font-semibold text-foreground">
+                      End-to-End Execution Visibility
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Every LangGraph run decomposes across Planner, Retriever, Citation Auditor, Summarizer, and Reporter nodes with surfaced telemetry endpoints (<code>/api/brain/telemetry/stats</code>).
+                    </p>
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                      <div className="rounded-xl border border-border bg-background/70 p-3">
+                        <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                          Pipeline Stages
+                        </div>
+                        <div className="text-lg font-semibold text-foreground mt-0.5">
+                          5 Core Nodes
+                        </div>
+                      </div>
+                      <div className="rounded-xl border border-border bg-background/70 p-3">
+                        <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                          Sample Mode
+                        </div>
+                        <div className="text-lg font-semibold text-foreground mt-0.5">
+                          Preview Data
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
 
-          {/* RIGHT SIDE: Description & Metrics */}
-          <div className="lg:col-span-6 space-y-6 order-1 lg:order-2">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-muted/50 text-foreground text-xs font-medium tracking-wide shadow-xs mb-2">
-                <TerminalIcon className="w-3.5 h-3.5 text-primary" />
-                <span>REAL-TIME OBSERVABILITY</span>
-              </div>
-            </motion.div>
+                  <div className="lg:col-span-8 rounded-2xl border border-border bg-background/80 p-4 sm:p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">
+                        Node Stage Distribution (Illustrative Preview)
+                      </span>
+                      <span className="font-mono text-[10px] text-foreground">
+                        SSE Streaming Enabled
+                      </span>
+                    </div>
+                    <ChartContainer config={chartConfig} className="h-[240px] w-full">
+                      <AreaChart data={TELEMETRY_DATA} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                        <defs>
+                          <linearGradient id="fillLatency" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="hsl(var(--foreground))" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="hsl(var(--foreground))" stopOpacity={0.0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-border/60" />
+                        <XAxis
+                          dataKey="stage"
+                          tickLine={false}
+                          axisLine={false}
+                          tickMargin={8}
+                          className="text-[11px] font-mono fill-muted-foreground"
+                        />
+                        <YAxis
+                          tickLine={false}
+                          axisLine={false}
+                          width={34}
+                          className="text-[11px] font-mono fill-muted-foreground"
+                        />
+                        <ChartTooltip content={<ChartTooltipContent />} />
+                        <Area
+                          type="monotone"
+                          dataKey="latency"
+                          stroke="hsl(var(--foreground))"
+                          strokeWidth={2}
+                          fill="url(#fillLatency)"
+                        />
+                      </AreaChart>
+                    </ChartContainer>
+                  </div>
+                </motion.div>
+              )}
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight leading-[1.12]">
-              <TextAnimate animation="blurInUp" by="word" startOnView once>
-                Full-Stack Tracing & Live Event Log Telemetry
-              </TextAnimate>
-            </h2>
+              {activePillar === "retrieval" && (
+                <motion.div
+                  key="retrieval"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+                >
+                  <div className="lg:col-span-5 space-y-3">
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-foreground">
+                      02 // PINECONE VECTOR SPACE
+                    </div>
+                    <h3 className="text-xl font-semibold text-foreground">
+                      Scoped Retrieval with Maximal Marginal Relevance
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      Documents uploaded into the Document Library are embedded via Google GenAI, stored inside user-isolated Pinecone namespaces, and re-ranked using MMR (<code>lambda = 0.75</code>) to reduce redundancy while preserving relevance.
+                    </p>
+                  </div>
 
-            <div className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              <TextAnimate animation="fadeIn" by="line" startOnView once delay={0.2} as="div">
-                Gain full observability into every sub-agent step. Track prompt inputs, tool invocations, vector similarity hits, and execution logs in real time with interactive inspection.
-              </TextAnimate>
-            </div>
+                  <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {RETRIEVAL_METRICS.map((item) => (
+                      <div
+                        key={item.label}
+                        className="rounded-2xl border border-border bg-background/80 p-4 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-medium text-foreground">{item.label}</span>
+                          <span className="font-mono text-xs text-foreground font-semibold">{item.value}</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-foreground/80"
+                            style={{ width: `${item.fillPercent}%` }}
+                          />
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-snug">{item.note}</p>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
 
-            <div className="space-y-3 font-mono text-sm pt-4 border-t border-border/70">
-              <div className="flex items-center gap-3 text-foreground">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
-                <span>Real-time streaming log feed with millisecond timestamps</span>
-              </div>
-              <div className="flex items-center gap-3 text-foreground">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
-                <span>Click-to-inspect structured JSON payloads</span>
-              </div>
-              <div className="flex items-center gap-3 text-foreground">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
-                <span>Automated self-healing error detection & alerts</span>
-              </div>
-            </div>
+              {activePillar === "routing" && (
+                <motion.div
+                  key="routing"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="space-y-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-foreground">
+                        03 // FERNET BYOK GATEWAY
+                      </div>
+                      <h3 className="text-xl font-semibold text-foreground">
+                        Unified Dispatch Across Cloud &amp; Local Endpoints
+                      </h3>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 font-mono text-[11px] text-secondary-foreground">
+                      <Shield className="w-3.5 h-3.5 text-foreground" />
+                      Fernet AES Vault Protected
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    {MODEL_ROUTES.map((route) => (
+                      <div
+                        key={route.provider}
+                        className="rounded-2xl border border-border bg-background/80 p-4 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-foreground truncate">
+                            {route.provider}
+                          </span>
+                          <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
+                            {route.runtime}
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-foreground/80"
+                            style={{ width: `${route.fill}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-muted-foreground font-mono">
+                          <span>{route.role}</span>
+                          <span>{route.fill}%</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {activePillar === "audit" && (
+                <motion.div
+                  key="audit"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-foreground">
+                        04 // SSE &amp; AUDIT INSPECTOR (SAMPLE LOGS)
+                      </div>
+                      <h3 className="text-xl font-semibold text-foreground mt-1">
+                        Inspectable Agent Decisions &amp; Citation Traces
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      Click any event to inspect payload
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-border/70 rounded-2xl border border-border bg-background/80 overflow-hidden">
+                    {SAMPLE_TRACES.map((trace) => (
+                      <button
+                        key={trace.id}
+                        type="button"
+                        onClick={() => setSelectedTrace(trace)}
+                        className="w-full flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-muted/50 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <CheckCircle2 className="w-4 h-4 text-foreground shrink-0" />
+                          <span className="font-mono text-xs font-medium text-foreground">
+                            {trace.event}
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            node={trace.node}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-secondary text-secondary-foreground border border-border">
+                            {trace.status}
+                          </span>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            Inspect JSON →
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* JSON Inspection Modal */}
-      {selectedLog && (
-        <div
-          className="fixed inset-0 bg-background/80 z-50 flex items-center justify-center p-4"
-          onClick={() => setSelectedLog(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-card text-card-foreground border border-border rounded-xl p-6 max-w-lg w-full font-mono text-xs space-y-4 shadow-lg"
+      {/* Trace Payload Modal */}
+      <AnimatePresence>
+        {selectedTrace && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedTrace(null)}
+            className="fixed inset-0 z-50 bg-background/75 backdrop-blur-sm flex items-center justify-center p-4"
           >
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <span className="font-bold text-foreground text-sm">Log Event Details</span>
-              <button
-                onClick={() => setSelectedLog(null)}
-                className="text-muted-foreground hover:text-foreground px-2 py-1 bg-muted rounded text-xs cursor-pointer"
-              >
-                Close [ESC]
-              </button>
-            </div>
-            <div className="space-y-1.5">
-              <div><span className="text-muted-foreground">Agent:</span> <span className="text-foreground font-bold">{selectedLog.agent}</span></div>
-              <div><span className="text-muted-foreground">Category:</span> <span className="text-primary font-bold">{selectedLog.category}</span></div>
-              <div><span className="text-muted-foreground">Message:</span> <span className="text-foreground">{selectedLog.message}</span></div>
-            </div>
-            <pre className="p-3 bg-muted rounded-xl border border-border text-foreground text-[10px] overflow-x-auto font-mono">
-              {JSON.stringify(selectedLog.payload || { message: selectedLog.message }, null, 2)}
-            </pre>
-          </div>
-        </div>
-      )}
-    </div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40">
+                <div className="flex items-center gap-2 font-mono text-xs text-foreground">
+                  <Terminal className="w-3.5 h-3.5 text-foreground" />
+                  <span>{selectedTrace.event} (Sample Payload)</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTrace(null)}
+                  aria-label="Close JSON inspector"
+                  className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <pre className="p-4 font-mono text-xs text-foreground overflow-x-auto bg-background/60">
+                {JSON.stringify(selectedTrace.payload, null, 2)}
+              </pre>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   );
 }

@@ -327,7 +327,7 @@ export default function WorkflowsModal({ isOpen, onClose }) {
                               onClick={() => handleToggleActive(wf)}
                               className={`h-5 text-[10px] font-bold px-2 rounded-full transition-colors ${
                                 wf.is_active
-                                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 dark:text-emerald-400"
+                                  ? "bg-primary text-primary-foreground border-primary"
                                   : "bg-muted text-muted-foreground border-transparent"
                               }`}
                             >
@@ -415,7 +415,7 @@ export default function WorkflowsModal({ isOpen, onClose }) {
                 <Card className="border-border bg-card text-card-foreground overflow-hidden shadow-xs">
                   <div className="p-3 border-b border-border flex items-center justify-between bg-muted/50">
                     <span className="text-xs font-bold text-foreground flex items-center gap-2">
-                      <Activity className="h-4 w-4 text-emerald-400" />
+                      <Activity className="h-4 w-4 text-primary" />
                       Visual Execution Topology Canvas
                     </span>
                     <span className="text-[10px] font-mono text-muted-foreground">
@@ -429,7 +429,7 @@ export default function WorkflowsModal({ isOpen, onClose }) {
                 <Card className="border-border bg-card text-card-foreground shadow-xs">
                   <CardContent className="p-4">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
-                      <Clock className="h-4 w-4 text-blue-500" />
+                      <Clock className="h-4 w-4 text-foreground" />
                       Execution Run Logs ({logs.length})
                     </h4>
 
@@ -446,7 +446,7 @@ export default function WorkflowsModal({ isOpen, onClose }) {
                           >
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-foreground flex items-center gap-1.5">
-                                <span className={`h-2 w-2 rounded-full ${log.status === 'success' ? 'bg-emerald-500' : 'bg-destructive'}`} />
+                                <span className={`h-2 w-2 rounded-full ${log.status === 'success' ? 'bg-primary' : 'bg-destructive'}`} />
                                 Run via {log.trigger_source || 'scheduled'}
                               </span>
                               <span className="font-mono text-[10px] text-muted-foreground">
@@ -520,7 +520,7 @@ export default function WorkflowsModal({ isOpen, onClose }) {
                     onClick={() => setNewTriggerType("event")}
                     className="h-9 font-semibold flex items-center justify-center gap-2"
                   >
-                    <Zap className="h-4 w-4 text-amber-500" /> Event Trigger
+                    <Zap className="h-4 w-4 text-foreground" /> Event Trigger
                   </Button>
                 </div>
               </div>

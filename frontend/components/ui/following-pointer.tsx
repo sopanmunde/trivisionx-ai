@@ -124,7 +124,7 @@ export const FollowPointer = ({
           fill="currentColor"
           strokeWidth="1"
           viewBox="0 0 16 16"
-          className="h-6 w-6 -rotate-[70deg] transform stroke-orange-400 text-orange-500 drop-shadow-lg pointer-events-none"
+          className="h-6 w-6 -rotate-[70deg] transform stroke-background text-foreground drop-shadow-md pointer-events-none"
           height="1em"
           width="1em"
           xmlns="http://www.w3.org/2000/svg"
@@ -132,9 +132,6 @@ export const FollowPointer = ({
           <path d="M14.082 2.182a.5.5 0 0 1 .103.557L8.528 15.467a.5.5 0 0 1-.917-.007L5.57 10.694.803 8.652a.5.5 0 0 1-.006-.916l12.728-5.657a.5.5 0 0 1 .556.103z"></path>
         </svg>
         <motion.div
-          style={{
-            backgroundColor: "#e78a53", // Fixed orange color
-          }}
           initial={{
             scale: 0.5,
             opacity: 0,
@@ -147,7 +144,7 @@ export const FollowPointer = ({
             scale: 0.5,
             opacity: 0,
           }}
-          className="ml-2 min-w-max rounded-full px-2 py-1 text-xs whitespace-nowrap text-white shadow-lg border border-white/20 pointer-events-none"
+          className="ml-2 min-w-max rounded-full px-2.5 py-1 text-xs whitespace-nowrap bg-primary text-primary-foreground shadow-lg border border-border pointer-events-none"
         >
           {title || `Dynamic Layout`}
         </motion.div>

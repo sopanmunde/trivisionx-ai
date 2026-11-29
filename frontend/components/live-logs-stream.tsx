@@ -173,37 +173,37 @@ export function LiveLogsStream() {
   const getCategoryBadge = (category: LogEntry["category"]) => {
     switch (category) {
       case "ROUTER":
-        return "bg-purple-500/20 text-purple-300 border-purple-500/30";
+        return "bg-secondary text-secondary-foreground border-border";
       case "RAG_VECTOR":
-        return "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
+        return "bg-primary/10 text-foreground border-border";
       case "LLM_CALL":
-        return "bg-blue-500/20 text-blue-300 border-blue-500/30";
+        return "bg-muted text-foreground border-border";
       case "CODE_EXEC":
-        return "bg-amber-500/20 text-amber-300 border-amber-500/30";
+        return "bg-accent text-accent-foreground border-border";
       case "CITATIONS":
-        return "bg-rose-500/20 text-rose-300 border-rose-500/30";
+        return "bg-secondary text-foreground border-border";
       default:
-        return "bg-zinc-800 text-zinc-300 border-zinc-700";
+        return "bg-muted text-muted-foreground border-border";
     }
   };
 
   const getLevelIcon = (level: LogEntry["level"]) => {
     switch (level) {
       case "SUCCESS":
-        return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />;
+        return <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />;
       case "WARN":
-        return <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+        return <AlertTriangle className="w-3.5 h-3.5 text-muted-foreground shrink-0" />;
       case "EXEC":
-        return <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0 animate-pulse" />;
+        return <Sparkles className="w-3.5 h-3.5 text-foreground shrink-0 animate-pulse" />;
       default:
-        return <Info className="w-3.5 h-3.5 text-blue-400 shrink-0" />;
+        return <Info className="w-3.5 h-3.5 text-muted-foreground shrink-0" />;
     }
   };
 
   return (
-    <section className="py-24 px-4 bg-zinc-950 relative border-t border-zinc-900 overflow-hidden">
-      {/* Background terminal matrix glow */}
-      <div className="absolute top-1/2 right-10 -translate-y-1/2 w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" />
+    <section className="py-24 px-4 bg-background text-foreground relative border-t border-border overflow-hidden">
+      {/* Subtle monochrome terminal spotlight */}
+      <div className="absolute top-1/2 right-10 -translate-y-1/2 w-[500px] h-[500px] bg-foreground/[0.04] rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16">
@@ -211,10 +211,10 @@ export function LiveLogsStream() {
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-400 mb-4 tracking-wider uppercase shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-muted border border-border text-xs font-mono font-semibold text-foreground mb-4 tracking-wider uppercase shadow-xs"
           >
-            <Terminal className="w-3.5 h-3.5 animate-pulse" />
-            Live System & Sub-Agent Event Logs
+            <Terminal className="w-3.5 h-3.5 animate-pulse text-primary" />
+            Live System &amp; Sub-Agent Event Logs
           </motion.div>
 
           <motion.h2
@@ -222,7 +222,7 @@ export function LiveLogsStream() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4"
+            className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight mb-4"
           >
             Real-Time Observability Terminal
           </motion.h2>
@@ -232,7 +232,7 @@ export function LiveLogsStream() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed"
+            className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base leading-relaxed"
           >
             Trace step-by-step reasoning outputs, vector retrieval hits, and code execution logs with real-time effect streaming.
           </motion.p>
@@ -244,18 +244,18 @@ export function LiveLogsStream() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="rounded-3xl border border-zinc-800 bg-zinc-950/90 shadow-[0_0_60px_rgba(0,0,0,0.9)] overflow-hidden font-mono text-xs"
+          className="rounded-3xl border border-border bg-card/90 backdrop-blur-xl shadow-2xl shadcn-specular-rim overflow-hidden font-mono text-xs"
         >
           {/* Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-zinc-900 border-b border-zinc-800 select-none">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-muted/40 border-b border-border select-none">
             <div className="flex items-center gap-3">
               <div className="flex gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-500/80" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/25" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/10" />
               </div>
-              <span className="text-zinc-300 font-bold flex items-center gap-2 text-xs border-l border-zinc-800 pl-3">
-                <Terminal className="w-4 h-4 text-purple-400" />
+              <span className="text-foreground font-bold flex items-center gap-2 text-xs border-l border-border pl-3">
+                <Terminal className="w-4 h-4 text-primary" />
                 agent_system_logs_stream.log
               </span>
             </div>
@@ -268,8 +268,8 @@ export function LiveLogsStream() {
                   onClick={() => setFilterCategory(cat)}
                   className={`px-2.5 py-1 rounded-lg text-[10px] transition-all cursor-pointer ${
                     filterCategory === cat
-                      ? "bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold"
-                      : "text-zinc-400 hover:text-zinc-200 border border-transparent"
+                      ? "bg-primary text-primary-foreground border border-primary font-bold"
+                      : "text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
                   {cat}
@@ -280,13 +280,13 @@ export function LiveLogsStream() {
             {/* Actions: Pause, Search, Clear */}
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Filter logs..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1 bg-zinc-950 border border-zinc-800 rounded-lg text-[11px] text-zinc-200 focus:outline-none focus:border-purple-500/50 w-36 sm:w-48"
+                  className="pl-8 pr-3 py-1 bg-background border border-input rounded-lg text-[11px] text-foreground focus:outline-none focus:border-ring w-36 sm:w-48"
                 />
               </div>
 
@@ -294,8 +294,8 @@ export function LiveLogsStream() {
                 onClick={() => setIsStreaming(!isStreaming)}
                 className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
                   isStreaming
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                    : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                    ? "bg-primary/10 text-foreground border-border"
+                    : "bg-muted text-muted-foreground border-border"
                 }`}
                 title={isStreaming ? "Pause Live Log Stream" : "Resume Live Log Stream"}
               >
@@ -304,7 +304,7 @@ export function LiveLogsStream() {
 
               <button
                 onClick={() => setLogs([])}
-                className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 title="Clear Logs"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -315,19 +315,19 @@ export function LiveLogsStream() {
           {/* Terminal Logs Viewport */}
           <div
             ref={logContainerRef}
-            className="h-[400px] overflow-y-auto p-4 space-y-2 scrollbar-thin bg-zinc-950/95 relative"
+            className="h-[400px] overflow-y-auto p-4 space-y-2 scrollbar-thin bg-background/80 relative"
           >
             {/* Scanline Overlay */}
             <div
               className="absolute inset-0 opacity-[0.02] pointer-events-none"
               style={{
-                backgroundImage: "linear-gradient(to bottom, transparent 50%, rgba(255, 255, 255, 0.2) 51%)",
+                backgroundImage: "linear-gradient(to bottom, transparent 50%, rgba(128, 128, 128, 0.2) 51%)",
                 backgroundSize: "100% 4px"
               }}
             />
 
             {filteredLogs.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-zinc-600 text-xs">
+              <div className="h-full flex items-center justify-center text-muted-foreground text-xs">
                 No log entries matching filter...
               </div>
             ) : (
@@ -340,27 +340,27 @@ export function LiveLogsStream() {
                   onClick={() => setSelectedLog(log)}
                   className={`p-2.5 rounded-xl border transition-all cursor-pointer group flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                     log.isNew
-                      ? "bg-purple-500/10 border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.15)] border-l-4 border-l-purple-400"
-                      : "bg-zinc-900/40 border-zinc-850 hover:bg-zinc-900/80 hover:border-zinc-700"
+                      ? "bg-accent border-border shadow-xs border-l-4 border-l-primary"
+                      : "bg-muted/30 border-border/70 hover:bg-muted/60 hover:border-border"
                   }`}
                 >
                   <div className="flex items-start sm:items-center gap-3 overflow-hidden">
-                    <span className="text-[10px] text-zinc-500 whitespace-nowrap shrink-0">{log.timestamp}</span>
+                    <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">{log.timestamp}</span>
                     <span className={`px-2 py-0.5 rounded text-[9px] font-bold border shrink-0 ${getCategoryBadge(log.category)}`}>
                       {log.category}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {getLevelIcon(log.level)}
-                      <span className="text-zinc-300 font-bold text-[11px] truncate max-w-[140px]">{log.agent}</span>
+                      <span className="text-foreground font-bold text-[11px] truncate max-w-[140px]">{log.agent}</span>
                     </div>
-                    <span className="text-zinc-400 text-[11px] truncate group-hover:text-zinc-200">
+                    <span className="text-muted-foreground text-[11px] truncate group-hover:text-foreground">
                       {log.message}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-end gap-3 shrink-0 text-[10px]">
-                    <span className="text-purple-400 font-bold">{log.latency}</span>
-                    <span className="text-zinc-500 group-hover:text-purple-400 transition-colors">
+                    <span className="text-foreground font-bold">{log.latency}</span>
+                    <span className="text-muted-foreground group-hover:text-foreground transition-colors">
                       <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -370,15 +370,15 @@ export function LiveLogsStream() {
           </div>
 
           {/* Footer Status Bar */}
-          <div className="px-6 py-3 bg-zinc-900/80 border-t border-zinc-800 flex flex-wrap items-center justify-between text-[10px] text-zinc-400 font-mono">
+          <div className="px-6 py-3 bg-muted/40 border-t border-border flex flex-wrap items-center justify-between text-[10px] text-muted-foreground font-mono">
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="flex items-center gap-1.5 text-foreground font-bold">
+                <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
                 {isStreaming ? "STREAMING LIVE (48 events/min)" : "STREAM PAUSED"}
               </span>
               <span>Total Logs: {logs.length}</span>
             </div>
-            <span className="text-zinc-500">Click any log row to inspect JSON payload</span>
+            <span className="text-muted-foreground">Click any log row to inspect JSON payload</span>
           </div>
         </motion.div>
       </div>
@@ -390,7 +390,7 @@ export function LiveLogsStream() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-background/75 backdrop-blur-md z-50 flex items-center justify-center p-4"
             onClick={() => setSelectedLog(null)}
           >
             <motion.div
@@ -398,16 +398,16 @@ export function LiveLogsStream() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-zinc-900 border border-zinc-700 rounded-2xl p-6 max-w-lg w-full shadow-2xl font-mono text-xs text-zinc-200 space-y-4"
+              className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full shadow-2xl font-mono text-xs text-card-foreground space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-purple-400" />
-                  <span className="font-bold text-white text-sm">Log Event Details</span>
+                  <Terminal className="w-4 h-4 text-primary" />
+                  <span className="font-bold text-foreground text-sm">Log Event Details</span>
                 </div>
                 <button
                   onClick={() => setSelectedLog(null)}
-                  className="text-zinc-400 hover:text-white px-2 py-1 bg-zinc-800 rounded text-xs cursor-pointer"
+                  className="text-muted-foreground hover:text-foreground px-2 py-1 bg-muted rounded text-xs cursor-pointer"
                 >
                   Close [ESC]
                 </button>
@@ -415,28 +415,28 @@ export function LiveLogsStream() {
 
               <div className="space-y-2 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Agent:</span>
-                  <span className="text-purple-300 font-bold">{selectedLog.agent}</span>
+                  <span className="text-muted-foreground">Agent:</span>
+                  <span className="text-foreground font-bold">{selectedLog.agent}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Category:</span>
-                  <span className="text-emerald-400 font-bold">{selectedLog.category}</span>
+                  <span className="text-muted-foreground">Category:</span>
+                  <span className="text-foreground font-bold">{selectedLog.category}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Timestamp:</span>
-                  <span className="text-zinc-300">{selectedLog.timestamp}</span>
+                  <span className="text-muted-foreground">Timestamp:</span>
+                  <span className="text-muted-foreground">{selectedLog.timestamp}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Latency:</span>
-                  <span className="text-amber-400">{selectedLog.latency}</span>
+                  <span className="text-muted-foreground">Latency:</span>
+                  <span className="text-foreground font-medium">{selectedLog.latency}</span>
                 </div>
               </div>
 
               <div>
-                <span className="text-zinc-500 text-[10px] uppercase font-bold block mb-1">
+                <span className="text-muted-foreground text-[10px] uppercase font-bold block mb-1">
                   Structured Payload:
                 </span>
-                <pre className="p-3 bg-zinc-950 rounded-xl border border-zinc-800 text-purple-300 text-[10px] overflow-x-auto">
+                <pre className="p-3 bg-muted rounded-xl border border-border text-foreground text-[10px] overflow-x-auto">
                   {JSON.stringify(selectedLog.payload || { message: selectedLog.message }, null, 2)}
                 </pre>
               </div>

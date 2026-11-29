@@ -72,15 +72,15 @@ function getFileType(filename) {
 
 function getFileIcon(type) {
   switch (type) {
-    case "image":   return { Icon: FileImage,      color: "text-purple-500", bg: "bg-purple-500/10 border-purple-500/20" };
-    case "pdf":     return { Icon: FileText,       color: "text-red-500",    bg: "bg-red-500/10 border-red-500/20" };
-    case "markdown":return { Icon: FileText,       color: "text-blue-500",   bg: "bg-blue-500/10 border-blue-500/20" };
-    case "json":    return { Icon: FileJson,       color: "text-yellow-500", bg: "bg-yellow-500/10 border-yellow-500/20" };
-    case "csv":     return { Icon: FileSpreadsheet,color: "text-green-500",  bg: "bg-green-500/10 border-green-500/20" };
-    case "text":    return { Icon: FileCode,       color: "text-indigo-500", bg: "bg-indigo-500/10 border-indigo-500/20" };
-    case "video":   return { Icon: FileVideo,      color: "text-pink-500",   bg: "bg-pink-500/10 border-pink-500/20" };
-    case "audio":   return { Icon: FileAudio,      color: "text-orange-500", bg: "bg-orange-500/10 border-orange-500/20" };
-    default:        return { Icon: FileIcon,       color: "text-zinc-500",   bg: "bg-zinc-500/10 border-zinc-500/20" };
+    case "image":   return { Icon: FileImage,      color: "text-foreground", bg: "bg-muted border-border" };
+    case "pdf":     return { Icon: FileText,       color: "text-foreground", bg: "bg-muted border-border" };
+    case "markdown":return { Icon: FileText,       color: "text-foreground", bg: "bg-muted border-border" };
+    case "json":    return { Icon: FileJson,       color: "text-foreground", bg: "bg-muted border-border" };
+    case "csv":     return { Icon: FileSpreadsheet,color: "text-foreground", bg: "bg-muted border-border" };
+    case "text":    return { Icon: FileCode,       color: "text-foreground", bg: "bg-muted border-border" };
+    case "video":   return { Icon: FileVideo,      color: "text-foreground", bg: "bg-muted border-border" };
+    case "audio":   return { Icon: FileAudio,      color: "text-foreground", bg: "bg-muted border-border" };
+    default:        return { Icon: FileIcon,       color: "text-muted-foreground", bg: "bg-muted/60 border-border" };
   }
 }
 
@@ -163,7 +163,7 @@ function PdfViewer({ src, name }) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-200/60 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0 text-xs text-zinc-500">
-        <FileText className="h-3.5 w-3.5 text-red-500" />
+        <FileText className="h-3.5 w-3.5 text-foreground" />
         <span>PDF Document</span>
         <div className="ml-auto flex gap-1">
           <Tooltip>
@@ -215,7 +215,7 @@ function TextViewer({ content, type }) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCopy}>
-                    {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                    {copied ? <Check className="h-4 w-4 text-foreground" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Copy content</TooltipContent>
@@ -228,7 +228,7 @@ function TextViewer({ content, type }) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCopy}>
-                  {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                  {copied ? <Check className="h-4 w-4 text-foreground" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Copy content</TooltipContent>
@@ -295,10 +295,10 @@ function VideoViewer({ src, name }) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-200/60 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0 text-xs text-zinc-500">
-        <FileVideo className="h-3.5 w-3.5 text-pink-500" />
+        <FileVideo className="h-3.5 w-3.5 text-foreground" />
         <span>Video file</span>
       </div>
-      <div className="flex-1 flex items-center justify-center p-6 bg-zinc-950">
+      <div className="flex-1 flex items-center justify-center p-6 bg-background">
         <video controls className="max-h-full max-w-full rounded-xl shadow-xl" src={src}>
           Your browser does not support video playback.
         </video>
@@ -311,16 +311,16 @@ function AudioViewer({ src, name }) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-200/60 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0 text-xs text-zinc-500">
-        <FileAudio className="h-3.5 w-3.5 text-orange-500" />
+        <FileAudio className="h-3.5 w-3.5 text-foreground" />
         <span>Audio file</span>
       </div>
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-md space-y-4">
           <div className="flex items-center justify-center">
             <div className="relative">
-              <div className="absolute inset-0 rounded-full bg-orange-500/20 blur-2xl animate-pulse" />
-              <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center shadow-xl">
-                <FileAudio className="h-8 w-8 text-white" />
+              <div className="absolute inset-0 rounded-full bg-foreground/15 blur-2xl animate-pulse" />
+              <div className="relative w-20 h-20 rounded-full bg-primary text-primary-foreground border border-border flex items-center justify-center shadow-xl">
+                <FileAudio className="h-8 w-8" />
               </div>
             </div>
           </div>

@@ -99,7 +99,7 @@ export function PricingTable({ pricingFeatures }: PricingTableProps) {
           </Card>
 
           {/* Pro Plan */}
-          <Card className="relative flex flex-col justify-between rounded-2xl border border-primary/80 bg-card/95 dark:bg-card/80 backdrop-blur-2xl transition-all duration-500 ease-out hover:-translate-y-2 [box-shadow:0_0_0_2px_rgba(59,130,246,0.35),0_12px_36px_rgba(0,0,0,.12)] dark:[box-shadow:0_0_0_2px_rgba(59,130,246,0.4),0_24px_60px_rgba(0,0,0,.8)] hover:shadow-2xl group">
+          <Card className="relative flex flex-col justify-between rounded-2xl border border-primary/80 ring-2 ring-ring/30 bg-card/95 dark:bg-card/80 backdrop-blur-2xl transition-all duration-500 ease-out hover:-translate-y-2 shadow-2xl shadcn-specular-rim group">
             <div className="absolute top-4 right-4">
               <MacBadge color="default">✦ Popular</MacBadge>
             </div>

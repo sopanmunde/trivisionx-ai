@@ -202,7 +202,7 @@ export default function SearchPopover({
         {/* Footer Bar */}
         <div className="px-5 py-3 border-t border-border/70 bg-gradient-to-b from-card to-muted/40 flex items-center justify-between text-[11px] text-muted-foreground font-medium select-none">
           <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+            <span className="size-2 rounded-full bg-primary animate-pulse shadow-xs" />
             <span className="font-bold text-foreground">TriVisionX Search</span>
           </div>
           <div className="flex items-center gap-1.5 text-[10px] font-mono">

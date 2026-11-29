@@ -1,35 +1,24 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { RainbowButton } from "@/components/ui/rainbow-button";
 import { TriVisionXLogo } from "@/components/TriVisionXLogo";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
-import Link from "next/link";
-
-function GithubIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-    </svg>
-  );
-}
 
 const navItems = [
-  { label: "Features", href: "/features" },
-  { label: "Docs", href: "/docs" },
+  { label: "Features", href: "/#features" },
+  { label: "Benefits", href: "/#benefits" },
+  { label: "Testimonials", href: "/#testimonials" },
+  { label: "Pricing", href: "/#pricing" },
   { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export function Navbar() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [displayName, setDisplayName] = useState("");
-  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -37,7 +26,12 @@ export function Navbar() {
       const hasRealToken = token && token !== "demo_guest_token";
       const hasAuthCookie = document.cookie
         .split("; ")
-        .some((c) => c.startsWith("auth_token=") && c.split("=")[1] && c.split("=")[1] !== "demo_guest_token");
+        .some(
+          (c) =>
+            c.startsWith("auth_token=") &&
+            c.split("=")[1] &&
+            c.split("=")[1] !== "demo_guest_token",
+        );
 
       if (hasRealToken || hasAuthCookie) {
         setIsLoggedIn(true);
@@ -47,74 +41,40 @@ export function Navbar() {
     } catch {}
   }, []);
 
-
-
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl"
-    >
-      <nav
-        ref={navRef}
-        className="relative flex items-center justify-between px-6 py-3 rounded-2xl bg-card/85 dark:bg-card/65 backdrop-blur-2xl border border-border/80 text-foreground [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_8px_30px_rgba(0,0,0,.08)] dark:[box-shadow:0_-15px_40px_-15px_#ffffff0d_inset,0_0_0_1px_rgba(255,255,255,.06),0_10px_30px_rgba(0,0,0,.5)]"
-      >
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <TriVisionXLogo
-            size="sm"
-            showWordmark
-            wordmark="TriVisionX"
-            animate={true}
-          />
+    <header className="sticky top-0 z-50 h-16 w-full border-b bg-background/85 backdrop-blur-xl">
+      <nav className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/#home" className="flex shrink-0 items-center gap-2">
+          <TriVisionXLogo size="sm" showWordmark={false} animate={false} />
+          <span className="text-sm font-bold tracking-tight">
+            TriVisionX <span className="font-medium text-muted-foreground">AI</span>
+          </span>
         </Link>
 
-        {/* Desktop Nav Items */}
-        <div className="hidden md:flex items-center gap-1 relative">
-          {navItems.map((item, index) => (
+        <div className="hidden items-center gap-6 md:flex">
+          {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="relative px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              {hoveredIndex === index && (
-                <motion.div
-                  layoutId="navbar-hover"
-                  className="absolute inset-0 bg-accent rounded-full"
-                  initial={false}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">{item.label}</span>
+              {item.label}
             </Link>
           ))}
         </div>
 
-        {/* CTA Buttons */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden items-center gap-2 md:flex">
           <AnimatedThemeToggler
             variant="circle"
-            className="h-9 w-9 rounded-lg border border-border bg-card/80 hover:bg-accent hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shadow-xs"
             title="Toggle theme"
+            aria-label="Toggle theme"
+            className="flex size-8 items-center justify-center rounded-full border bg-background transition-colors hover:bg-accent"
           />
-
-          <RainbowButton asChild variant="black" size="sm">
-            <a href="https://github.com/sopanmunde/trivisionx-ai" target="_blank" rel="noopener noreferrer">
-              <GithubIcon className="size-4" />
-              <span>GitHub</span>
-            </a>
-          </RainbowButton>
           {isLoggedIn ? (
-            <Button
-              asChild
-              size="sm"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-4 h-9 font-semibold transition-all shadow-xs"
-            >
+            <Button asChild size="sm" className="rounded-full px-4 text-xs">
               <Link href="/dashboard">
-                {displayName ? `${displayName} · Dashboard` : "Dashboard"} →
+                <span>{displayName || "Dashboard"}</span>
+                <ArrowUpRight className="size-3.5" />
               </Link>
             </Button>
           ) : (
@@ -123,100 +83,73 @@ export function Navbar() {
                 asChild
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground hover:text-foreground hover:bg-accent"
+                className="rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
               >
-                <Link href="/login">Sign In</Link>
+                <Link href="/login">Login</Link>
               </Button>
-              <Button
-                asChild
-                size="sm"
-                className="relative overflow-hidden shimmer-btn bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-4 h-9 font-semibold transition-all shadow-xs"
-              >
-                <Link href="/signup">
-                  <span className="absolute inset-0 -translate-x-full animate-[shimmer_2.5s_infinite] bg-gradient-to-r from-transparent via-primary-foreground/20 to-transparent" />
-                  <span className="relative">Sign Up</span>
-                </Link>
+              <Button asChild size="sm" className="rounded-full px-4 text-xs">
+                <Link href="/dashboard">Try demo</Link>
               </Button>
             </>
           )}
         </div>
 
-
-        {/* Mobile Menu Button */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="flex items-center gap-2 md:hidden">
           <AnimatedThemeToggler
             variant="circle"
-            className="h-9 w-9 rounded-lg border border-border bg-card/80 hover:bg-accent hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shadow-xs"
             title="Toggle theme"
+            aria-label="Toggle theme"
+            className="flex size-8 items-center justify-center rounded-full border bg-background"
           />
           <button
-            className="p-2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-md border border-border"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            className="flex size-8 items-center justify-center rounded-full border bg-background"
+            onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="absolute top-full left-0 right-0 mt-2 p-4 rounded-xl bg-card/95 backdrop-blur-md border border-border text-foreground shadow-lg"
-        >
-          <div className="flex flex-col gap-1.5">
+        <div className="absolute left-0 right-0 top-full border-b bg-background/95 p-4 backdrop-blur-xl md:hidden">
+          <div className="flex flex-col gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="px-3.5 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 {item.label}
               </Link>
             ))}
-            <hr className="border-border my-2" />
-            {isLoggedIn ? (
+            <div className="my-2 border-t" />
+            {!isLoggedIn && (
               <Button
                 asChild
-                className="shimmer-btn bg-primary text-primary-foreground hover:bg-primary/90 rounded-md font-semibold justify-start"
+                variant="ghost"
+                className="justify-start text-muted-foreground"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <Link href="/dashboard">
-                  {displayName ? `${displayName} · Dashboard` : "Go to Dashboard"} →
-                </Link>
+                <Link href="/login">Login</Link>
               </Button>
-            ) : (
-              <>
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="justify-start text-muted-foreground hover:text-foreground hover:bg-accent"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <Link href="/login">Sign In</Link>
-                </Button>
-                <Button
-                  asChild
-                  className="shimmer-btn bg-primary text-primary-foreground hover:bg-primary/90 rounded-md font-semibold"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <Link href="/signup">Get Started</Link>
-                </Button>
-              </>
             )}
-            <RainbowButton asChild variant="black" className="w-full justify-center">
-              <a href="https://github.com/sopanmunde/trivisionx-ai" target="_blank" rel="noopener noreferrer">
-                <GithubIcon className="size-4" />
-                <span>GitHub</span>
-              </a>
-            </RainbowButton>
+            <Button
+              asChild
+              className="justify-between rounded-full"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Link href="/dashboard">
+                <span>Try demo</span>
+                <ArrowUpRight className="size-4" />
+              </Link>
+            </Button>
           </div>
-        </motion.div>
+        </div>
       )}
-    </motion.header>
+    </header>
   );
 }

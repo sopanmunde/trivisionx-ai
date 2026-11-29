@@ -251,16 +251,16 @@ export function CalendarDashboard() {
     { id: 'start', label: 'Start' },
   ]
 
-  // Etiquette Color Styling Config
+  // Monochrome Shadcn Styling Config
   const etiquetteColors: Record<CalendarEvent['type'] | 'system', { label: string; border: string; bg: string; dot: string }> = {
-    blue: { label: 'Blue', border: 'border-sky-500/80', bg: 'bg-sky-500/10 text-sky-500', dot: 'bg-sky-500' },
-    yellow: { label: 'Yellow', border: 'border-amber-500/80', bg: 'bg-amber-500/10 text-amber-500', dot: 'bg-amber-500' },
-    purple: { label: 'Purple', border: 'border-violet-500/80', bg: 'bg-violet-500/10 text-violet-500', dot: 'bg-violet-500' },
-    pink: { label: 'Pink', border: 'border-rose-500/80', bg: 'bg-rose-500/10 text-rose-500', dot: 'bg-rose-500' },
-    green: { label: 'Green', border: 'border-emerald-500/80', bg: 'bg-emerald-500/10 text-emerald-500', dot: 'bg-emerald-500' },
-    orange: { label: 'Orange', border: 'border-orange-500/80', bg: 'bg-orange-500/10 text-orange-500', dot: 'bg-orange-500' },
-    'ai-auto': { label: 'AI Auto', border: 'border-zinc-500/80', bg: 'bg-zinc-500/10 text-zinc-500', dot: 'bg-zinc-500' },
-    system: { label: 'System', border: 'border-zinc-500/80', bg: 'bg-zinc-500/10 text-zinc-400', dot: 'bg-zinc-500' }
+    blue: { label: 'Primary', border: 'border-primary/80', bg: 'bg-secondary text-foreground', dot: 'bg-primary' },
+    yellow: { label: 'Muted', border: 'border-border', bg: 'bg-muted text-foreground', dot: 'bg-foreground/75' },
+    purple: { label: 'Accent', border: 'border-border', bg: 'bg-accent text-accent-foreground', dot: 'bg-foreground/60' },
+    pink: { label: 'Highlight', border: 'border-foreground/30', bg: 'bg-secondary text-foreground', dot: 'bg-foreground/85' },
+    green: { label: 'Verified', border: 'border-border', bg: 'bg-muted text-foreground', dot: 'bg-primary' },
+    orange: { label: 'Draft', border: 'border-border', bg: 'bg-muted/60 text-muted-foreground', dot: 'bg-muted-foreground' },
+    'ai-auto': { label: 'AI Auto', border: 'border-border', bg: 'bg-secondary text-secondary-foreground', dot: 'bg-primary' },
+    system: { label: 'System', border: 'border-border', bg: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground' }
   }
 
   // 15-Minute dropdown times
@@ -712,7 +712,7 @@ export function CalendarDashboard() {
 
           {/* Container 1: Hero Glass Header */}
           <div className="relative px-6 pt-6 pb-5 border-b border-border/60 bg-gradient-to-b from-muted/50 via-card/80 to-card overflow-hidden">
-            <div className="absolute top-0 right-0 -mt-10 -mr-10 size-40 bg-gradient-to-br from-indigo-500/15 to-purple-500/0 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute top-0 right-0 -mt-10 -mr-10 size-40 bg-foreground/[0.04] rounded-full blur-2xl pointer-events-none" />
 
             <div className="relative flex items-center justify-between">
               <div className="flex items-center gap-3.5">
@@ -751,7 +751,7 @@ export function CalendarDashboard() {
               {/* Title */}
               <div className="space-y-1.5">
                 <Label htmlFor="title" className="text-[11px] font-bold text-foreground flex items-center gap-1">
-                  Event Title <span className="text-rose-500">*</span>
+                  Event Title <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="title"
@@ -1002,7 +1002,7 @@ export function CalendarDashboard() {
             {/* Metric 1: Total Events & Today Schedule */}
             <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                   <CalendarIcon className="size-4" />
                 </div>
                 <div>
@@ -1013,7 +1013,7 @@ export function CalendarDashboard() {
                   </div>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+              <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-secondary text-secondary-foreground border-border">
                 Live
               </Badge>
             </div>
@@ -1021,24 +1021,24 @@ export function CalendarDashboard() {
             {/* Metric 2: AI Autopilot Latency */}
             <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                   <Sparkles className="size-4" />
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">AI Autopilot</span>
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-sm font-bold text-foreground">{aiSync ? "Active" : "Disabled"}</span>
-                    <span className="text-[10px] text-emerald-500 font-mono">~115ms</span>
+                    <span className="text-[10px] text-muted-foreground font-mono">~115ms</span>
                   </div>
                 </div>
               </div>
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" title="Active Engine" />
+              <span className="size-2 rounded-full bg-primary animate-pulse" title="Active Engine" />
             </div>
 
             {/* Metric 3: SMTP Email Reminders Gateway */}
             <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                   <Clock className="size-4" />
                 </div>
                 <div>
@@ -1057,7 +1057,7 @@ export function CalendarDashboard() {
             {/* Metric 4: Upcoming Events Ratio */}
             <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                   <ChevronRight className="size-4" />
                 </div>
                 <div>
@@ -1107,7 +1107,7 @@ export function CalendarDashboard() {
 
               <div className="flex items-center gap-2">
                 {aiSync && (
-                  <Badge variant="outline" className="text-[9px] px-2 py-0.5 bg-emerald-500/10 text-emerald-600 border-emerald-500/30 font-bold shadow-xs">
+                  <Badge variant="outline" className="text-[9px] px-2 py-0.5 bg-secondary text-secondary-foreground border-border font-bold shadow-xs">
                     Active
                   </Badge>
                 )}

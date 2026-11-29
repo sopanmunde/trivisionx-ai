@@ -37,16 +37,16 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
               : "Running ingestion pipeline..."}
           </p>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-500 dark:bg-blue-500/10 dark:text-blue-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground border border-border">
           <Database className="h-5 w-5" />
         </div>
       </div>
 
       <div className="relative">
         {/* Progress Bar Track */}
-        <div className="absolute left-6 top-1/2 -mt-px h-0.5 w-[calc(100%-3rem)] bg-zinc-100 dark:bg-zinc-800">
+        <div className="absolute left-6 top-1/2 -mt-px h-0.5 w-[calc(100%-3rem)] bg-muted">
           <motion.div
-            className="h-full bg-blue-500 transition-all duration-500 ease-out dark:bg-blue-400"
+            className="h-full bg-primary transition-all duration-500 ease-out"
             initial={{ width: "0%" }}
             animate={{ width: `${progress}%` }}
           />
@@ -64,31 +64,16 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
                 <motion.div
                   initial={false}
                   animate={{
-                    backgroundColor: isCompleted
-                      ? "var(--blue-500)"
-                      : isCurrent
-                      ? "var(--bg-white)"
-                      : "var(--bg-zinc-100)",
-                    borderColor: isCompleted
-                      ? "var(--blue-500)"
-                      : isCurrent
-                      ? "var(--blue-500)"
-                      : "transparent",
                     scale: isCurrent ? 1.1 : 1,
                   }}
                   className={cn(
                     "relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border-2 transition-colors duration-300",
                     isCompleted
-                      ? "bg-blue-500 border-blue-500 text-white dark:bg-blue-500"
+                      ? "bg-primary border-primary text-primary-foreground"
                       : isCurrent
-                      ? "border-blue-500 bg-white text-blue-500 dark:bg-zinc-900 dark:border-blue-400 dark:text-blue-400"
-                      : "border-transparent bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                      ? "border-primary bg-background text-foreground shadow-sm"
+                      : "border-transparent bg-muted text-muted-foreground"
                   )}
-                  style={{
-                    "--blue-500": "#3b82f6",
-                    "--bg-white": "white",
-                    "--bg-zinc-100": "#f4f4f5",
-                  }}
                 >
                   {isCompleted ? (
                     <motion.div
@@ -105,7 +90,7 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
                   {isCurrent && (
                     <motion.div
                       layoutId="pulse"
-                      className="absolute -inset-2 rounded-2xl border border-blue-500/30"
+                      className="absolute -inset-2 rounded-2xl border border-ring/40"
                       animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
                       transition={{ duration: 2, repeat: Infinity }}
                     />
@@ -116,8 +101,8 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
                     className={cn(
                       "text-[12px] font-semibold transition-colors duration-300",
                       isCompleted || isCurrent
-                        ? "text-zinc-900 dark:text-zinc-100"
-                        : "text-zinc-400 dark:text-zinc-500"
+                        ? "text-foreground"
+                        : "text-muted-foreground"
                     )}
                   >
                     {step.label}

@@ -73,7 +73,7 @@ const CalendarAppointmentBookingDemo = () => {
           <div className='flex items-center gap-2 text-sm'>
             {date && selectedTime ? (
               <>
-                <CircleCheckIcon className='size-5 stroke-green-600 dark:stroke-green-400' />
+                <CircleCheckIcon className='size-5 text-foreground' />
                 <span>
                   Your meeting is booked for{' '}
                   <span className='font-medium'>

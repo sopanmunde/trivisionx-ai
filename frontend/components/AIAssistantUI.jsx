@@ -992,7 +992,7 @@ export default function AIAssistantUI({ isDemo = false }) {
       {isDemoMode && (!user?.email || user?.email === "demo@trivisionx.ai") && (typeof window !== "undefined" && window.location.pathname.startsWith("/demo")) && (
         <div className="bg-primary/10 border-b border-primary/20 px-4 py-2 flex items-center justify-between text-xs text-foreground shrink-0 z-50">
           <div className="flex items-center gap-2">
-            <span className="flex size-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="flex size-2 rounded-full bg-primary animate-pulse" />
             <span className="font-bold text-primary">Live Interactive Demo</span>
             <span className="text-muted-foreground hidden sm:inline">
               — Exploring TriVisionX guest workspace without login or signup.

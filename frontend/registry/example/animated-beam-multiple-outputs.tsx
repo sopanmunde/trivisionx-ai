@@ -63,20 +63,20 @@ export default function AnimatedBeamMultipleOutputDemo({
 
         {/* Right Side: Multiple Integration Outputs */}
         <div className="flex flex-col items-center justify-between gap-3">
-          <Circle ref={toRef1} className="hover:border-sky-500/50">
-            <Cloud className="size-4 text-sky-500" />
+          <Circle ref={toRef1} className="hover:border-foreground/40">
+            <Cloud className="size-4 text-foreground" />
           </Circle>
-          <Circle ref={toRef2} className="hover:border-emerald-500/50">
-            <FileText className="size-4 text-emerald-500" />
+          <Circle ref={toRef2} className="hover:border-foreground/40">
+            <FileText className="size-4 text-foreground" />
           </Circle>
-          <Circle ref={toRef3} className="hover:border-purple-500/50">
-            <Cpu className="size-4 text-purple-500" />
+          <Circle ref={toRef3} className="hover:border-foreground/40">
+            <Cpu className="size-4 text-foreground" />
           </Circle>
-          <Circle ref={toRef4} className="hover:border-amber-500/50">
-            <Database className="size-4 text-amber-500" />
+          <Circle ref={toRef4} className="hover:border-foreground/40">
+            <Database className="size-4 text-foreground" />
           </Circle>
-          <Circle ref={toRef5} className="hover:border-rose-500/50">
-            <Sparkles className="size-4 text-rose-500" />
+          <Circle ref={toRef5} className="hover:border-foreground/40">
+            <Sparkles className="size-4 text-foreground" />
           </Circle>
         </div>
       </div>

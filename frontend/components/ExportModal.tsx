@@ -222,10 +222,9 @@ ${
         <div className="relative p-6 pb-4 border-b border-border/60">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              {/* Product Themed Icon Badge */}
+              {/* Monochrome Icon Badge */}
               <div className="relative group">
-                <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-primary/30 to-purple-500/30 blur-sm opacity-70 group-hover:opacity-100 transition duration-300" />
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-sm">
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-muted text-foreground shadow-sm">
                   <Share2 className="h-5 w-5" />
                 </div>
               </div>
@@ -294,7 +293,7 @@ ${
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Send className="h-3.5 w-3.5 text-purple-500" />
+              <Send className="h-3.5 w-3.5 text-foreground" />
               <span>Team Integrations (Slack, Notion, Jira)</span>
             </button>
           </div>
@@ -308,18 +307,18 @@ ${
               <button
                 onClick={() => handleDownload("pdf")}
                 disabled={isExporting !== null}
-                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/5 transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
+                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-foreground/30 hover:shadow-lg transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-10 w-10 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center group-hover:scale-105 group-hover:bg-red-500/15 transition-transform duration-300">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center group-hover:scale-105 group-hover:bg-accent transition-transform duration-300">
                     <FileText className="h-5 w-5" />
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-mono bg-red-500/5 text-red-600 dark:text-red-400 border-red-500/30">
+                  <Badge variant="outline" className="text-[10px] font-mono bg-secondary text-secondary-foreground border-border">
                     PDF Document
                   </Badge>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-foreground group-hover:text-red-500 transition-colors">
+                  <h4 className="text-xs font-bold text-foreground transition-colors">
                     PDF Executive Report
                   </h4>
                   <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
@@ -329,11 +328,11 @@ ${
                 <div className="flex items-center justify-between pt-1 border-t border-border/50 text-[10px] text-muted-foreground">
                   <span className="font-mono">Vector Audited</span>
                   {isExporting === "pdf" ? (
-                    <span className="flex items-center gap-1 text-red-500 font-semibold animate-pulse">
+                    <span className="flex items-center gap-1 text-foreground font-semibold animate-pulse">
                       <RefreshCw className="h-3 w-3 animate-spin" /> Generating PDF...
                     </span>
                   ) : downloadSuccess === "pdf" ? (
-                    <span className="flex items-center gap-1 text-emerald-500 font-semibold">
+                    <span className="flex items-center gap-1 text-foreground font-semibold">
                       <Check className="h-3 w-3" /> Ready
                     </span>
                   ) : (
@@ -348,18 +347,18 @@ ${
               <button
                 onClick={() => handleDownload("docx")}
                 disabled={isExporting !== null}
-                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/5 transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
+                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-foreground/30 hover:shadow-lg transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-10 w-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center group-hover:scale-105 group-hover:bg-blue-500/15 transition-transform duration-300">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center group-hover:scale-105 group-hover:bg-accent transition-transform duration-300">
                     <FileCheck2 className="h-5 w-5" />
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-mono bg-blue-500/5 text-blue-600 dark:text-blue-400 border-blue-500/30">
+                  <Badge variant="outline" className="text-[10px] font-mono bg-secondary text-secondary-foreground border-border">
                     Word (.docx)
                   </Badge>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-foreground group-hover:text-blue-500 transition-colors">
+                  <h4 className="text-xs font-bold text-foreground transition-colors">
                     MS Word Document
                   </h4>
                   <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
@@ -369,11 +368,11 @@ ${
                 <div className="flex items-center justify-between pt-1 border-t border-border/50 text-[10px] text-muted-foreground">
                   <span className="font-mono">Office 365 Ready</span>
                   {isExporting === "docx" ? (
-                    <span className="flex items-center gap-1 text-blue-500 font-semibold animate-pulse">
+                    <span className="flex items-center gap-1 text-foreground font-semibold animate-pulse">
                       <RefreshCw className="h-3 w-3 animate-spin" /> Generating DOCX...
                     </span>
                   ) : downloadSuccess === "docx" ? (
-                    <span className="flex items-center gap-1 text-emerald-500 font-semibold">
+                    <span className="flex items-center gap-1 text-foreground font-semibold">
                       <Check className="h-3 w-3" /> Ready
                     </span>
                   ) : (
@@ -388,18 +387,18 @@ ${
               <button
                 onClick={() => handleDownload("xlsx")}
                 disabled={isExporting !== null}
-                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/5 transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
+                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-foreground/30 hover:shadow-lg transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center group-hover:scale-105 group-hover:bg-emerald-500/15 transition-transform duration-300">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center group-hover:scale-105 group-hover:bg-accent transition-transform duration-300">
                     <FileSpreadsheet className="h-5 w-5" />
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-mono bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                  <Badge variant="outline" className="text-[10px] font-mono bg-secondary text-secondary-foreground border-border">
                     Excel (.xlsx)
                   </Badge>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-foreground group-hover:text-emerald-500 transition-colors">
+                  <h4 className="text-xs font-bold text-foreground transition-colors">
                     Structured Spreadsheet
                   </h4>
                   <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
@@ -409,11 +408,11 @@ ${
                 <div className="flex items-center justify-between pt-1 border-t border-border/50 text-[10px] text-muted-foreground">
                   <span className="font-mono">Tables &amp; Formulas</span>
                   {isExporting === "xlsx" ? (
-                    <span className="flex items-center gap-1 text-emerald-500 font-semibold animate-pulse">
+                    <span className="flex items-center gap-1 text-foreground font-semibold animate-pulse">
                       <RefreshCw className="h-3 w-3 animate-spin" /> Generating XLSX...
                     </span>
                   ) : downloadSuccess === "xlsx" ? (
-                    <span className="flex items-center gap-1 text-emerald-500 font-semibold">
+                    <span className="flex items-center gap-1 text-foreground font-semibold">
                       <Check className="h-3 w-3" /> Ready
                     </span>
                   ) : (
@@ -428,18 +427,18 @@ ${
               <button
                 onClick={() => handleDownload("md")}
                 disabled={isExporting !== null}
-                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/5 transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
+                className="group relative p-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 hover:border-foreground/30 hover:shadow-lg transition-all duration-300 text-left flex flex-col justify-between space-y-3 cursor-pointer overflow-hidden"
               >
                 <div className="flex items-center justify-between">
-                  <div className="h-10 w-10 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-500 flex items-center justify-center group-hover:scale-105 group-hover:bg-purple-500/15 transition-transform duration-300">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center group-hover:scale-105 group-hover:bg-accent transition-transform duration-300">
                     <FileCode className="h-5 w-5" />
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-mono bg-purple-500/5 text-purple-600 dark:text-purple-400 border-purple-500/30">
+                  <Badge variant="outline" className="text-[10px] font-mono bg-secondary text-secondary-foreground border-border">
                     Markdown (.md)
                   </Badge>
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-foreground group-hover:text-purple-500 transition-colors">
+                  <h4 className="text-xs font-bold text-foreground transition-colors">
                     Raw Markdown File
                   </h4>
                   <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
@@ -449,11 +448,11 @@ ${
                 <div className="flex items-center justify-between pt-1 border-t border-border/50 text-[10px] text-muted-foreground">
                   <span className="font-mono">GFM Syntax</span>
                   {isExporting === "md" ? (
-                    <span className="flex items-center gap-1 text-purple-500 font-semibold animate-pulse">
+                    <span className="flex items-center gap-1 text-foreground font-semibold animate-pulse">
                       <RefreshCw className="h-3 w-3 animate-spin" /> Generating MD...
                     </span>
                   ) : downloadSuccess === "md" ? (
-                    <span className="flex items-center gap-1 text-emerald-500 font-semibold">
+                    <span className="flex items-center gap-1 text-foreground font-semibold">
                       <Check className="h-3 w-3" /> Ready
                     </span>
                   ) : (
@@ -469,13 +468,13 @@ ${
               {/* Slack */}
               <div className="p-3.5 px-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 transition-all flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center font-bold text-sm">
                     #
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-bold text-foreground">Slack Channel</h4>
-                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-emerald-500/5 text-emerald-500 border-emerald-500/20">
+                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-secondary text-secondary-foreground border-border">
                         Webhook Active
                       </Badge>
                     </div>
@@ -491,7 +490,7 @@ ${
                   disabled={isPublishing !== null}
                   className="h-8 text-xs font-semibold gap-1.5 border-border hover:bg-primary hover:text-primary-foreground shrink-0 cursor-pointer"
                 >
-                  {isPublishing === "slack" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Send className="h-3.5 w-3.5 text-emerald-500" />}
+                  {isPublishing === "slack" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Send className="h-3.5 w-3.5 text-foreground" />}
                   Push Slack
                 </Button>
               </div>
@@ -499,13 +498,13 @@ ${
               {/* Microsoft Teams */}
               <div className="p-3.5 px-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 transition-all flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-sm">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center font-bold text-sm">
                     T
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-bold text-foreground">Microsoft Teams</h4>
-                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-indigo-500/5 text-indigo-500 border-indigo-500/20">
+                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-secondary text-secondary-foreground border-border">
                         Adaptive Cards
                       </Badge>
                     </div>
@@ -521,7 +520,7 @@ ${
                   disabled={isPublishing !== null}
                   className="h-8 text-xs font-semibold gap-1.5 border-border hover:bg-primary hover:text-primary-foreground shrink-0 cursor-pointer"
                 >
-                  {isPublishing === "teams" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Send className="h-3.5 w-3.5 text-indigo-500" />}
+                  {isPublishing === "teams" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Send className="h-3.5 w-3.5 text-foreground" />}
                   Push Teams
                 </Button>
               </div>
@@ -529,7 +528,7 @@ ${
               {/* Notion Workspace */}
               <div className="p-3.5 px-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 transition-all flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-muted border border-border/80 text-foreground flex items-center justify-center font-bold text-sm">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center font-bold text-sm">
                     N
                   </div>
                   <div>
@@ -559,13 +558,13 @@ ${
               {/* Confluence */}
               <div className="p-3.5 px-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 transition-all flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center font-bold text-sm">
                     C
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-bold text-foreground">Atlassian Confluence</h4>
-                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-blue-500/5 text-blue-500 border-blue-500/20">
+                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-secondary text-secondary-foreground border-border">
                         Atlassian API
                       </Badge>
                     </div>
@@ -581,7 +580,7 @@ ${
                   disabled={isPublishing !== null}
                   className="h-8 text-xs font-semibold gap-1.5 border-border hover:bg-primary hover:text-primary-foreground shrink-0 cursor-pointer"
                 >
-                  {isPublishing === "confluence" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Share2 className="h-3.5 w-3.5 text-blue-500" />}
+                  {isPublishing === "confluence" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Share2 className="h-3.5 w-3.5 text-foreground" />}
                   Confluence
                 </Button>
               </div>
@@ -589,13 +588,13 @@ ${
               {/* Jira Software */}
               <div className="p-3.5 px-4 rounded-2xl border border-border/80 bg-card/60 hover:bg-card/90 transition-all flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold text-sm">
+                  <div className="h-10 w-10 rounded-xl bg-muted border border-border text-foreground flex items-center justify-center font-bold text-sm">
                     J
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-bold text-foreground">Jira Software</h4>
-                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-sky-500/5 text-sky-500 border-sky-500/20">
+                      <Badge variant="outline" className="text-[9px] py-0 px-1.5 bg-secondary text-secondary-foreground border-border">
                         Issue Tracker
                       </Badge>
                     </div>
@@ -611,7 +610,7 @@ ${
                   disabled={isPublishing !== null}
                   className="h-8 text-xs font-semibold gap-1.5 border-border hover:bg-primary hover:text-primary-foreground shrink-0 cursor-pointer"
                 >
-                  {isPublishing === "jira" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5 text-sky-500" />}
+                  {isPublishing === "jira" ? <RefreshCw className="h-3 w-3 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5 text-foreground" />}
                   Create Issue
                 </Button>
               </div>
@@ -622,7 +621,7 @@ ${
         {/* Product Themed Footer */}
         <div className="px-6 py-3.5 bg-muted/30 border-t border-border/70 flex items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+            <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
             <span className="text-[11px]">
               Configure Webhooks &amp; OAuth keys in{" "}
               <a href="/dashboard?tab=integrations" className="text-primary hover:underline font-medium">

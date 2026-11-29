@@ -212,13 +212,13 @@ export function MemoryTimeline() {
   const getCategoryBadge = (category: MemoryItem["category"]) => {
     switch (category) {
       case "preference":
-        return <Badge variant="outline" className="text-[10px] bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20">Preference</Badge>;
+        return <Badge variant="outline" className="text-[10px] bg-secondary text-secondary-foreground border-border">Preference</Badge>;
       case "fact":
-        return <Badge variant="outline" className="text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">Semantic Fact</Badge>;
+        return <Badge variant="outline" className="text-[10px] bg-muted text-foreground border-border">Semantic Fact</Badge>;
       case "document":
-        return <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">Document Chunk</Badge>;
+        return <Badge variant="outline" className="text-[10px] bg-primary/10 text-foreground border-border">Document Chunk</Badge>;
       case "session":
-        return <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">Session Insight</Badge>;
+        return <Badge variant="outline" className="text-[10px] bg-accent text-accent-foreground border-border">Session Insight</Badge>;
     }
   };
 
@@ -235,7 +235,7 @@ export function MemoryTimeline() {
               <Brain className="h-4 w-4" />
             </div>
             <h1 className="text-xl font-bold tracking-tight text-foreground">Long-Term Memory Timeline</h1>
-            <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
+            <Badge variant="outline" className="text-[10px] bg-secondary text-secondary-foreground border-border">
               MongoDB + Pinecone
             </Badge>
           </div>
@@ -272,15 +272,15 @@ export function MemoryTimeline() {
               <Database className="size-3 text-primary" /> Indexed Chunks
             </span>
             <p className="text-xl font-extrabold text-foreground tracking-tight">{totalChunks} chunks</p>
-            <span className="text-[10px] font-mono text-emerald-500 flex items-center gap-1">
-              <CheckCircle2 className="size-2.5" /> {memories.filter(m => m.category === "fact").length} saved facts
+            <span className="text-[10px] font-mono text-foreground flex items-center gap-1">
+              <CheckCircle2 className="size-2.5 text-primary" /> {memories.filter(m => m.category === "fact").length} saved facts
             </span>
           </CardContent>
         </Card>
         <Card className="dashboard-3d-card dashboard-3d-card-interactive">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <Sparkles className="size-3 text-purple-500" /> Vector Index
+              <Sparkles className="size-3 text-primary" /> Vector Index
             </span>
             <p className="text-sm font-bold text-foreground truncate">{pineconeIndex}</p>
             <span className="text-[10px] font-mono text-muted-foreground">HuggingFace / Google Embeddings</span>
@@ -289,7 +289,7 @@ export function MemoryTimeline() {
         <Card className="dashboard-3d-card dashboard-3d-card-interactive">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <Clock className="size-3 text-cyan-500" /> Mean LLM Latency
+              <Clock className="size-3 text-primary" /> Mean LLM Latency
             </span>
             <p className="text-xl font-extrabold text-foreground tracking-tight">
               {avgLatencyMs !== null ? `${avgLatencyMs} ms` : "No runs yet"}
@@ -300,7 +300,7 @@ export function MemoryTimeline() {
         <Card className="dashboard-3d-card dashboard-3d-card-interactive">
           <CardContent className="p-4 space-y-1">
             <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="size-3 text-emerald-500" /> Tenant Isolation
+              <ShieldCheck className="size-3 text-primary" /> Tenant Isolation
             </span>
             <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
               Per-User Namespace
@@ -402,7 +402,7 @@ export function MemoryTimeline() {
 
                     <div className="flex items-center gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
                       {typeof mem.confidence === "number" && (
-                        <span className="text-[10px] font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                        <span className="text-[10px] font-mono font-bold text-foreground bg-secondary px-2 py-0.5 rounded-full border border-border">
                           {(mem.confidence * 100).toFixed(0)}% match
                         </span>
                       )}

@@ -349,7 +349,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground shadow-2xs">
                 <Plug className="size-3.5 text-foreground" /> Ecosystem Hub
               </span>
-              <Badge variant="outline" className="text-[10px] font-mono border-emerald-500/20 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5">
+              <Badge variant="outline" className="text-[10px] font-mono border-border text-foreground bg-secondary">
                 ● Live Synced
               </Badge>
             </div>
@@ -494,7 +494,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                             <span className="text-[10px] font-mono text-muted-foreground">{agent.model}</span>
                           </div>
                         </div>
-                        <Badge variant="outline" className="text-[9px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                        <Badge variant="outline" className="text-[9px] font-mono bg-secondary text-secondary-foreground border-border">
                           Ready
                         </Badge>
                       </CardHeader>
@@ -653,7 +653,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                         <div className="space-y-1 pt-1">
                           {savedKeys.map((sk) => (
                             <div key={sk.id} className="flex items-center justify-between text-[11px] bg-muted/30 border border-border/60 rounded-lg px-2.5 py-1">
-                              <span className="font-mono text-emerald-600 dark:text-emerald-400 truncate">
+                              <span className="font-mono text-foreground truncate">
                                 {sk.key}
                               </span>
                               <button
@@ -741,7 +741,7 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                           className={cn(
                             "text-[9px] font-mono capitalize",
                             isHealthy
-                              ? "border-emerald-500/20 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5"
+                              ? "border-border text-foreground bg-secondary"
                               : "border-border text-muted-foreground"
                           )}
                         >

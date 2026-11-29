@@ -39,19 +39,19 @@ export default function DocsPage() {
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="bg-muted/50 px-4 py-3 text-xs font-mono text-muted-foreground border-b border-border/50 flex justify-between items-center">
                 <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/70" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                   pip install trivisionx
                 </span>
                 <Badge variant="secondary" className="font-mono text-[10px] shadow-sm">Official</Badge>
               </div>
               <ScrollArea className="p-4 w-full">
                 <pre className="text-xs font-mono text-foreground/90 leading-relaxed">
-                  <span className="text-primary">from</span> trivisionx <span className="text-primary">import</span> Client{'\n\n'}
-                  client = Client(api_key=<span className="text-emerald-500">tvx_...</span>){'\n\n'}
+                  <span className="text-primary font-semibold">from</span> trivisionx <span className="text-primary font-semibold">import</span> Client{'\n\n'}
+                  client = Client(api_key=<span className="text-muted-foreground">tvx_...</span>){'\n\n'}
                   <span className="text-muted-foreground"># Run a research agent</span>{'\n'}
                   response = client.agents.run({'\n'}
-                  query=<span className="text-emerald-500">Analyze recent trends in solid state batteries</span>,{'\n'}
-                  agent=<span className="text-emerald-500">planner</span>{'\n'}
+                  query=<span className="text-foreground font-medium">Analyze recent trends in solid state batteries</span>,{'\n'}
+                  agent=<span className="text-foreground font-medium">planner</span>{'\n'}
                   ){'\n\n'}
                   print(response.content)
                 </pre>
@@ -64,19 +64,19 @@ export default function DocsPage() {
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="bg-muted/50 px-4 py-3 text-xs font-mono text-muted-foreground border-b border-border/50 flex justify-between items-center">
                 <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500/70" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                   npm install @trivisionx/client
                 </span>
                 <Badge variant="secondary" className="font-mono text-[10px] shadow-sm">Official</Badge>
               </div>
               <ScrollArea className="p-4 w-full">
                 <pre className="text-xs font-mono text-foreground/90 leading-relaxed">
-                  <span className="text-primary">import</span> {'{'} TriVisionX {'}'} <span className="text-primary">from</span> <span className="text-emerald-500">@trivisionx/client</span>;{'\n\n'}
-                  <span className="text-primary">const</span> client = <span className="text-primary">new</span> TriVisionX({'{'} apiKey: <span className="text-emerald-500">tvx_...</span> {'}'});{'\n\n'}
+                  <span className="text-primary font-semibold">import</span> {'{'} TriVisionX {'}'} <span className="text-primary font-semibold">from</span> <span className="text-muted-foreground">@trivisionx/client</span>;{'\n\n'}
+                  <span className="text-primary font-semibold">const</span> client = <span className="text-primary font-semibold">new</span> TriVisionX({'{'} apiKey: <span className="text-muted-foreground">tvx_...</span> {'}'});{'\n\n'}
                   <span className="text-muted-foreground">Run a research agent</span>{'\n'}
-                  <span className="text-primary">const</span> response = <span className="text-primary">await</span> client.agents.run({'{'}{'\n'}
-                  query: <span className="text-emerald-500">Analyze recent trends in solid state batteries</span>,{'\n'}
-                  agent: <span className="text-emerald-500">planner</span>{'\n'}
+                  <span className="text-primary font-semibold">const</span> response = <span className="text-primary font-semibold">await</span> client.agents.run({'{'}{'\n'}
+                  query: <span className="text-foreground font-medium">Analyze recent trends in solid state batteries</span>,{'\n'}
+                  agent: <span className="text-foreground font-medium">planner</span>{'\n'}
                   {'}'});{'\n\n'}
                   console.log(response.content);
                 </pre>

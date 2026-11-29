@@ -86,7 +86,7 @@ export default function TemplatePopover({
       }
     }}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[460px] p-0 overflow-hidden gap-0 bg-white/95 dark:bg-[#0C0C0D]/95 border border-zinc-200/90 dark:border-zinc-800/90 backdrop-blur-2xl shadow-2xl rounded-2xl text-foreground">
+      <DialogContent className="sm:max-w-[460px] p-0 overflow-hidden gap-0 bg-card/95 border border-border backdrop-blur-2xl shadow-2xl rounded-2xl text-card-foreground">
         {/* Header */}
         <DialogHeader className="px-5 py-4 border-b border-border/80 bg-muted/20">
           <div className="flex items-center gap-3">

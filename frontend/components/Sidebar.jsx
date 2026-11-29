@@ -696,7 +696,7 @@ export default function Sidebar({
                         userInitials || "U"
                       )}
                     </div>
-                    <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 border-2 border-sidebar shadow-xs" />
+                    <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-primary border-2 border-sidebar shadow-xs" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="truncate text-[11.5px] font-bold text-sidebar-foreground leading-tight" title={userName}>

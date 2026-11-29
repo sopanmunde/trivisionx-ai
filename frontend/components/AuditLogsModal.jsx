@@ -111,13 +111,13 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-muted/40">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground border border-border">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 Explainable AI Audit Logs
-                <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+                <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider bg-secondary text-secondary-foreground border-border">
                   Enterprise Compliance
                 </Badge>
               </h2>
@@ -156,7 +156,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
           </div>
           <div className="p-3.5 px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Compliance Reliability Rate</p>
-            <p className="text-xl font-extrabold text-emerald-500 mt-0.5">{successRate}%</p>
+            <p className="text-xl font-extrabold text-foreground mt-0.5">{successRate}%</p>
           </div>
           <div className="p-3.5 px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Avg Citations Per Query</p>
@@ -165,7 +165,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
           <div className="p-3.5 px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Audit Storage Target</p>
             <p className="text-xs font-semibold text-foreground mt-1 flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
               MongoDB audit_logs
             </p>
           </div>
@@ -214,7 +214,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                         onClick={() => setSelectedLog(log)}
                         className={`p-3.5 px-4 cursor-pointer transition-colors ${
                           isSelected
-                            ? "bg-emerald-500/10 border-l-4 border-emerald-500"
+                            ? "bg-accent border-l-4 border-primary"
                             : "hover:bg-accent/50"
                         }`}
                       >
@@ -225,7 +225,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                           <Badge
                             className={`text-[10px] font-semibold border-none ${
                               isSuccess
-                                ? "bg-emerald-500/10 text-emerald-500"
+                                ? "bg-primary/10 text-foreground"
                                 : "bg-destructive/10 text-destructive"
                             }`}
                           >
@@ -274,7 +274,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                     onClick={() => handleExportJson(selectedLog)}
                     className="gap-1.5 h-8 text-xs font-semibold shrink-0 shadow-xs"
                   >
-                    <Download className="h-3.5 w-3.5 text-emerald-500" />
+                    <Download className="h-3.5 w-3.5 text-primary" />
                     Export Audit JSON
                   </Button>
                 </div>
@@ -285,7 +285,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                     <CardContent className="p-3">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Model & Provider</p>
                       <p className="text-xs font-bold text-foreground mt-0.5 flex items-center gap-1.5">
-                        <Cpu className="h-3.5 w-3.5 text-blue-500" />
+                        <Cpu className="h-3.5 w-3.5 text-foreground" />
                         {selectedLog.provider || "default"} / {selectedLog.model || "default"}
                       </p>
                     </CardContent>
@@ -295,7 +295,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                     <CardContent className="p-3">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Execution Mode</p>
                       <p className="text-xs font-bold text-foreground mt-0.5 flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5 text-purple-500" />
+                        <Layers className="h-3.5 w-3.5 text-foreground" />
                         {selectedLog.mode?.toUpperCase()} ({selectedLog.workflow_type || "research"})
                       </p>
                     </CardContent>
@@ -306,7 +306,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                 <Card className="border-border bg-card text-card-foreground shadow-xs">
                   <CardContent className="p-4">
                     <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-emerald-500" />
+                      <Layers className="h-4 w-4 text-primary" />
                       Agent Step Execution Log ({selectedLog.steps?.length || 0} Nodes)
                     </h4>
 
@@ -316,7 +316,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                           <div key={idx} className="relative pl-4 flex flex-col gap-1">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-foreground flex items-center gap-2">
-                                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                                <span className="h-2 w-2 rounded-full bg-primary" />
                                 {step.node}
                               </span>
                               <span className="text-[10px] font-mono text-muted-foreground">
@@ -340,7 +340,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                   <Card className="border-border bg-card text-card-foreground shadow-xs">
                     <CardContent className="p-4">
                       <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-blue-500" />
+                        <FileText className="h-4 w-4 text-primary" />
                         Citation Confidence Match Scores
                       </h4>
 
@@ -359,7 +359,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                                 {idx + 1}. {cit.filename || cit.source || "Document"} {cit.page ? `(Page ${cit.page})` : ""}
                               </span>
                               {confPct !== null && (
-                                <Badge className="text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                <Badge className="text-[10px] font-bold bg-secondary text-secondary-foreground border border-border">
                                   {confPct}% Confidence Match
                                 </Badge>
                               )}
@@ -376,7 +376,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                   <Card className="border-border bg-card text-card-foreground shadow-xs">
                     <CardContent className="p-4">
                       <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <BarChart2 className="h-4 w-4 text-purple-500" />
+                        <BarChart2 className="h-4 w-4 text-primary" />
                         Source Impact Heatmap
                       </h4>
 
@@ -388,7 +388,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                               <span className="text-muted-foreground font-mono text-[11px]">{item.count} hit(s)</span>
                             </div>
                             <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                              <div className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full" style={{ width: `${Math.min(item.count * 25, 100)}%` }} />
+                              <div className="h-full bg-primary rounded-full" style={{ width: `${Math.min(item.count * 25, 100)}%` }} />
                             </div>
                           </div>
                         ))}

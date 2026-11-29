@@ -67,7 +67,7 @@ export function BrainProviderSidebar({
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {p.isActive && (
-                  <Badge variant="outline" className="text-[8px] h-3.5 px-1 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 font-mono">
+                  <Badge variant="outline" className="text-[8px] h-3.5 px-1 border-border text-foreground bg-secondary font-mono">
                     Active
                   </Badge>
                 )}

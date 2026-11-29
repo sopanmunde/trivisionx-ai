@@ -620,11 +620,11 @@ export function SettingsDashboard({ onNavigateToChat }: { onNavigateToChat?: () 
                             {typeof navigator !== "undefined" ? navigator.userAgent : "Active Web Client"}
                           </div>
                           <div className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Authenticated Bearer JWT session
+                            <CheckCircle2 className="w-3 h-3 text-primary" /> Authenticated Bearer JWT session
                           </div>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-emerald-500 border-emerald-500/30 text-[9px] px-1.5 py-0 shrink-0">Active</Badge>
+                      <Badge variant="outline" className="text-foreground border-border bg-secondary text-[9px] px-1.5 py-0 shrink-0">Active</Badge>
                     </div>
                   </div>
                 </CardContent>

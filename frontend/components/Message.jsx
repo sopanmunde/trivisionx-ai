@@ -53,7 +53,7 @@ function CodeBlock({ children, className, ...props }) {
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-emerald-400" /> Copied
+              <Check className="h-3 w-3 text-foreground" /> Copied
             </>
           ) : (
             <>
@@ -261,10 +261,10 @@ export default function Message({ role, content, sources, quality_score, agent_s
                       const confidence = isObj ? (src.confidence ?? src.score) : null;
                       const confPercent = confidence != null ? Math.round(confidence > 1 ? confidence : confidence * 100) : null;
                       const confColorClass = (confPercent ?? 0) >= 80
-                        ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                        ? "text-foreground bg-accent border-border font-bold"
                         : (confPercent ?? 0) >= 55
-                          ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20"
-                          : "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20";
+                          ? "text-muted-foreground bg-muted border-border"
+                          : "text-muted-foreground/80 bg-muted/40 border-border";
                       return (
                         <li
                           key={i}
@@ -320,9 +320,9 @@ export default function Message({ role, content, sources, quality_score, agent_s
                               {item.count} hit{item.count !== 1 ? 's' : ''} ({pct}%)
                             </span>
                           </div>
-                          <div className="h-1.5 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                          <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
+                              className="h-full bg-primary rounded-full transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -343,10 +343,10 @@ export default function Message({ role, content, sources, quality_score, agent_s
                     <span className={cls(
                       "text-[9px] font-semibold px-1.5 py-0.5 rounded border",
                       quality_score.overall >= 80
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                        ? "bg-primary/10 text-foreground border-border"
                         : quality_score.overall >= 60
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                          : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+                          ? "bg-muted text-foreground border-border"
+                          : "bg-muted/50 text-muted-foreground border-border"
                     )}>
                       {quality_score.overall >= 80 ? "High Reliability" :
                         quality_score.overall >= 60 ? "Medium Reliability" : "Low Reliability"}
@@ -356,31 +356,31 @@ export default function Message({ role, content, sources, quality_score, agent_s
                     {/* Coverage */}
                     <div className="flex-1 flex flex-col gap-1">
                       <div className="flex justify-between text-[11px]">
-                        <span className="text-zinc-500 dark:text-zinc-400">Coverage</span>
-                        <span className="font-semibold text-zinc-700 dark:text-zinc-300">{quality_score.coverage}%</span>
+                        <span className="text-muted-foreground">Coverage</span>
+                        <span className="font-semibold text-foreground">{quality_score.coverage}%</span>
                       </div>
-                      <div className="h-1 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-blue-500 rounded-full" style={{ width: `${quality_score.coverage}%` }} />
+                      <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full" style={{ width: `${quality_score.coverage}%` }} />
                       </div>
                     </div>
                     {/* Confidence */}
                     <div className="flex-1 flex flex-col gap-1">
                       <div className="flex justify-between text-[11px]">
-                        <span className="text-zinc-500 dark:text-zinc-400">Confidence</span>
-                        <span className="font-semibold text-zinc-700 dark:text-zinc-300">{quality_score.confidence}%</span>
+                        <span className="text-muted-foreground">Confidence</span>
+                        <span className="font-semibold text-foreground">{quality_score.confidence}%</span>
                       </div>
-                      <div className="h-1 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-fuchsia-500 rounded-full" style={{ width: `${quality_score.confidence}%` }} />
+                      <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary/80 rounded-full" style={{ width: `${quality_score.confidence}%` }} />
                       </div>
                     </div>
                     {/* Completeness */}
                     <div className="flex-1 flex flex-col gap-1">
                       <div className="flex justify-between text-[11px]">
-                        <span className="text-zinc-500 dark:text-zinc-400">Completeness</span>
-                        <span className="font-semibold text-zinc-700 dark:text-zinc-300">{quality_score.completeness}%</span>
+                        <span className="text-muted-foreground">Completeness</span>
+                        <span className="font-semibold text-foreground">{quality_score.completeness}%</span>
                       </div>
-                      <div className="h-1 w-full bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${quality_score.completeness}%` }} />
+                      <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary/60 rounded-full" style={{ width: `${quality_score.completeness}%` }} />
                       </div>
                     </div>
                   </div>
@@ -426,9 +426,9 @@ export default function Message({ role, content, sources, quality_score, agent_s
                         return (
                           <div key={idx} className="relative flex items-start gap-3">
                             <div className={cls("mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border text-[9px] font-bold",
-                              isCompleted ? "border-emerald-500/25 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400" :
-                                isRunning ? "border-blue-500/25 bg-blue-500/5 text-blue-600 dark:text-blue-400" :
-                                  "border-rose-500/25 bg-rose-500/5 text-rose-600 dark:text-rose-400"
+                              isCompleted ? "border-border bg-primary text-primary-foreground" :
+                                isRunning ? "border-border bg-muted text-foreground" :
+                                  "border-destructive/40 bg-destructive/10 text-destructive"
                             )}>
                               {isCompleted ? "✓" : isRunning ? "●" : "✗"}
                             </div>
@@ -450,18 +450,18 @@ export default function Message({ role, content, sources, quality_score, agent_s
                 </div>
               )}
 
-              <div className="mt-3 flex items-center justify-between border-t border-zinc-200/50 dark:border-zinc-800/50 pt-2.5">
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                  <ShieldCheck className="h-3 w-3" /> Explainable AI Audited
+              <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2.5">
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-foreground bg-muted px-2 py-0.5 rounded border border-border">
+                  <ShieldCheck className="h-3 w-3 text-primary" /> Explainable AI Audited
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleSpeak}
-                    className="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                     title={isSpeaking ? "Stop speaking" : "Speak response"}
                   >
                     {isSpeaking ? (
-                      <VolumeX className="h-3.5 w-3.5 text-red-500" />
+                      <VolumeX className="h-3.5 w-3.5 text-destructive" />
                     ) : (
                       <Volume2 className="h-3.5 w-3.5" />
                     )}

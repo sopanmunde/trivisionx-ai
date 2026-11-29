@@ -1,79 +1,52 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { TriVisionXLogo } from "./TriVisionXLogo";
+import { Button } from "@/components/ui/button";
 
 const footerLinks = {
-  Product: [
-    { label: "Features", href: "/features" },
-    { label: "Pricing", href: "/pricing" },
-  ],
-  Resources: [
-    { label: "Documentation", href: "/docs" },
-    { label: "Guides", href: "/guides" },
+  Company: [
+    { label: "Testimonials", href: "/#testimonials" },
+    { label: "Features", href: "/#features" },
+    { label: "Benefits", href: "/#benefits" },
+    { label: "Pricing", href: "/#pricing" },
     { label: "Blog", href: "/blog" },
   ],
-  Company: [
-    { label: "About", href: "/about" },
-    { label: "Careers", href: "/careers" },
-    { label: "Contact", href: "/contact" },
-  ],
-  Legal: [
-    { label: "Privacy", href: "/privacy" },
-    { label: "Terms", href: "/terms" },
-    { label: "Security", href: "/security" },
-    { label: "Cookies", href: "/cookies" },
-    { label: "Licenses", href: "/licenses" },
+  Help: [
+    { label: "Customer Support", href: "/contact" },
+    { label: "Documentation", href: "/docs" },
+    { label: "Terms & Conditions", href: "/terms" },
+    { label: "Privacy Policy", href: "/privacy" },
   ],
 };
 
 export function Footer() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const [subscribed, setSubscribed] = useState(false);
 
   return (
-    <footer ref={ref} className="relative bg-background overflow-hidden select-none">
-      {/* 3D Ambient Backdrop Spotlight */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[140px] pointer-events-none -z-10" />
-
-      <div className="max-w-6xl mx-auto px-4 py-16 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="grid grid-cols-2 md:grid-cols-5 gap-8"
-        >
-          {/* Brand */}
-          <div className="col-span-2 md:col-span-1 space-y-4">
-            <Link href="/" className="flex items-center gap-2">
-              <TriVisionXLogo size="sm" shimmer={true} glow={true} showWordmark={true} animate={false} />
+    <footer className="border-t bg-background">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1.5fr]">
+          <div>
+            <Link href="/#home" className="flex items-center gap-2">
+              <TriVisionXLogo size="sm" showWordmark animate={false} />
             </Link>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Enterprise-grade multi-agent orchestration, semantic context
-              retrieval, and autonomous research workflows — all in one platform.
+            <p className="mt-4 max-w-xs text-xs leading-relaxed text-muted-foreground">
+              TriVisionX centralizes your agents, workflows, and customer data in
+              one simple, real-time dashboard built for growing teams.
             </p>
-            {/* System Status */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/85 dark:bg-card/55 border border-border/80 text-[10px] font-mono tracking-wider text-muted-foreground shadow-xs">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-              </span>
-              <span>SYSTEMS OPERATIONAL</span>
-            </div>
           </div>
-
-          {/* Links */}
           {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title} className="space-y-4">
-              <h4 className="text-[11px] font-mono font-semibold tracking-wider text-foreground uppercase">{title}</h4>
-              <ul className="space-y-2.5">
+            <div key={title}>
+              <h4 className="text-xs font-semibold">{title}</h4>
+              <ul className="mt-4 space-y-2.5">
                 {links.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {link.label}
                     </Link>
@@ -82,30 +55,58 @@ export function Footer() {
               </ul>
             </div>
           ))}
-        </motion.div>
-
-        {/* Bottom */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-14 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4"
-        >
-          <p className="text-[11px] text-muted-foreground/90 font-mono">
-            &copy; {new Date().getFullYear()} TriVisionX, Inc. All rights
-            reserved.
+          <div>
+            <h4 className="text-xs font-semibold">Subscribe to newsletter</h4>
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+              Product updates, practical guides, and workflow tips. No spam.
+            </p>
+            <form
+              className="mt-4 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setSubscribed(true);
+              }}
+            >
+              <input
+                type="email"
+                required
+                placeholder="you@company.com"
+                aria-label="Email address"
+                className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-xs outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40"
+              />
+              <Button type="submit" size="icon" className="size-9 rounded-md">
+                <ArrowRight className="size-4" />
+              </Button>
+            </form>
+            {subscribed && (
+              <p className="mt-2 text-[11px] text-emerald-600 dark:text-emerald-400">
+                Thanks for subscribing!
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="mt-12 flex flex-col gap-4 border-t pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-muted-foreground">
+            © {new Date().getFullYear()} TriVisionX. All rights reserved | Built
+            to empower product teams worldwide.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap gap-4 text-[11px] text-muted-foreground">
             <a
               href="https://github.com/sopanmunde/trivisionx-ai"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors font-mono"
+              className="transition-colors hover:text-foreground"
             >
               GitHub
             </a>
+            <Link href="/blog" className="transition-colors hover:text-foreground">
+              Medium
+            </Link>
+            <Link href="/about" className="transition-colors hover:text-foreground">
+              About
+            </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

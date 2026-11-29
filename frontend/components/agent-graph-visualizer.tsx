@@ -50,12 +50,12 @@ const pipeline = [
 ];
 
 const colorMap: Record<string, string> = {
-  primary: "border-primary/80 bg-primary/10 text-primary shadow-primary/20",
-  blue:    "border-blue-500/80 bg-blue-500/10 text-blue-400 shadow-blue-500/20",
-  violet:  "border-violet-500/80 bg-violet-500/10 text-violet-400 shadow-violet-500/20",
-  amber:   "border-amber-500/80 bg-amber-500/10 text-amber-400 shadow-amber-500/20",
-  green:   "border-green-500/80 bg-green-500/10 text-green-400 shadow-green-500/20",
-  rose:    "border-rose-500/80 bg-rose-500/10 text-rose-400 shadow-rose-500/20",
+  primary: "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-ring/30",
+  blue: "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-ring/30",
+  violet: "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-ring/30",
+  amber: "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-ring/30",
+  green: "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-ring/30",
+  rose: "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-ring/30",
 };
 
 function NodeCard({ node }: { node: AgentNode }) {
@@ -72,15 +72,15 @@ function NodeCard({ node }: { node: AgentNode }) {
       transition={{ duration: 0.3 }}
       className={`absolute w-32 -translate-x-1/2 -translate-y-1/2 rounded-xl border p-2.5 backdrop-blur-md transition-all duration-300 ${
         isDone
-          ? "border-green-500/60 bg-green-500/10 text-green-400 shadow-xs"
+          ? "border-border bg-secondary text-secondary-foreground shadow-xs"
           : isActive
           ? (colorMap[node.color] || "border-primary bg-primary/10") + " shadow-lg"
           : "border-border/60 bg-card/85 text-foreground"
       }`}
       style={{ left: `${node.x}%`, top: `${node.y}%` }}
     >
-      <div className={`flex items-center gap-1.5 mb-1 ${isActive ? "" : isDone ? "text-green-400" : "text-muted-foreground"}`}>
-        {isDone ? <CheckCircle className="w-4 h-4 text-green-500 shrink-0" /> : node.icon}
+      <div className={`flex items-center gap-1.5 mb-1 ${isActive ? "text-foreground" : isDone ? "text-foreground" : "text-muted-foreground"}`}>
+        {isDone ? <CheckCircle className="w-4 h-4 text-primary shrink-0" /> : node.icon}
         <span className="text-xs font-bold truncate">{node.label}</span>
       </div>
       <span className="text-[10px] font-mono text-muted-foreground truncate block">{node.sublabel}</span>
@@ -150,14 +150,14 @@ export function AgentGraphVisualizer() {
   const progress = (doneCount / nodes.length) * 100;
 
   return (
-    <div className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/70 backdrop-blur-xl overflow-hidden [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_8px_32px_rgba(0,0,0,.08)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff0d_inset,0_0_0_1px_rgba(255,255,255,.05),0_16px_40px_rgba(0,0,0,.5)]">
+    <div className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/70 backdrop-blur-xl overflow-hidden shadow-xl shadcn-specular-rim">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/60">
         <div className="flex items-center gap-2.5">
           <div className="flex gap-1.5">
-            <span className="size-2.5 rounded-full bg-red-500/70" />
-            <span className="size-2.5 rounded-full bg-yellow-500/70" />
-            <span className="size-2.5 rounded-full bg-green-500/70" />
+            <span className="size-2.5 rounded-full bg-foreground/25" />
+            <span className="size-2.5 rounded-full bg-foreground/15" />
+            <span className="size-2.5 rounded-full bg-foreground/10" />
           </div>
           <span className="text-xs font-mono text-muted-foreground">langgraph_agent_orchestrator.ts</span>
         </div>
@@ -169,7 +169,7 @@ export function AgentGraphVisualizer() {
             </Badge>
           )}
           {!running && step >= pipeline.length && (
-            <Badge variant="outline" className="text-[10px] font-mono text-green-500 border-green-500/30">
+            <Badge variant="outline" className="text-[10px] font-mono text-foreground border-border bg-secondary">
               ✓ Orchestration Complete
             </Badge>
           )}

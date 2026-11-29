@@ -270,111 +270,111 @@ const WORKFLOW_PRESETS: WorkflowPreset[] = [
   },
   {
     id: "rag_pipeline",
-    name: "Real-Time Enterprise RAG Pipeline",
-    category: "Knowledge Graphs & AI",
-    badge: "High Throughput",
-    description: "Ingests raw enterprise documents, extracts knowledge graph triples, and syncs caches.",
+    name: "Research, Analysis & Citation Audit Graph",
+    category: "LangGraph + Pinecone MMR",
+    badge: "Illustrative Simulation",
+    description: "Executes deep research, cross-source synthesis, citation verification, and final report assembly.",
     nodes: [
       {
-        id: "kafka_stream",
-        label: "Kafka Ingest",
+        id: "planner_trigger",
+        label: "Query Planner",
         icon: Database,
         x: 40,
         y: 128,
         type: "trigger",
-        execTime: "2ms",
-        description: "Streams enterprise PDF, Notion, and Confluence update events into processing queue.",
-        payload: { topic: "enterprise.documents.v1", partition: 4, batch_size: 150, bytes: "4.2 MB" },
+        execTime: "Sim ~12ms",
+        description: "Decomposes the user query into verifiable research sub-tasks and target namespace scope.",
+        payload: { graph: "research", namespace_scope: "user_isolated", mmr_lambda: 0.75 },
         logs: [
-          "[14:02:10.001] [TRIGGER] Consumed document ingestion event from Kafka partition 4.",
-          "[14:02:10.003] [INFO] Extracting raw text & layout semantics from 150 document pages.",
+          "[TRACE] [PLANNER] Initialized LangGraph StateGraph research execution.",
+          "[TRACE] [INFO] Dispatched parallel research and retrieval branches.",
         ],
       },
       {
-        id: "chunk_embed",
-        label: "Text Chunking",
-        icon: Code,
-        x: 230,
-        y: 48,
-        type: "logic",
-        execTime: "45ms",
-        description: "Applies sliding-window semantic chunking with overlapping header preservation.",
-        payload: { chunk_size: 512, overlap: 64, total_chunks: 420, strategy: "markdown_aware" },
-        logs: [
-          "[14:02:10.008] [EXEC] Splitting text stream using markdown header hierarchy...",
-          "[14:02:10.050] [SUCCESS] Generated 420 chunk objects with context metadata headers.",
-        ],
-      },
-      {
-        id: "graph_builder",
-        label: "Knowledge Graph",
+        id: "research_agent",
+        label: "Research Node",
         icon: Bot,
         x: 230,
-        y: 208,
+        y: 48,
         type: "agent",
-        execTime: "180ms",
-        model: "Llama-3-70B",
-        description: "Extracts entity-relationship triples for hybrid graph retrieval.",
-        payload: { entities_extracted: 84, relations_mapped: 112, graph_db: "Neo4j Enterprise" },
+        execTime: "Sim ~140ms",
+        model: "Gemini 2.5",
+        description: "Retrieves top-k vector chunks from Pinecone via GenAI embeddings and MMR diversification.",
+        payload: { retriever: "pinecone_mmr", lambda: 0.75, ocr_fallback: "gemini_vision" },
         logs: [
-          "[14:02:10.055] [AGENT] Extracting named entity triples from text chunks...",
-          "[14:02:10.220] [AGENT] Identified 84 entities and 112 relationship edges.",
-          "[14:02:10.230] [SUCCESS] Cypher query batch committed to Neo4j database.",
+          "[TRACE] [RESEARCH] Querying Pinecone vector namespace with MMR (lambda=0.75)...",
+          "[TRACE] [SUCCESS] Collected candidate evidence chunks for verification.",
         ],
       },
       {
-        id: "hybrid_search",
-        label: "Hybrid Ranker",
+        id: "analysis_agent",
+        label: "Analysis Node",
+        icon: Code,
+        x: 230,
+        y: 208,
+        type: "logic",
+        execTime: "Sim ~185ms",
+        model: "GPT-4o / Claude",
+        description: "Cross-references extracted evidence against workspace notes and structured matrices.",
+        payload: { mode: "competitive_matrix", synthesis: "multi_source", sandbox: "isolated" },
+        logs: [
+          "[TRACE] [ANALYSIS] Running comparative synthesis across retrieved sources...",
+          "[TRACE] [SUCCESS] Structured findings ready for citation auditing.",
+        ],
+      },
+      {
+        id: "citation_auditor",
+        label: "Citation Audit",
         icon: GitMerge,
         x: 420,
         y: 128,
         type: "logic",
-        execTime: "34ms",
-        description: "Combines dense vector similarity with sparse BM25 keyword matching.",
-        payload: { alpha_weight: 0.7, reranker: "Cohere Rerank v3", mrr_score: 0.982 },
+        execTime: "Sim ~65ms",
+        description: "Validates inline citations against source chunks before permitting output synthesis.",
+        payload: { verified_claims: "checked", unverified_policy: "flagged", audit_trail: true },
         logs: [
-          "[14:02:10.235] [EVAL] Computing reciprocal rank fusion across vector & graph indices...",
-          "[14:02:10.265] [SUCCESS] Reranking complete. top_k context relevance score: 0.982.",
+          "[TRACE] [AUDITOR] Matching claim spans against retrieved chunk identifiers...",
+          "[TRACE] [SUCCESS] Citation provenance verified. Forwarding to Reporter.",
         ],
       },
       {
-        id: "cache_flush",
-        label: "Redis Cache",
+        id: "final_report",
+        label: "Final Report",
         icon: Server,
         x: 610,
         y: 48,
         type: "action",
-        execTime: "12ms",
-        description: "Invalidates stale query embeddings and pre-warms semantic cache.",
-        payload: { memory_keys_updated: 124, cache_hit_rate: "94.2%" },
+        execTime: "Sim ~95ms",
+        description: "Compiles verified narrative into structured Markdown and exportable formats.",
+        payload: { endpoint: "/api/reports/generate", formats: ["PDF", "DOCX", "XLSX"] },
         logs: [
-          "[14:02:10.270] [ACTION] Invalidating matching semantic cache entries in Redis cluster...",
-          "[14:02:10.280] [SUCCESS] Redis keys updated in 10ms with zero drop in hit rate.",
+          "[TRACE] [REPORTER] Assembling structured deliverable with inline source citations...",
+          "[TRACE] [SUCCESS] Report ready for preview and multi-format export.",
         ],
       },
       {
-        id: "dash_push",
-        label: "Telemetry Push",
+        id: "workspace_deliver",
+        label: "Workspace Sync",
         icon: Send,
         x: 610,
         y: 208,
         type: "action",
-        execTime: "78ms",
-        description: "Streams ingestion status and token metrics directly to admin dashboards via WebSocket.",
-        payload: { target: "admin_dashboard_ws", status: "SYNCHRONIZED", latency_total: "282ms" },
+        execTime: "Sim ~35ms",
+        description: "Streams completion events via SSE and surfaces deliverables to Notes, Tasks, or Calendar.",
+        payload: { transport: "SSE", deliverables: ["Notes", "Tasks", "Calendar"] },
         logs: [
-          "[14:02:10.285] [ACTION] Publishing ingestion metrics event to WebSocket broker...",
-          "[14:02:10.360] [SUCCESS] RAG Pipeline sync completed. 150 documents ready for agent query.",
+          "[TRACE] [STREAM] Emitting verified response stream via FastAPI SSE...",
+          "[TRACE] [SUCCESS] Simulated graph run complete.",
         ],
       },
     ],
     connections: [
-      { from: "kafka_stream", to: "chunk_embed", pathD: "M 184 155 C 207 155, 207 75, 230 75" },
-      { from: "kafka_stream", to: "graph_builder", pathD: "M 184 155 C 207 155, 207 235, 230 235" },
-      { from: "chunk_embed", to: "hybrid_search", pathD: "M 374 75 C 397 75, 397 155, 420 155" },
-      { from: "graph_builder", to: "hybrid_search", pathD: "M 374 235 C 397 235, 397 155, 420 155" },
-      { from: "hybrid_search", to: "cache_flush", pathD: "M 564 155 C 587 155, 587 75, 610 75" },
-      { from: "hybrid_search", to: "dash_push", pathD: "M 564 155 C 587 155, 587 235, 610 235" },
+      { from: "planner_trigger", to: "research_agent", pathD: "M 184 155 C 207 155, 207 75, 230 75" },
+      { from: "planner_trigger", to: "analysis_agent", pathD: "M 184 155 C 207 155, 207 235, 230 235" },
+      { from: "research_agent", to: "citation_auditor", pathD: "M 374 75 C 397 75, 397 155, 420 155" },
+      { from: "analysis_agent", to: "citation_auditor", pathD: "M 374 235 C 397 235, 397 155, 420 155" },
+      { from: "citation_auditor", to: "final_report", pathD: "M 564 155 C 587 155, 587 75, 610 75" },
+      { from: "citation_auditor", to: "workspace_deliver", pathD: "M 564 155 C 587 155, 587 235, 610 235" },
     ],
   },
 ];
@@ -392,9 +392,9 @@ function CompactCanvasNode({
   onClick: () => void;
 }) {
   const statusDot = {
-    idle: "bg-muted-foreground",
+    idle: "bg-muted-foreground/60",
     running: "bg-primary",
-    success: "bg-emerald-500",
+    success: "bg-foreground",
     error: "bg-destructive",
   };
 
@@ -406,11 +406,10 @@ function CompactCanvasNode({
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.97 }}
       onClick={onClick}
-      className={`absolute w-36 h-[54px] px-2.5 py-2 rounded-lg border bg-card text-card-foreground shadow-sm font-mono select-none cursor-pointer transition-all duration-150 z-20 flex flex-col justify-between ${
-        isSelected
+      className={`absolute w-36 h-[54px] px-2.5 py-2 rounded-lg border bg-card text-card-foreground shadow-sm font-mono select-none cursor-pointer transition-all duration-150 z-20 flex flex-col justify-between ${isSelected
           ? "ring-2 ring-ring border-primary bg-accent/40 shadow-md scale-[1.03]"
           : "border-border hover:border-accent-foreground/40 hover:bg-accent/20"
-      }`}
+        }`}
     >
       {/* n8n-style Node edge connector pins */}
       <div className="absolute top-1/2 -left-1 w-2 h-2 rounded-full bg-muted border-2 border-background -translate-y-1/2" />
@@ -444,11 +443,11 @@ export function AutomationCanvas() {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
-  const [activePresetId, setActivePresetId] = useState<string>("code-audit");
+  const [activePresetId, setActivePresetId] = useState<string>("rag_pipeline");
   const [activeStep, setActiveStep] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [speed, setSpeed] = useState<number>(1);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>("langgraph_planner");
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>("research_agent");
   const [inspectorTab, setInspectorTab] = useState<"overview" | "payload" | "logs">("overview");
   const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
   const [isShortcutsPanelOpen, setIsShortcutsPanelOpen] = useState<boolean>(false);
@@ -559,27 +558,42 @@ export function AutomationCanvas() {
   };
 
   return (
-    <section id="automation-graph" className="relative py-24 px-4 sm:px-6 lg:px-8 bg-background text-foreground transition-colors overflow-hidden select-none">
+    <section
+      id="automation-graph"
+      data-section-label="Workflows"
+      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-background text-foreground transition-colors overflow-hidden select-none"
+    >
       <div className="max-w-6xl mx-auto relative z-10">
-        {/* Unified Section Header */}
-        <div className="text-center mb-14 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary text-secondary-foreground text-xs font-medium tracking-wide shadow-xs mb-4">
-            <Activity className="w-3.5 h-3.5 text-primary" />
-            <span>INTERACTIVE WORKFLOW SIMULATOR</span>
+        {/* Unified Cinematic Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-12 max-w-3xl mx-auto space-y-4"
+        >
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border/80 bg-card text-muted-foreground text-[11px] font-mono tracking-wider uppercase shadow-2xs">
+            <Activity className="w-3.5 h-3.5 text-foreground" />
+            <span>ACT 04 // ILLUSTRATIVE WORKFLOW SIMULATOR</span>
           </div>
-          
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
-            Visual Multi-Agent Canvas.
-            <br />
-            <span className="text-muted-foreground font-semibold">Simulate state graphs in real time.</span>
+
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground">
+            See intelligence in motion.
+            <span className="block text-muted-foreground font-normal">
+              Trace LangGraph execution step by step.
+            </span>
           </h2>
-          
-          <p className="max-w-2xl mx-auto text-sm sm:text-base text-muted-foreground mt-3 leading-relaxed">
-            Orchestrate multi-agent systems with self-correcting planning loops, vector memory retrieval, real-time code execution sandboxes, and enterprise telemetry.
+
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+            Interactive node simulation illustrating Planner, Research, Analysis, Citation Verification, and Reporter transitions. Timings shown are illustrative preview metrics.
+          </p>
+
+          <p className="max-w-2xl mx-auto text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Step through multi-agent execution graphs, inspect JSON node payloads, and audit live execution logs with keyboard precision.
           </p>
 
           {/* Preset Selector Tabs with Kbd Shortcuts */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
             {WORKFLOW_PRESETS.map((preset, idx) => {
               const isActive = preset.id === activePresetId;
               return (
@@ -588,22 +602,22 @@ export function AutomationCanvas() {
                   variant={isActive ? "default" : "outline"}
                   size="sm"
                   onClick={() => setActivePresetId(preset.id)}
-                  className="gap-1.5 font-mono text-xs h-8 border-border/80"
+                  className="gap-1.5 font-mono text-xs h-8 rounded-full px-3.5 border-border/80 cursor-pointer"
                 >
                   <Kbd>{idx + 1}</Kbd>
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span className="font-bold">{preset.name}</span>
-                  <Badge variant={isActive ? "secondary" : "outline"} className="text-[8px] px-1 py-0 uppercase">
+                  <span className="font-semibold">{preset.name}</span>
+                  <Badge variant={isActive ? "secondary" : "outline"} className="text-[8px] px-1.5 py-0 uppercase rounded-full">
                     {preset.badge}
                   </Badge>
                 </Button>
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Clean shadcn Canvas & Telemetry Suite Container */}
-        <div className="p-0 rounded-xl overflow-hidden border border-border bg-card text-card-foreground shadow-sm relative">
+        <div className="p-0 rounded-2xl overflow-hidden border border-border bg-card text-card-foreground shadow-sm relative">
           {/* Key Commands Modal Panel Overlay */}
           <AnimatePresence>
             {isShortcutsPanelOpen && (
@@ -707,9 +721,9 @@ export function AutomationCanvas() {
             {/* Left: Window Controls & Active Preset Title */}
             <div className="flex items-center gap-3">
               <div className="flex gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-destructive/60" />
-                <span className="w-2.5 h-2.5 rounded-full bg-accent-foreground/20" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/60" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/25" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/10" />
               </div>
 
               <div className="h-3.5 w-px bg-border" />
@@ -749,7 +763,7 @@ export function AutomationCanvas() {
                   onClick={() => setIsPlaying(!isPlaying)}
                   title="Play / Pause (Space)"
                 >
-                  {isPlaying ? <Pause className="w-3 h-3 text-primary" /> : <Play className="w-3 h-3 text-emerald-500" />}
+                  {isPlaying ? <Pause className="w-3 h-3 text-primary" /> : <Play className="w-3 h-3 text-foreground" />}
                 </Button>
 
                 {/* Step Backward */}
@@ -802,8 +816,8 @@ export function AutomationCanvas() {
               </div>
 
               {/* Live Status Badge */}
-              <Badge variant="outline" className="hidden md:flex gap-1 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-bold text-[9px] h-6">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <Badge variant="outline" className="hidden md:flex gap-1 border-border text-foreground font-bold text-[9px] h-6">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 LIVE CANVAS
               </Badge>
             </div>
@@ -892,11 +906,10 @@ export function AutomationCanvas() {
 
                       <Card
                         onClick={() => setSelectedNodeId(node.id)}
-                        className={`w-full max-w-[280px] p-2.5 font-mono cursor-pointer transition-all ${
-                          isSelected
+                        className={`w-full max-w-[280px] p-2.5 font-mono cursor-pointer transition-all ${isSelected
                             ? "border-primary ring-1 ring-ring bg-accent/40"
                             : "border-border hover:border-accent-foreground/30"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-1.5">
@@ -982,7 +995,7 @@ export function AutomationCanvas() {
                     <div className="grid grid-cols-2 gap-1.5">
                       <div className="p-2 rounded bg-muted/30 border border-border">
                         <span className="text-muted-foreground block text-[8px]">Latency</span>
-                        <span className="text-emerald-500 font-bold text-[9.5px]">{selectedNode.execTime}</span>
+                        <span className="text-foreground font-bold text-[9.5px]">{selectedNode.execTime}</span>
                       </div>
                       <div className="p-2 rounded bg-muted/30 border border-border">
                         <span className="text-muted-foreground block text-[8px]">Engine</span>
@@ -997,7 +1010,7 @@ export function AutomationCanvas() {
                       </div>
                       <div className="flex justify-between text-muted-foreground">
                         <span>Security Scope:</span>
-                        <span className="text-emerald-500 font-bold">Isolated Sandbox</span>
+                        <span className="text-foreground font-bold">Isolated Sandbox</span>
                       </div>
                     </div>
                   </motion.div>
@@ -1017,7 +1030,7 @@ export function AutomationCanvas() {
                       onClick={handleCopyPayload}
                       className="absolute top-1.5 right-1.5 h-5 text-[8.5px] px-1.5 gap-1 z-10"
                     >
-                      {copiedPayload ? <Check className="w-2.5 h-2.5 text-emerald-500" /> : <Copy className="w-2.5 h-2.5" />}
+                      {copiedPayload ? <Check className="w-2.5 h-2.5 text-primary" /> : <Copy className="w-2.5 h-2.5" />}
                       <span>{copiedPayload ? "Copied" : "Copy"}</span>
                     </Button>
 
@@ -1038,7 +1051,7 @@ export function AutomationCanvas() {
                     {selectedNode.logs.map((log, i) => (
                       <div key={i} className="text-foreground leading-normal border-b border-border/40 pb-0.5 last:border-none">
                         {log.includes("SUCCESS") ? (
-                          <span className="text-emerald-500 font-bold">{log}</span>
+                          <span className="text-foreground font-bold">{log}</span>
                         ) : log.includes("AGENT") ? (
                           <span className="text-primary font-semibold">{log}</span>
                         ) : (
@@ -1050,19 +1063,19 @@ export function AutomationCanvas() {
                 )}
               </div>
 
-              {/* Bottom Live System Gauges */}
+              {/* Bottom Simulation Scope Summary */}
               <div className="mt-4 pt-3 border-t border-border space-y-1 text-[9px]">
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>Concurrency:</span>
-                  <span className="text-emerald-500 font-bold">128 Parallel Nodes</span>
+                  <span className="text-foreground font-bold">128 Parallel Nodes</span>
                 </div>
                 <div className="flex justify-between items-center text-muted-foreground">
-                  <span>Avg Latency:</span>
-                  <span className="text-primary font-bold">142ms</span>
+                  <span>Vector Scope:</span>
+                  <span className="text-primary font-bold">Per-User Namespace</span>
                 </div>
                 <div className="flex justify-between items-center text-muted-foreground">
-                  <span>Memory Hit Rate:</span>
-                  <span className="text-foreground font-bold">99.4%</span>
+                  <span>Runtime Guard:</span>
+                  <span className="text-foreground font-bold">Isolated Sandbox</span>
                 </div>
               </div>
             </div>

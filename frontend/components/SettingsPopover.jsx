@@ -165,7 +165,7 @@ export default function SettingsPopover({ children, onUserUpdate = () => { }, on
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-[14px] font-bold text-primary-foreground shadow-sm border border-border">
                         {initials}
                       </div>
-                      <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-green-500" />
+                      <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -181,7 +181,7 @@ export default function SettingsPopover({ children, onUserUpdate = () => { }, on
                   </div>
 
                   <div className="mt-3.5 flex items-center gap-2 rounded-xl border-border/60 bg-card px-3 py-2 shadow-sm">
-                    <Zap className="h-3 w-3 text-amber-500 fill-amber-500" />
+                    <Zap className="h-3 w-3 text-foreground" />
                     <span className="text-[11px] font-semibold text-foreground">
                       {user?.plan ? `${user.plan} plan` : "Free plan"}
                     </span>
@@ -281,10 +281,10 @@ export default function SettingsPopover({ children, onUserUpdate = () => { }, on
                         setOpen(false);
                         router.push("/pricing");
                       }}
-                      className="group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] text-left transition-all duration-150 hover:bg-amber-500/10 active:scale-[0.98] cursor-pointer"
+                      className="group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] text-left transition-all duration-150 hover:bg-accent active:scale-[0.98] cursor-pointer"
                     >
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
-                        <Crown className="h-3.5 w-3.5 text-amber-500" />
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-muted border border-border">
+                        <Crown className="h-3.5 w-3.5 text-foreground" />
                       </div>
                       <span className="font-medium text-foreground">
                         Upgrade plan

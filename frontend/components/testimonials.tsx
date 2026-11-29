@@ -73,10 +73,10 @@ const TestimonialCard = ({
   body: string;
 }) => {
   return (
-    <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02] p-8 shadow-[0px_2px_0px_0px_rgba(255,255,255,0.1)_inset]">
-      <div className="absolute -top-5 -left-5 -z-10 h-40 w-40 rounded-full bg-gradient-to-b from-[#e78a53]/10 to-transparent blur-md"></div>
+    <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border border-border bg-card/85 backdrop-blur-xl p-8 shadow-sm shadcn-specular-rim">
+      <div className="absolute -top-5 -left-5 -z-10 h-40 w-40 rounded-full bg-gradient-to-b from-foreground/[0.06] to-transparent blur-md"></div>
 
-      <div className="text-white/90 leading-relaxed">{body}</div>
+      <div className="text-card-foreground leading-relaxed">{body}</div>
 
       <div className="mt-5 flex items-center gap-2">
         <img
@@ -87,10 +87,10 @@ const TestimonialCard = ({
           className="h-10 w-10 rounded-full"
         />
         <div className="flex flex-col">
-          <div className="leading-5 font-medium tracking-tight text-white">
+          <div className="leading-5 font-medium tracking-tight text-foreground">
             {name}
           </div>
-          <div className="leading-5 tracking-tight text-white/60">
+          <div className="leading-5 tracking-tight text-muted-foreground">
             {username}
           </div>
         </div>
@@ -107,18 +107,18 @@ export function TestimonialsSection() {
           <div className="flex justify-center">
             <button
               type="button"
-              className="group relative z-[60] mx-auto rounded-full border border-white/20 bg-white/5 px-6 py-1 text-xs backdrop-blur transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-100 md:text-sm"
+              className="group relative z-[60] mx-auto rounded-full border border-border bg-card/70 px-6 py-1 text-xs backdrop-blur transition-all duration-300 hover:scale-105 hover:shadow-xl active:scale-100 md:text-sm"
             >
-              <div className="absolute inset-x-0 -top-px mx-auto h-0.5 w-1/2 bg-gradient-to-r from-transparent via-[#e78a53] to-transparent shadow-2xl transition-all duration-500 group-hover:w-3/4"></div>
-              <div className="absolute inset-x-0 -bottom-px mx-auto h-0.5 w-1/2 bg-gradient-to-r from-transparent via-[#e78a53] to-transparent shadow-2xl transition-all duration-500 group-hover:h-px"></div>
-              <span className="relative text-white">Testimonials</span>
+              <div className="absolute inset-x-0 -top-px mx-auto h-0.5 w-1/2 bg-gradient-to-r from-transparent via-foreground/40 to-transparent shadow-2xl transition-all duration-500 group-hover:w-3/4"></div>
+              <div className="absolute inset-x-0 -bottom-px mx-auto h-0.5 w-1/2 bg-gradient-to-r from-transparent via-foreground/40 to-transparent shadow-2xl transition-all duration-500 group-hover:h-px"></div>
+              <span className="relative text-foreground">Testimonials</span>
             </button>
           </div>
           <h2 className="from-foreground/60 via-foreground to-foreground/60 dark:from-muted-foreground/55 dark:via-foreground dark:to-muted-foreground/55 mt-5 bg-gradient-to-r bg-clip-text text-center text-4xl font-semibold tracking-tighter text-transparent md:text-[54px] md:leading-[60px] __className_bb4e88 relative z-10">
             What our users say
           </h2>
 
-          <p className="mt-5 relative z-10 text-center text-lg text-zinc-500">
+          <p className="mt-5 relative z-10 text-center text-lg text-muted-foreground">
             From intuitive design to powerful features, our app has become an
             essential tool for users around the world.
           </p>
@@ -151,11 +151,11 @@ export function TestimonialsSection() {
         </div>
 
         <div className="-mt-8 flex justify-center">
-          <button className="group relative inline-flex items-center gap-2 rounded-full border border-[#e78a53]/30 bg-black/50 px-6 py-3 text-sm font-medium text-white transition-all hover:border-[#e78a53]/60 hover:bg-[#e78a53]/10 active:scale-95">
-            <div className="absolute inset-x-0 -top-px mx-auto h-px w-3/4 bg-gradient-to-r from-transparent via-[#e78a53]/40 to-transparent"></div>
-            <div className="absolute inset-x-0 -bottom-px mx-auto h-px w-3/4 bg-gradient-to-r from-transparent via-[#e78a53]/40 to-transparent"></div>
+          <button className="group relative inline-flex items-center gap-2 rounded-full border border-border bg-card/80 backdrop-blur-md px-6 py-3 text-sm font-medium text-foreground transition-all hover:border-foreground/30 hover:bg-accent active:scale-95">
+            <div className="absolute inset-x-0 -top-px mx-auto h-px w-3/4 bg-gradient-to-r from-transparent via-foreground/30 to-transparent"></div>
+            <div className="absolute inset-x-0 -bottom-px mx-auto h-px w-3/4 bg-gradient-to-r from-transparent via-foreground/30 to-transparent"></div>
             <svg
-              className="h-4 w-4 text-[#e78a53]"
+              className="h-4 w-4 text-foreground"
               fill="currentColor"
               viewBox="0 0 24 24"
             >

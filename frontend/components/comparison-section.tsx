@@ -43,7 +43,7 @@ const tools: ToolItem[] = [
 function SupportIcon({ value }: { value: Support }) {
   if (value === "yes") {
     return (
-      <div className="inline-flex items-center justify-center size-5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-xs mx-auto">
+      <div className="inline-flex items-center justify-center size-5 rounded-full bg-primary text-primary-foreground shadow-xs mx-auto">
         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
       </div>
     );
@@ -56,7 +56,7 @@ function SupportIcon({ value }: { value: Support }) {
     );
   }
   return (
-    <div className="inline-flex items-center justify-center size-5 rounded-full bg-amber-500/10 text-amber-500/80 mx-auto">
+    <div className="inline-flex items-center justify-center size-5 rounded-full bg-muted text-muted-foreground border border-border mx-auto">
       <Minus className="w-3.5 h-3.5" />
     </div>
   );
@@ -152,7 +152,7 @@ export function ComparisonSection() {
           className="flex items-center justify-center gap-6 mt-5 text-xs font-mono text-muted-foreground"
         >
           <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-primary" /> Full support</span>
-          <span className="flex items-center gap-1.5"><Minus className="w-3.5 h-3.5 text-yellow-500/70" /> Partial</span>
+          <span className="flex items-center gap-1.5"><Minus className="w-3.5 h-3.5 text-muted-foreground" /> Partial</span>
           <span className="flex items-center gap-1.5"><X className="w-3.5 h-3.5 text-muted-foreground/40" /> Not available</span>
         </motion.div>
       </div>

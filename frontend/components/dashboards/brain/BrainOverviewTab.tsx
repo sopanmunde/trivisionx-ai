@@ -80,8 +80,8 @@ export function BrainOverviewTab({
     ? weeklyTokens
     : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => ({ day, tokens: 0 }));
   const maxWeeklyTokens = Math.max(1, ...daysFallback.map((x) => x.tokens || 0));
-  const shareColors = ["bg-emerald-500", "bg-purple-500", "bg-blue-500", "bg-amber-500", "bg-cyan-500"];
-  const textColors = ["text-emerald-400", "text-purple-400", "text-blue-400", "text-amber-400", "text-cyan-400"];
+  const shareColors = ["bg-foreground", "bg-foreground/75", "bg-foreground/55", "bg-foreground/35", "bg-muted-foreground/40"];
+  const textColors = ["text-foreground", "text-foreground/85", "text-muted-foreground", "text-muted-foreground", "text-muted-foreground"];
   return (
     <div className="flex-1 p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background/50">
       {/* Banner: Command Center Welcome & Quick Actions */}
@@ -92,8 +92,8 @@ export function BrainOverviewTab({
               <Badge className="bg-primary/20 text-primary border-primary/30 text-xs font-bold px-2.5 py-0.5">
                 UNIFIED COMMAND CENTER
               </Badge>
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
-              <span className="text-xs font-bold text-emerald-400">All Engines Operational</span>
+              <span className="size-2 rounded-full bg-foreground animate-pulse" />
+              <span className="text-xs font-bold text-foreground">All Engines Operational</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
               TriVisionX Brain Intelligence Command Center
@@ -108,7 +108,7 @@ export function BrainOverviewTab({
               size="sm"
               variant="outline"
               onClick={() => setMainTab("telemetry")}
-              className="h-10 text-xs font-bold gap-2 border-emerald-500/40 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 shadow-xs cursor-pointer hover:scale-[1.02] transition-all"
+              className="h-10 text-xs font-bold gap-2 border-border text-foreground bg-secondary hover:bg-accent shadow-xs cursor-pointer hover:scale-[1.02] transition-all"
             >
               <Activity className="size-4" /> Open Live Telemetry
             </Button>
@@ -116,7 +116,7 @@ export function BrainOverviewTab({
               size="sm"
               variant="outline"
               onClick={() => setMainTab("configure")}
-              className="h-10 text-xs font-bold gap-2 border-blue-500/40 text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 shadow-xs cursor-pointer hover:scale-[1.02] transition-all"
+              className="h-10 text-xs font-bold gap-2 border-border text-muted-foreground bg-background hover:bg-muted hover:text-foreground shadow-xs cursor-pointer hover:scale-[1.02] transition-all"
             >
               <Sliders className="size-4" /> Configs
             </Button>
@@ -126,44 +126,44 @@ export function BrainOverviewTab({
 
       {/* Section 1.5: Real-Time Telemetry Live Snapshot */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-emerald-500/40" onClick={() => setMainTab("telemetry")}>
+        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Clock className="size-3.5 text-emerald-400" /> Active Latency (TTFT)
+              <Clock className="size-3.5 text-foreground" /> Active Latency (TTFT)
             </p>
             <p className="text-2xl font-black font-mono text-foreground">{liveTtft} <span className="text-xs font-semibold text-muted-foreground">ms</span></p>
           </div>
-          <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30 text-[10px] font-bold font-mono">Fast</Badge>
+          <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold font-mono">Fast</Badge>
         </div>
 
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-blue-500/40" onClick={() => setMainTab("telemetry")}>
+        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Zap className="size-3.5 text-blue-400" /> Token Stream Speed
+              <Zap className="size-3.5 text-foreground" /> Token Stream Speed
             </p>
             <p className="text-2xl font-black font-mono text-foreground">{liveTokensPerSec} <span className="text-xs font-semibold text-muted-foreground">tok/s</span></p>
           </div>
-          <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30 text-[10px] font-bold font-mono">Realtime</Badge>
+          <Badge className="bg-muted text-foreground border-border text-[10px] font-bold font-mono">Realtime</Badge>
         </div>
 
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-indigo-500/40" onClick={() => setMainTab("telemetry")}>
+        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Gauge className="size-3.5 text-indigo-400" /> Active Throughput
+              <Gauge className="size-3.5 text-foreground" /> Active Throughput
             </p>
             <p className="text-2xl font-black font-mono text-foreground">{liveReqPerMin} <span className="text-xs font-semibold text-muted-foreground">req/min</span></p>
           </div>
-          <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30 text-[10px] font-bold font-mono">{successRate.toFixed(1)}%</Badge>
+          <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold font-mono">{successRate.toFixed(1)}%</Badge>
         </div>
 
-        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-purple-500/40" onClick={() => setMainTab("telemetry")}>
+        <div className="dashboard-3d-card dashboard-3d-card-interactive p-4 flex items-center justify-between hover:border-foreground/30" onClick={() => setMainTab("telemetry")}>
           <div className="space-y-1">
             <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Layers className="size-3.5 text-purple-400" /> Vector RAG Search
+              <Layers className="size-3.5 text-foreground" /> Vector RAG Search
             </p>
             <p className="text-2xl font-black font-mono text-foreground">{liveVectorLatency} <span className="text-xs font-semibold text-muted-foreground">ms</span></p>
           </div>
-          <Badge className="bg-purple-500/15 text-purple-400 border-purple-500/30 text-[10px] font-bold font-mono">{cacheHitRate.toFixed(1)}% Cache</Badge>
+          <Badge className="bg-muted text-foreground border-border text-[10px] font-bold font-mono">{cacheHitRate.toFixed(1)}% Cache</Badge>
         </div>
       </div>
 
@@ -173,7 +173,7 @@ export function BrainOverviewTab({
         <div className="dashboard-3d-card p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <Award className="size-4 text-amber-400" />
+              <Award className="size-4 text-foreground" />
               <h3 className="text-sm font-extrabold text-foreground">Engine Benchmark Highlights</h3>
             </div>
             <Button size="sm" variant="ghost" className="h-6 text-xs p-0 text-muted-foreground hover:text-foreground font-semibold cursor-pointer" onClick={() => setMainTab("matrix")}>
@@ -187,7 +187,7 @@ export function BrainOverviewTab({
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Fastest Engine</p>
                 <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{fastestComparedModel?.name}</p>
               </div>
-              <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30 text-xs font-mono font-bold">
+              <Badge className="bg-secondary text-secondary-foreground border-border text-xs font-mono font-bold">
                 {fastestComparedModel?.throughput} t/s
               </Badge>
             </div>
@@ -197,7 +197,7 @@ export function BrainOverviewTab({
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Most Cost Effective</p>
                 <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{cheapestComparedModel?.name}</p>
               </div>
-              <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30 text-xs font-mono font-bold">
+              <Badge className="bg-muted text-foreground border-border text-xs font-mono font-bold">
                 ${cheapestComparedModel?.costIn.toFixed(2)} / 1M
               </Badge>
             </div>
@@ -207,7 +207,7 @@ export function BrainOverviewTab({
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Highest Accuracy</p>
                 <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{highestQualityComparedModel?.name}</p>
               </div>
-              <Badge className="bg-purple-500/15 text-purple-400 border-purple-500/30 text-xs font-mono font-bold">
+              <Badge className="bg-muted/80 text-foreground border-border text-xs font-mono font-bold">
                 {highestQualityComparedModel?.mmlu}% MMLU
               </Badge>
             </div>
@@ -218,7 +218,7 @@ export function BrainOverviewTab({
         <div className="dashboard-3d-card lg:col-span-2 p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <LineChart className="size-4 text-indigo-400" />
+              <LineChart className="size-4 text-foreground" />
               <h3 className="text-sm font-extrabold text-foreground">Weekly Token Usage &amp; Distribution Overview</h3>
             </div>
             <span className="text-xs font-mono text-muted-foreground font-bold">
@@ -239,7 +239,7 @@ export function BrainOverviewTab({
                         {d.tokens.toLocaleString()} tok
                       </div>
                       <div
-                        className="w-full bg-gradient-to-t from-primary/30 to-primary rounded-t-sm transition-all duration-200 group-hover:bg-emerald-400"
+                        className="w-full bg-gradient-to-t from-primary/30 to-primary rounded-t-sm transition-all duration-200 group-hover:bg-foreground"
                         style={{ height: `${percent}%` }}
                       />
                       <span className="text-[10px] text-muted-foreground font-mono font-semibold">{d.day}</span>

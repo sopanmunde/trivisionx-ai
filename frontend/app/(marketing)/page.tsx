@@ -1,39 +1,22 @@
-import { Hero } from "@/components/hero";
-import { VideoExplodeScroll } from "@/components/video-explode-scroll";
-import { BentoGrid } from "@/components/bento-grid";
-import { AutomationCanvas } from "@/components/automation-canvas";
-import { TerminalShowcase } from "@/components/terminal-showcase";
-import { FeatureShowcaseSections } from "@/components/feature-showcase-sections";
-import { BentoDemoSection } from "@/components/bento-demo";
-import { ComparisonSection } from "@/components/comparison-section";
-import { Pricing } from "@/components/pricing";
-import { FinalCTA } from "@/components/final-cta";
-import { ZigZagScrollBar } from "@/components/zigzag-scrollbar";
+import { FlowHero, FlowTrustedBrands } from "@/components/flow/flow-hero";
+import { FlowFeatures } from "@/components/flow/flow-features";
+import { FlowBenefits } from "@/components/flow/flow-benefits";
+import { FlowTestimonials } from "@/components/flow/flow-testimonials";
+import { FlowPricing } from "@/components/flow/flow-pricing";
+import { FlowFAQ } from "@/components/flow/flow-faq";
+import { FlowCTA } from "@/components/flow/flow-cta";
 
 export default function Home() {
   return (
     <>
-      <ZigZagScrollBar />
-      {/* 1. Hook & Autonomous LangGraph Swarm Console */}
-      <Hero />
-      {/* 2. Visual Product Tour & Exploded Agent Modules */}
-      <VideoExplodeScroll />
-      {/* 3. Core Architecture & 5 Agent Capabilities */}
-      <BentoGrid />
-      {/* 4. Live Hands-On Workflow Canvas & Simulation */}
-      <AutomationCanvas />
-      {/* 5. Developer Experience & CLI Terminal Showcase */}
-      <TerminalShowcase />
-      {/* 6. Enterprise Telemetry & Architectural Deep Dives */}
-      <FeatureShowcaseSections />
-      {/* 7. Platform Ecosystem, Tool Mesh & Scheduled Swarms */}
-      <BentoDemoSection />
-      {/* 8. Market Comparison: Why TriVisionX Beats Traditional RAG */}
-      <ComparisonSection />
-      {/* 9. Transparent Pricing Tiers */}
-      <Pricing />
-      {/* 10. High-Conversion Final CTA */}
-      <FinalCTA />
+      <FlowHero />
+      <FlowTrustedBrands />
+      <FlowFeatures />
+      <FlowBenefits />
+      <FlowTestimonials />
+      <FlowPricing />
+      <FlowFAQ />
+      <FlowCTA />
     </>
   );
 }

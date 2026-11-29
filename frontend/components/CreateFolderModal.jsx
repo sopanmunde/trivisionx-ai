@@ -16,11 +16,10 @@ import { cn } from "@/lib/utils";
 
 const FOLDER_COLORS = [
   { id: "default", name: "Theme Primary", colorClass: "bg-primary" },
-  { id: "blue", name: "Sapphire Blue", colorClass: "bg-blue-500" },
-  { id: "purple", name: "Amethyst Purple", colorClass: "bg-purple-500" },
-  { id: "emerald", name: "Cyber Emerald", colorClass: "bg-emerald-500" },
-  { id: "amber", name: "Sunset Amber", colorClass: "bg-amber-500" },
-  { id: "rose", name: "Rose Crimson", colorClass: "bg-rose-500" },
+  { id: "slate", name: "Graphite", colorClass: "bg-foreground/80" },
+  { id: "ash", name: "Muted Gray", colorClass: "bg-muted-foreground" },
+  { id: "secondary", name: "Surface", colorClass: "bg-secondary border border-border" },
+  { id: "accent", name: "Accent", colorClass: "bg-accent border border-border" },
 ];
 
 export default function FolderPopover({ children, onCreateFolder }) {
@@ -41,7 +40,7 @@ export default function FolderPopover({ children, onCreateFolder }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden gap-0 bg-white/95 dark:bg-[#0C0C0D]/95 border border-zinc-200/90 dark:border-zinc-800/90 backdrop-blur-2xl shadow-2xl rounded-2xl text-foreground">
+      <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden gap-0 bg-card/95 border border-border backdrop-blur-2xl shadow-2xl rounded-2xl text-card-foreground">
         {/* Header */}
         <DialogHeader className="px-5 py-4 border-b border-border/80 bg-muted/20">
           <div className="flex items-center gap-3">

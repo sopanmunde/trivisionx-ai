@@ -145,9 +145,9 @@ export function ShimmerBorder() {
 export function statusDot(status: ProviderStatus) {
   return (
     <span className={cn("inline-block size-1.5 rounded-full shrink-0",
-      status === "connected" ? "bg-emerald-500" :
+      status === "connected" ? "bg-foreground" :
       status === "error"     ? "bg-destructive" :
-      status === "testing"   ? "bg-blue-400 animate-ping" :
+      status === "testing"   ? "bg-muted-foreground animate-ping" :
                                "bg-muted-foreground/25"
     )} />
   );
@@ -155,9 +155,9 @@ export function statusDot(status: ProviderStatus) {
 
 export function StatusChip({ status }: { status: ProviderStatus }) {
   const cfg = {
-    connected:    { label: "Connected",     cls: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20" },
+    connected:    { label: "Connected",     cls: "bg-secondary text-secondary-foreground border-border" },
     disconnected: { label: "Not connected", cls: "bg-muted text-muted-foreground border-border" },
-    testing:      { label: "Testing…",      cls: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20" },
+    testing:      { label: "Testing…",      cls: "bg-muted/80 text-foreground border-border" },
     error:        { label: "Error",         cls: "bg-destructive/10 text-destructive border-destructive/20" },
   }[status];
   return (
@@ -171,44 +171,37 @@ export function StatusChip({ status }: { status: ProviderStatus }) {
 export function getProviderSvg(key: string, sizeCls: string = "size-4") {
   const normKey = (key || "").toLowerCase().trim();
 
-  // OpenAI (Official Brand Green #10a37f)
+  // OpenAI
   if (normKey.includes("oa") || normKey.includes("openai") || normKey.includes("gpt")) {
     return (
-      <svg className={cn(sizeCls, "fill-[#10a37f]")} viewBox="0 0 24 24">
+      <svg className={cn(sizeCls, "fill-current")} viewBox="0 0 24 24">
         <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0813 4.7792-2.7582a.7944.7944 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.5045 4.5045 0 0 1-4.4954 4.4954zm-9.643-3.6934a4.4707 4.4707 0 0 1-.5355-3.0016l.142.0858 4.7839 2.7582a.7944.7944 0 0 0 .7854 0l5.8336-3.3686v2.3372a.071.071 0 0 1-.0332.0617L9.897 20.301a4.5045 4.5045 0 0 1-6.2796-1.565zm-1.0028-10.37a4.48 4.48 0 0 1 2.3409-1.9608v5.6823a.7944.7944 0 0 0 .3927.6813l5.8336 3.3686-2.02 1.1686a.071.071 0 0 1-.0665.0047l-4.836-2.7915a4.5045 4.5045 0 0 1-1.6447-6.1533zm16.5925 3.8631l-5.8336-3.3686 2.02-1.1686a.071.071 0 0 1 .0665-.0047l4.836 2.7915a4.5045 4.5045 0 0 1 1.6447 6.1533 4.48 4.48 0 0 1-2.3409 1.9608v-5.6823a.7944.7944 0 0 0-.3927-.6813zm2.022-3.1368l-.142-.0858-4.7839-2.7582a.7944.7944 0 0 0-.7854 0l-5.8336 3.3686v-2.3372a.071.071 0 0 1 .0332-.0617l4.836-2.7915a4.5045 4.5045 0 0 1 6.6757 4.6658zm-11.458-7.9866a4.4755 4.4755 0 0 1 2.8764 1.0408l-.1419.0813-4.7792 2.7582a.7944.7944 0 0 0-.3927.6813v6.7369l-2.02-1.1686a.071.071 0 0 1-.038-.052v-5.5826a4.5045 4.5045 0 0 1 4.4954-4.4954zm.6447 8.354l2.7677 1.5979v3.1958l-2.7677 1.5979-2.7677-1.5979v-3.1958l2.7677-1.5979z" />
       </svg>
     );
   }
 
-  // Anthropic / Claude (Official Terracotta #cc785c)
+  // Anthropic / Claude
   if (normKey.includes("an") || normKey.includes("anthropic") || normKey.includes("claude")) {
     return (
-      <svg className={cn(sizeCls, "fill-[#d97757]")} viewBox="0 0 24 24">
+      <svg className={cn(sizeCls, "fill-current")} viewBox="0 0 24 24">
         <path d="M13.827 3.536h3.646L24 20.464h-3.646l-6.527-16.928zM3.646 20.464H0L6.527 3.536h3.646L3.646 20.464zm8.683-9.529l-2.483-6.44h.023l4.943 12.836h-2.483z" />
       </svg>
     );
   }
 
-  // Google AI / Gemini (Official Spark Multi-Color Gradient)
+  // Google AI / Gemini
   if (normKey.includes("gg") || normKey.includes("google") || normKey.includes("gemini")) {
     return (
-      <svg className={sizeCls} viewBox="0 0 24 24" fill="none">
-        <path d="M12 0C12 6.627 6.627 12 0 12c6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12z" fill="url(#gemini-spark-grad)" />
-        <defs>
-          <linearGradient id="gemini-spark-grad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#1A73E8" />
-            <stop offset="0.5" stopColor="#8AB4F8" />
-            <stop offset="1" stopColor="#C5221F" />
-          </linearGradient>
-        </defs>
+      <svg className={cn(sizeCls, "fill-current")} viewBox="0 0 24 24">
+        <path d="M12 0C12 6.627 6.627 12 0 12c6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12z" />
       </svg>
     );
   }
 
-  // Groq LPU (Official Groq Red-Orange #f55036)
+  // Groq LPU
   if (normKey.includes("gq") || normKey.includes("groq")) {
     return (
-      <svg className={cn(sizeCls, "fill-none stroke-[#f55036]")} viewBox="0 0 24 24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg className={cn(sizeCls, "fill-none stroke-current")} viewBox="0 0 24 24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
       </svg>
     );
@@ -217,68 +210,56 @@ export function getProviderSvg(key: string, sizeCls: string = "size-4") {
   // Ollama / Llama
   if (normKey.includes("ol") || normKey.includes("ollama") || normKey.includes("llama")) {
     return (
-      <svg className={cn(sizeCls, "fill-foreground")} viewBox="0 0 24 24">
+      <svg className={cn(sizeCls, "fill-current")} viewBox="0 0 24 24">
         <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8zm-2-9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-2 5a3.5 3.5 0 0 1-3.5-3.5h7A3.5 3.5 0 0 1 12 16z" />
       </svg>
     );
   }
 
-  // LM Studio (Official Purple #a855f7)
+  // LM Studio
   if (normKey.includes("lm") || normKey.includes("lmstudio")) {
     return (
-      <svg className={cn(sizeCls, "fill-none stroke-[#a855f7]")} viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg className={cn(sizeCls, "fill-none stroke-current")} viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="4" />
         <path d="M7 8h10M7 12h10M7 16h6" />
       </svg>
     );
   }
 
-  // vLLM (Yellow Engine #eab308)
+  // vLLM
   if (normKey.includes("vl") || normKey.includes("vllm")) {
     return (
-      <svg className={cn(sizeCls, "fill-[#eab308]")} viewBox="0 0 24 24">
+      <svg className={cn(sizeCls, "fill-current")} viewBox="0 0 24 24">
         <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
       </svg>
     );
   }
 
-  // DeepSeek (Official Blue #4d6bfe)
+  // DeepSeek
   if (normKey.includes("ds") || normKey.includes("deepseek")) {
     return (
-      <svg className={cn(sizeCls, "fill-[#4d6bfe]")} viewBox="0 0 24 24">
+      <svg className={cn(sizeCls, "fill-current")} viewBox="0 0 24 24">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
       </svg>
     );
   }
 
-  return <span className="font-extrabold uppercase text-[10px] text-foreground">{key ? key.slice(0, 2) : "AI"}</span>;
+  return <span className="font-extrabold uppercase text-[10px] text-current">{key ? key.slice(0, 2) : "AI"}</span>;
 }
 
 export function ProviderLogo({ logo, active, size = "md" }: { logo: string; active: boolean; size?: "sm" | "md" }) {
-  const normKey = (logo || "").toLowerCase().trim();
-
   // Support direct image URLs if provided
   if (logo && (logo.startsWith("http") || logo.startsWith("/") || logo.startsWith("data:"))) {
     return (
       <div className={cn(
         "flex shrink-0 items-center justify-center rounded-lg border overflow-hidden p-1 shadow-2xs transition-all",
         size === "sm" ? "size-7" : "size-9",
-        active ? "border-primary bg-primary/10" : "bg-card border-border/80"
+        active ? "border-foreground bg-foreground text-background" : "bg-card border-border/80"
       )}>
         <img src={logo} alt="Provider Logo" className="size-full object-contain" />
       </div>
     );
   }
-
-  const brandBg = normKey.includes("oa") || normKey.includes("openai") ? "bg-emerald-500/10 border-emerald-500/30" :
-                  normKey.includes("an") || normKey.includes("anthropic") ? "bg-amber-500/10 border-amber-500/30" :
-                  normKey.includes("gg") || normKey.includes("google") || normKey.includes("gemini") ? "bg-blue-500/10 border-blue-500/30" :
-                  normKey.includes("gq") || normKey.includes("groq") ? "bg-orange-500/10 border-orange-500/30" :
-                  normKey.includes("ol") || normKey.includes("ollama") ? "bg-muted/80 border-border" :
-                  normKey.includes("lm") || normKey.includes("lmstudio") ? "bg-purple-500/10 border-purple-500/30" :
-                  normKey.includes("vl") || normKey.includes("vllm") ? "bg-yellow-500/10 border-yellow-500/30" :
-                  normKey.includes("ds") || normKey.includes("deepseek") ? "bg-indigo-500/10 border-indigo-500/30" :
-                  "bg-card border-border/80";
 
   return (
     <div className={cn(
@@ -286,7 +267,7 @@ export function ProviderLogo({ logo, active, size = "md" }: { logo: string; acti
       size === "sm" ? "size-7" : "size-9",
       active
         ? "bg-foreground text-background border-foreground/20 shadow-xs"
-        : brandBg
+        : "bg-muted/60 text-foreground border-border/80"
     )}>
       {getProviderSvg(logo, size === "sm" ? "size-4" : "size-5")}
     </div>

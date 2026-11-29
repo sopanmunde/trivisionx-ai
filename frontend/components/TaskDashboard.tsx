@@ -663,15 +663,15 @@ export function TaskDashboard() {
   const getStatusIcon = (status: Task["status"]) => {
     switch (status) {
       case "backlog":
-        return <HelpCircle className="size-3.5 mr-2 text-orange-600 dark:text-orange-400 shrink-0" />;
+        return <HelpCircle className="size-3.5 mr-2 text-muted-foreground shrink-0" />;
       case "todo":
-        return <Circle className="size-3.5 mr-2 text-yellow-900 dark:text-yellow-100 shrink-0" />;
+        return <Circle className="size-3.5 mr-2 text-muted-foreground shrink-0" />;
       case "in-progress":
-        return <Timer className="size-3.5 mr-2 text-blue-600 dark:text-blue-400 shrink-0" />;
+        return <Timer className="size-3.5 mr-2 text-foreground shrink-0" />;
       case "done":
-        return <CheckCircle2 className="size-3.5 mr-2 text-emerald-600 dark:text-emerald-400 shrink-0" />;
+        return <CheckCircle2 className="size-3.5 mr-2 text-foreground shrink-0" />;
       case "canceled":
-        return <XCircle className="size-3.5 mr-2 text-red-600 dark:text-red-400 shrink-0" />;
+        return <XCircle className="size-3.5 mr-2 text-destructive shrink-0" />;
     }
   };
 
@@ -765,7 +765,7 @@ export function TaskDashboard() {
               {/* Metric 1: Backlog & Total Tasks */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-600 dark:text-orange-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <HelpCircle className="size-4" />
                   </div>
                   <div>
@@ -784,24 +784,24 @@ export function TaskDashboard() {
               {/* Metric 2: In Progress Velocity */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <Timer className="size-4" />
                   </div>
                   <div>
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">In Progress</span>
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-sm font-bold text-foreground">{inProgressCount} active</span>
-                      <span className="text-[10px] text-emerald-500 font-mono">~95ms</span>
+                      <span className="text-[10px] text-muted-foreground font-mono">~95ms</span>
                     </div>
                   </div>
                 </div>
-                <span className="size-2 rounded-full bg-blue-500 animate-pulse" title="Active Engine" />
+                <span className="size-2 rounded-full bg-foreground animate-pulse" title="Active Engine" />
               </div>
 
               {/* Metric 3: Target Completion */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <CheckCircle2 className="size-4" />
                   </div>
                   <div>
@@ -812,7 +812,7 @@ export function TaskDashboard() {
                     </div>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-secondary text-secondary-foreground border-border">
                   Sprint
                 </Badge>
               </div>
@@ -820,7 +820,7 @@ export function TaskDashboard() {
               {/* Metric 4: Average Progress Rate */}
               <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                     <TrendingUp className="size-4" />
                   </div>
                   <div>
@@ -946,9 +946,9 @@ export function TaskDashboard() {
                         {/* macOS style title bar */}
                         <div className="flex items-center justify-between bg-card px-3 py-1.5 border-b border-border select-none shrink-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="size-2 rounded-full bg-red-500/85 hover:bg-red-500 transition-colors cursor-pointer" />
-                            <span className="size-2 rounded-full bg-yellow-500/85 hover:bg-yellow-500 transition-colors cursor-pointer" />
-                            <span className="size-2 rounded-full bg-green-500/85 hover:bg-green-500 transition-colors cursor-pointer" />
+                            <span className="size-2 rounded-full bg-foreground/25" />
+                            <span className="size-2 rounded-full bg-foreground/45" />
+                            <span className="size-2 rounded-full bg-foreground/70" />
                           </div>
                           <span className="text-muted-foreground font-mono text-[8px] uppercase tracking-wider">autopilot-terminal</span>
                           <span className="size-3" />
@@ -1115,9 +1115,9 @@ export function TaskDashboard() {
                       <DropdownMenuSeparator className="my-1 bg-border/60" />
                       {[
                         { id: "title", label: "Title", badge: "text", color: "bg-muted text-muted-foreground" },
-                        { id: "status", label: "Status", badge: "state", color: "bg-blue-500/10 text-blue-500" },
-                        { id: "priority", label: "Priority", badge: "rank", color: "bg-amber-500/10 text-amber-500" },
-                        { id: "progress", label: "Progress", badge: "%", color: "bg-emerald-500/10 text-emerald-500" }
+                        { id: "status", label: "Status", badge: "state", color: "bg-secondary text-secondary-foreground" },
+                        { id: "priority", label: "Priority", badge: "rank", color: "bg-muted text-foreground" },
+                        { id: "progress", label: "Progress", badge: "%", color: "bg-muted text-muted-foreground" }
                       ].map((col) => {
                         const isChecked = visibleColumns.includes(col.id);
                         return (
@@ -1310,7 +1310,7 @@ export function TaskDashboard() {
                                               className={cls(
                                                 "h-full rounded-full transition-all duration-300",
                                                 task.progress === 100
-                                                  ? "bg-emerald-500"
+                                                  ? "bg-foreground"
                                                   : "bg-primary"
                                               )}
                                               style={{ width: `${task.progress}%` }}
@@ -1327,7 +1327,7 @@ export function TaskDashboard() {
                                           variant="ghost"
                                           size="icon"
                                           onClick={() => handleDeleteTask(task.id)}
-                                          className="size-7 hover:bg-rose-500/10 hover:text-rose-500 text-muted-foreground rounded-lg"
+                                          className="size-7 hover:bg-destructive/10 hover:text-destructive text-muted-foreground rounded-lg"
                                         >
                                           <Trash2 className="size-3.5" />
                                         </Button>
@@ -1438,7 +1438,7 @@ export function TaskDashboard() {
                         <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
                           <div className="flex items-center justify-between border-b border-border/60 pb-2">
                             <div className="flex items-center gap-1.5">
-                              <HelpCircle className="size-3.5 text-orange-500" />
+                              <HelpCircle className="size-3.5 text-muted-foreground" />
                               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Backlog</h3>
                             </div>
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
@@ -1488,7 +1488,7 @@ export function TaskDashboard() {
                         <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
                           <div className="flex items-center justify-between border-b border-border/60 pb-2">
                             <div className="flex items-center gap-1.5">
-                              <Timer className="size-3.5 text-blue-500 animate-pulse" />
+                              <Timer className="size-3.5 text-foreground animate-pulse" />
                               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Active</h3>
                             </div>
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
@@ -1513,7 +1513,7 @@ export function TaskDashboard() {
                         <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
                           <div className="flex items-center justify-between border-b border-border/60 pb-2">
                             <div className="flex items-center gap-1.5">
-                              <CheckCircle2 className="size-3.5 text-emerald-500" />
+                              <CheckCircle2 className="size-3.5 text-foreground" />
                               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Done</h3>
                             </div>
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
@@ -1538,7 +1538,7 @@ export function TaskDashboard() {
                         <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
                           <div className="flex items-center justify-between border-b border-border/60 pb-2">
                             <div className="flex items-center gap-1.5">
-                              <XCircle className="size-3.5 text-red-500" />
+                              <XCircle className="size-3.5 text-destructive" />
                               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Canceled</h3>
                             </div>
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border bg-muted/40 font-mono">
@@ -1633,8 +1633,8 @@ export function TaskDashboard() {
                         <div className="flex items-center h-8.5">
                           <Badge variant="outline" className={cls(
                             "text-[9.5px] font-bold border px-2.5 py-1 uppercase rounded-xl shadow-xs",
-                            selectedTask.priority === "high" ? "bg-rose-500/10 text-rose-600 border-rose-500/30" :
-                              selectedTask.priority === "medium" ? "bg-amber-500/10 text-amber-600 border-amber-500/30" :
+                            selectedTask.priority === "high" ? "bg-foreground text-background border-foreground" :
+                              selectedTask.priority === "medium" ? "bg-secondary text-secondary-foreground border-border" :
                                 "bg-muted text-muted-foreground border-border/60"
                           )}>
                             {selectedTask.priority} priority
@@ -1682,8 +1682,8 @@ export function TaskDashboard() {
                       <div
                         className={cls(
                           "h-full rounded-full transition-all duration-500",
-                          selectedTask.progress === 100 ? "bg-emerald-500" :
-                            selectedTask.progress >= 50 ? "bg-gradient-to-r from-blue-500 to-indigo-500" : "bg-amber-500"
+                          selectedTask.progress === 100 ? "bg-foreground" :
+                            selectedTask.progress >= 50 ? "bg-primary" : "bg-muted-foreground/60"
                         )}
                         style={{ width: `${selectedTask.progress}%` }}
                       />
@@ -1714,13 +1714,13 @@ export function TaskDashboard() {
                             className={cls(
                               "flex items-center gap-2.5 rounded-xl border p-2.5 text-xs cursor-pointer select-none transition-all duration-150",
                               st.completed
-                                ? "bg-emerald-500/5 border-emerald-500/30 text-muted-foreground"
+                                ? "bg-muted/60 border-border text-muted-foreground"
                                 : "bg-background/80 border-border/70 hover:bg-card text-foreground shadow-xs"
                             )}
                           >
                             <div className={cls(
                               "size-4 rounded-md border flex items-center justify-center shrink-0 transition-all duration-150",
-                              st.completed ? "bg-emerald-500 border-emerald-500 text-white" : "bg-transparent border-border"
+                              st.completed ? "bg-foreground border-foreground text-background" : "bg-transparent border-border"
                             )}>
                               {st.completed && (
                                 <svg className="size-2.5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="4">
@@ -1796,7 +1796,7 @@ export function TaskDashboard() {
                           variant="outline"
                           size="icon"
                           onClick={() => convertTaskToNote(selectedTask)}
-                          className="h-8.5 w-8.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 rounded-xl shadow-xs"
+                          className="h-8.5 w-8.5 border-border text-foreground bg-secondary hover:bg-accent rounded-xl shadow-xs"
                         >
                           <FileText className="size-4" />
                         </Button>
@@ -1810,7 +1810,7 @@ export function TaskDashboard() {
                           variant="outline"
                           size="icon"
                           onClick={() => convertTaskToEvent(selectedTask)}
-                          className="h-8.5 w-8.5 border-purple-500/30 text-purple-600 dark:text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 rounded-xl shadow-xs"
+                          className="h-8.5 w-8.5 border-border text-foreground bg-secondary hover:bg-accent rounded-xl shadow-xs"
                         >
                           <CalendarIcon className="size-4" />
                         </Button>
@@ -1824,7 +1824,7 @@ export function TaskDashboard() {
                           variant="outline"
                           size="icon"
                           onClick={() => handleDeleteTask(selectedTask.id)}
-                          className="h-8.5 w-8.5 text-rose-500 hover:bg-rose-500/10 border-rose-500/30 bg-rose-500/10 rounded-xl shadow-xs"
+                          className="h-8.5 w-8.5 text-destructive hover:bg-destructive/20 border-destructive/30 bg-destructive/10 rounded-xl shadow-xs"
                         >
                           <Trash2 className="size-4" />
                         </Button>
@@ -1847,7 +1847,7 @@ export function TaskDashboard() {
                   <Button
                     size="sm"
                     onClick={() => handleMoveStatus(selectedTask.id, "done")}
-                    className="h-9 text-xs w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-xs gap-1.5"
+                    className="h-9 text-xs w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-xs gap-1.5"
                   >
                     <CheckCircle2 className="size-4" /> Mark Complete
                   </Button>
@@ -1874,7 +1874,7 @@ export function TaskDashboard() {
 
             {/* Container 1: Hero Header */}
             <div className="relative px-6 pt-6 pb-5 border-b border-border/60 bg-gradient-to-b from-muted/50 via-card/80 to-card overflow-hidden">
-              <div className="absolute top-0 right-0 -mt-10 -mr-10 size-40 bg-gradient-to-br from-violet-500/15 to-indigo-500/0 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute top-0 right-0 -mt-10 -mr-10 size-40 bg-gradient-to-br from-foreground/10 to-transparent rounded-full blur-2xl pointer-events-none" />
               
               <div className="relative flex items-center justify-between">
                 <div className="flex items-center gap-3.5">
@@ -1912,13 +1912,13 @@ export function TaskDashboard() {
                 {/* Title Input */}
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-                    Task Title <span className="text-rose-500">*</span>
+                    Task Title <span className="text-destructive">*</span>
                   </label>
                   <Input
                     placeholder="E.g., Deploy staging integration tests..."
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    className="text-xs h-10 bg-background/80 border-border/80 rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_0_0_2px_rgba(120,80,255,0.2)] transition-all placeholder:text-muted-foreground/50 font-medium"
+                    className="text-xs h-10 bg-background/80 border-border/80 rounded-xl shadow-inner focus-visible:ring-1 focus-visible:ring-ring transition-all placeholder:text-muted-foreground/50 font-medium"
                   />
                 </div>
 
@@ -1931,7 +1931,7 @@ export function TaskDashboard() {
                     placeholder="Describe scope, objectives, constraints..."
                     value={newDesc}
                     onChange={(e) => setNewDesc(e.target.value)}
-                    className="text-xs bg-background/80 border-border/80 min-h-[75px] resize-none rounded-xl shadow-[inset_0_2px_4px_rgba(0,0,0,0.08)] focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_0_0_2px_rgba(120,80,255,0.2)] transition-all placeholder:text-muted-foreground/50"
+                    className="text-xs bg-background/80 border-border/80 min-h-[75px] resize-none rounded-xl shadow-inner focus-visible:ring-1 focus-visible:ring-ring transition-all placeholder:text-muted-foreground/50"
                   />
                 </div>
               </div>
@@ -1946,9 +1946,9 @@ export function TaskDashboard() {
                   </span>
                   <div className="grid grid-cols-3 gap-2">
                     {([
-                      { value: "Feature", label: "Feature", icon: Sparkles, activeStyle: "from-violet-500/20 to-purple-500/10 border-violet-500/50 text-violet-600 dark:text-violet-300 shadow-[0_3px_10px_rgba(139,92,246,0.2)]" },
-                      { value: "Bug", label: "Bug", icon: AlertCircle, activeStyle: "from-rose-500/20 to-red-500/10 border-rose-500/50 text-rose-600 dark:text-rose-300 shadow-[0_3px_10px_rgba(244,63,94,0.2)]" },
-                      { value: "Documentation", label: "Docs", icon: FileText, activeStyle: "from-blue-500/20 to-sky-500/10 border-blue-500/50 text-blue-600 dark:text-blue-300 shadow-[0_3px_10px_rgba(59,130,246,0.2)]" },
+                      { value: "Feature", label: "Feature", icon: Sparkles, activeStyle: "from-foreground/15 to-muted/40 border-foreground/50 text-foreground shadow-sm" },
+                      { value: "Bug", label: "Bug", icon: AlertCircle, activeStyle: "from-foreground/15 to-muted/40 border-foreground/50 text-foreground shadow-sm" },
+                      { value: "Documentation", label: "Docs", icon: FileText, activeStyle: "from-foreground/15 to-muted/40 border-foreground/50 text-foreground shadow-sm" },
                     ] as const).map(({ value, label, icon: Icon, activeStyle }) => (
                       <button
                         key={value}
@@ -1974,9 +1974,9 @@ export function TaskDashboard() {
                   </span>
                   <div className="grid grid-cols-3 gap-2.5">
                     {([
-                      { value: "low", label: "Low", icon: ArrowDown, activeStyle: "from-zinc-500/20 to-zinc-600/10 border-zinc-400/50 text-zinc-700 dark:text-zinc-300 shadow-[0_3px_10px_rgba(150,150,150,0.2)]" },
-                      { value: "medium", label: "Medium", icon: ArrowRightIcon, activeStyle: "from-amber-500/20 to-orange-500/10 border-amber-500/50 text-amber-600 dark:text-amber-300 shadow-[0_3px_10px_rgba(245,158,11,0.25)]" },
-                      { value: "high", label: "High", icon: ArrowUp, activeStyle: "from-rose-500/25 to-red-600/15 border-rose-500/60 text-rose-600 dark:text-rose-300 shadow-[0_3px_10px_rgba(244,63,94,0.3)] font-extrabold" },
+                      { value: "low", label: "Low", icon: ArrowDown, activeStyle: "from-muted/60 to-muted/20 border-border text-muted-foreground shadow-xs" },
+                      { value: "medium", label: "Medium", icon: ArrowRightIcon, activeStyle: "from-secondary to-muted/40 border-foreground/30 text-foreground shadow-xs" },
+                      { value: "high", label: "High", icon: ArrowUp, activeStyle: "from-foreground/15 to-foreground/5 border-foreground/60 text-foreground shadow-sm font-extrabold" },
                     ] as const).map(({ value, label, icon: Icon, activeStyle }) => (
                       <button
                         key={value}
@@ -2225,7 +2225,7 @@ export function TaskDashboard() {
                         variant="outline"
                         size="sm"
                         onClick={() => selectedTask && convertTaskToNote(selectedTask)}
-                        className="h-8 text-xs border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5 hover:bg-indigo-500/15 font-semibold gap-1"
+                        className="h-8 text-xs border-border text-foreground bg-secondary hover:bg-accent font-semibold gap-1"
                         title="Save task details as a Note"
                       >
                         <FileText className="size-3.5" /> Convert to Note
@@ -2234,7 +2234,7 @@ export function TaskDashboard() {
                         variant="outline"
                         size="sm"
                         onClick={() => selectedTask && convertTaskToEvent(selectedTask)}
-                        className="h-8 text-xs border-purple-500/30 text-purple-600 dark:text-purple-400 bg-purple-500/5 hover:bg-purple-500/15 font-semibold gap-1"
+                        className="h-8 text-xs border-border text-foreground bg-secondary hover:bg-accent font-semibold gap-1"
                         title="Schedule task execution event in Calendar"
                       >
                         <CalendarIcon className="size-3.5" /> Schedule Event
@@ -2335,8 +2335,8 @@ function TaskCard({
             {visibleColumns.includes("priority") && (
               <span className={cls(
                 "text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border font-mono",
-                task.priority === "high" ? "bg-red-500/10 text-red-500 border-red-500/20 font-extrabold" :
-                  task.priority === "medium" ? "bg-amber-500/10 text-amber-500 border-amber-500/20" :
+                task.priority === "high" ? "bg-foreground text-background border-foreground font-extrabold" :
+                  task.priority === "medium" ? "bg-secondary text-secondary-foreground border-border" :
                     "bg-muted/40 text-muted-foreground border-border/40"
               )}>
                 {task.priority}
@@ -2390,7 +2390,7 @@ function TaskCard({
             variant="ghost"
             size="icon"
             onClick={() => onDelete(task.id)}
-            className="h-6 w-6 rounded-lg hover:bg-rose-500/10 text-muted-foreground hover:text-rose-500"
+            className="h-6 w-6 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="size-3" />
           </Button>

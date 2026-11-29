@@ -135,7 +135,7 @@ export function BrainConfigTab({
     <TooltipProvider>
       <div className="flex-1 overflow-y-auto scrollbar-thin min-h-0 bg-background/40">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-          
+
           {/* Provider Spotlight Header */}
           <div className="dashboard-3d-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -145,7 +145,7 @@ export function BrainConfigTab({
                   <h2 className="text-base font-extrabold text-foreground">{provider.name}</h2>
                   <StatusChip status={provider.status} />
                   {provider.isActive && (
-                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold">
+                    <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold">
                       ACTIVE ENGINE
                     </Badge>
                   )}
@@ -176,7 +176,7 @@ export function BrainConfigTab({
                 className={cn(
                   "h-8.5 text-xs font-semibold gap-1.5 cursor-pointer transition-all",
                   provider.isActive
-                    ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-xs"
+                    ? "bg-secondary text-secondary-foreground border border-border hover:bg-accent shadow-xs"
                     : "bg-foreground text-background hover:bg-foreground/90"
                 )}
                 onClick={() => { if (!provider.isActive) activateProvider(provider.id); }}
@@ -252,14 +252,14 @@ export function BrainConfigTab({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[11px] font-bold">
                     <span className="text-foreground">Max Generation Tokens</span>
-                    <span className="font-mono text-xs text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">{maxTokens} tok</span>
+                    <span className="font-mono text-xs text-foreground bg-muted px-2 py-0.5 rounded border border-border">{maxTokens} tok</span>
                   </div>
                   <div className="flex items-center gap-3 pt-1">
                     <input
                       type="range" min="256" max="8192" step="256"
                       value={maxTokens}
                       onChange={(e) => setMaxTokens(parseInt(e.target.value))}
-                      className="w-full accent-blue-500 bg-blue-500/20 h-1.5 rounded-lg cursor-pointer"
+                      className="w-full accent-primary bg-muted h-1.5 rounded-lg cursor-pointer"
                     />
                   </div>
                   <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
@@ -273,14 +273,14 @@ export function BrainConfigTab({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[11px] font-bold">
                     <span className="text-foreground">Top-P Sampling</span>
-                    <span className="font-mono text-xs text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">{topP.toFixed(2)}</span>
+                    <span className="font-mono text-xs text-foreground bg-muted px-2 py-0.5 rounded border border-border">{topP.toFixed(2)}</span>
                   </div>
                   <div className="flex items-center gap-3 pt-1">
                     <input
                       type="range" min="0.1" max="1.0" step="0.05"
                       value={topP}
                       onChange={(e) => setTopP(parseFloat(e.target.value))}
-                      className="w-full accent-purple-500 bg-purple-500/20 h-1.5 rounded-lg cursor-pointer"
+                      className="w-full accent-primary bg-muted h-1.5 rounded-lg cursor-pointer"
                     />
                   </div>
                   <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
@@ -313,7 +313,7 @@ export function BrainConfigTab({
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                    <Gauge className="size-4 text-emerald-400" />
+                    <Gauge className="size-4 text-foreground" />
                     Speed &amp; Latency Benchmark
                   </CardTitle>
                   <CardDescription className="text-[11px] text-muted-foreground mt-0.5">
@@ -323,7 +323,7 @@ export function BrainConfigTab({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 text-xs font-bold gap-1.5 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 cursor-pointer"
+                  className="h-8 text-xs font-bold gap-1.5 border-border text-foreground bg-secondary hover:bg-accent cursor-pointer"
                   disabled={benchmarkStatus === "running"}
                   onClick={runSpeedBenchmark}
                 >
@@ -342,25 +342,25 @@ export function BrainConfigTab({
                 <div className="space-y-3.5 dashboard-inner-card p-4">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="text-muted-foreground">Benchmark Progress</span>
-                    <span className="font-mono text-emerald-400">{benchmarkProgress}%</span>
+                    <span className="font-mono text-foreground">{benchmarkProgress}%</span>
                   </div>
                   <Progress value={benchmarkProgress} className="h-2 bg-muted" />
 
                   <div className="grid grid-cols-2 gap-4 pt-1">
                     <div className="dashboard-inner-card p-3.5 text-center">
                       <p className="text-[10px] font-bold text-muted-foreground uppercase">Token Throughput Speed</p>
-                      <p className="text-xl font-black font-mono text-emerald-400 mt-1">{benchmarkSpeed} <span className="text-xs font-semibold text-muted-foreground">tok/s</span></p>
+                      <p className="text-xl font-black font-mono text-foreground mt-1">{benchmarkSpeed} <span className="text-xs font-semibold text-muted-foreground">tok/s</span></p>
                     </div>
                     <div className="dashboard-inner-card p-3.5 text-center">
                       <p className="text-[10px] font-bold text-muted-foreground uppercase">Response TTFT Latency</p>
-                      <p className="text-xl font-black font-mono text-blue-400 mt-1">{benchmarkLatency} <span className="text-xs font-semibold text-muted-foreground">ms</span></p>
+                      <p className="text-xl font-black font-mono text-foreground mt-1">{benchmarkLatency} <span className="text-xs font-semibold text-muted-foreground">ms</span></p>
                     </div>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-between p-3.5 rounded-xl border border-dashed border-black/20 dark:border-white/20 bg-muted/10">
                   <div className="flex items-center gap-3">
-                    <Sparkles className="size-5 text-emerald-400 shrink-0" />
+                    <Sparkles className="size-5 text-foreground shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-foreground">Ready to Benchmark</p>
                       <p className="text-[11px] text-muted-foreground">Click "Run Benchmark" to measure real-time latency and throughput.</p>
@@ -378,7 +378,7 @@ export function BrainConfigTab({
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                      <Server className="size-4 text-cyan-400" />
+                      <Server className="size-4 text-foreground" />
                       Local Server Endpoint
                     </CardTitle>
                     <CardDescription className="text-[11px] text-muted-foreground mt-0.5">
@@ -415,7 +415,7 @@ export function BrainConfigTab({
                 {SETUP_INSTRUCTIONS[provider.id] && (
                   <div className="rounded-xl border border-border bg-muted/20 p-4">
                     <div className="flex items-start gap-2.5">
-                      <Info className="size-4 text-cyan-400 mt-0.5 shrink-0" />
+                      <Info className="size-4 text-foreground mt-0.5 shrink-0" />
                       <div className="space-y-1">
                         <p className="text-xs font-bold text-foreground">Local Server Instructions</p>
                         <div className="text-[11px] text-muted-foreground leading-relaxed">
@@ -433,7 +433,7 @@ export function BrainConfigTab({
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                      <ShieldCheck className="size-4 text-indigo-400" />
+                      <ShieldCheck className="size-4 text-foreground" />
                       API Credentials &amp; Security Keys
                     </CardTitle>
                     <CardDescription className="text-[11px] text-muted-foreground mt-0.5">
@@ -443,7 +443,7 @@ export function BrainConfigTab({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-8 text-xs font-bold gap-1 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer"
+                    className="h-8 text-xs font-bold gap-1 border-border text-foreground bg-secondary hover:bg-accent cursor-pointer"
                     onClick={() => setAddKeyMode(true)}
                   >
                     <Plus className="size-3.5" /> Add API Key
@@ -453,7 +453,7 @@ export function BrainConfigTab({
 
               <CardContent className="pt-4">
                 {addKeyMode && (
-                  <div className="mb-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-3">
+                  <div className="mb-4 rounded-xl border border-border bg-muted/40 p-4 space-y-3">
                     <p className="text-xs font-bold text-foreground">Register New API Key</p>
                     <Input
                       placeholder="Label (e.g. Production Key, Staging)"
@@ -505,7 +505,7 @@ export function BrainConfigTab({
                           <div className="flex items-center gap-2">
                             <p className="font-bold text-foreground">{k.label}</p>
                             {k.isActive ? (
-                              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[9px] font-mono">ACTIVE</Badge>
+                              <Badge className="bg-secondary text-secondary-foreground border-border text-[9px] font-mono">ACTIVE</Badge>
                             ) : (
                               <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">INACTIVE</Badge>
                             )}
@@ -529,10 +529,10 @@ export function BrainConfigTab({
                             <TooltipTrigger asChild>
                               <Button
                                 size="sm" variant="ghost"
-                                className="h-7 w-7 p-0 text-muted-foreground hover:text-emerald-500 cursor-pointer"
+                                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
                                 onClick={() => toggleKey(k.id)}
                               >
-                                <Check className={cn("size-3.5", k.isActive && "text-emerald-500")} />
+                                <Check className={cn("size-3.5", k.isActive && "text-foreground")} />
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>{k.isActive ? "Deactivate" : "Activate"}</TooltipContent>
@@ -563,7 +563,7 @@ export function BrainConfigTab({
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 text-xs font-bold gap-1 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 cursor-pointer"
+                      className="h-8 text-xs font-bold gap-1 border-border text-foreground bg-secondary hover:bg-accent cursor-pointer"
                       onClick={() => setAddKeyMode(true)}
                     >
                       <Plus className="size-3.5" /> Add Key

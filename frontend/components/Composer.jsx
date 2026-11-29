@@ -33,16 +33,16 @@ const MAX_FILE_SIZE_MB = 5;
 
 function getFileInfo(filename) {
   const ext = filename?.split(".").pop()?.toLowerCase() || "";
-  if (ext === "pdf") return { icon: FileType, color: "text-red-400", bg: "bg-red-500", label: "PDF" };
-  if (["docx", "doc", "rtf", "odt"].includes(ext)) return { icon: FileText, color: "text-blue-400", bg: "bg-blue-500", label: ext.toUpperCase() };
-  if (["xlsx", "xls", "csv"].includes(ext)) return { icon: FileSpreadsheet, color: "text-green-400", bg: "bg-green-500", label: ext.toUpperCase() };
-  if (["pptx", "ppt"].includes(ext)) return { icon: Presentation, color: "text-orange-400", bg: "bg-orange-500", label: ext.toUpperCase() };
-  if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff", "svg"].includes(ext)) return { icon: FileIcon, color: "text-purple-400", bg: "bg-purple-500", label: "Image" };
-  if (["json", "jsonl", "xml", "yaml", "yml"].includes(ext)) return { icon: FileJson, color: "text-yellow-400", bg: "bg-yellow-500", label: ext.toUpperCase() };
-  if (["html", "htm", "md", "mdx", "rst"].includes(ext)) return { icon: FileCode, color: "text-cyan-400", bg: "bg-cyan-500", label: ext.toUpperCase() };
-  if (["py", "js", "ts", "jsx", "tsx", "java", "cpp", "c", "cs", "go", "rs", "rb", "php", "sh", "sql"].includes(ext)) return { icon: FileCode, color: "text-indigo-400", bg: "bg-indigo-500", label: ext.toUpperCase() };
-  if (ext === "zip") return { icon: Archive, color: "text-zinc-400", bg: "bg-zinc-600", label: "ZIP" };
-  return { icon: FileIcon, color: "text-zinc-400", bg: "bg-zinc-600", label: ext.toUpperCase() || "File" };
+  if (ext === "pdf") return { icon: FileType, color: "text-primary-foreground", bg: "bg-primary", label: "PDF" };
+  if (["docx", "doc", "rtf", "odt"].includes(ext)) return { icon: FileText, color: "text-primary-foreground", bg: "bg-primary", label: ext.toUpperCase() };
+  if (["xlsx", "xls", "csv"].includes(ext)) return { icon: FileSpreadsheet, color: "text-primary-foreground", bg: "bg-primary", label: ext.toUpperCase() };
+  if (["pptx", "ppt"].includes(ext)) return { icon: Presentation, color: "text-primary-foreground", bg: "bg-primary", label: ext.toUpperCase() };
+  if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff", "svg"].includes(ext)) return { icon: FileIcon, color: "text-primary-foreground", bg: "bg-primary", label: "Image" };
+  if (["json", "jsonl", "xml", "yaml", "yml"].includes(ext)) return { icon: FileJson, color: "text-primary-foreground", bg: "bg-primary", label: ext.toUpperCase() };
+  if (["html", "htm", "md", "mdx", "rst"].includes(ext)) return { icon: FileCode, color: "text-primary-foreground", bg: "bg-primary", label: ext.toUpperCase() };
+  if (["py", "js", "ts", "jsx", "tsx", "java", "cpp", "c", "cs", "go", "rs", "rb", "php", "sh", "sql"].includes(ext)) return { icon: FileCode, color: "text-primary-foreground", bg: "bg-primary", label: ext.toUpperCase() };
+  if (ext === "zip") return { icon: Archive, color: "text-secondary-foreground", bg: "bg-secondary", label: "ZIP" };
+  return { icon: FileIcon, color: "text-secondary-foreground", bg: "bg-secondary", label: ext.toUpperCase() || "File" };
 }
 
 function AttachedFilePill({ file, uploading, onRemove }) {
@@ -51,8 +51,8 @@ function AttachedFilePill({ file, uploading, onRemove }) {
   const shortName = file.name.length > 28 ? file.name.slice(0, 26) + "..." : file.name;
   return (
     <div className="flex items-center gap-2.5 rounded-lg border border-border bg-muted/50 px-3 py-2 shadow-xs max-w-[280px] relative">
-      <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", info.bg)}>
-        <Icon className="h-4 w-4 text-white" />
+      <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", info.bg, info.color)}>
+        <Icon className="h-4 w-4" />
       </div>
       <div className="overflow-hidden flex-1">
         <p className="text-[13px] font-medium text-zinc-800 dark:text-zinc-100 truncate leading-snug">{shortName}</p>
@@ -800,7 +800,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
                   <span>{feat.label}</span>
                   <button
                     onClick={() => setSelectedFeatures((prev) => prev.filter((f) => f.id !== feat.id))}
-                    className="ml-1 hover:text-red-500 transition-colors shrink-0 cursor-pointer"
+                    className="ml-1 hover:text-destructive transition-colors shrink-0 cursor-pointer"
                   >
                     <X className="h-2.5 w-2.5" />
                   </button>

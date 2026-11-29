@@ -24,7 +24,7 @@ export function FinalCTA() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative text-center border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl rounded-3xl p-10 md:p-16 [box-shadow:0_0_0_1px_rgba(0,0,0,.04),0_20px_50px_rgba(0,0,0,.12),0_40px_80px_rgba(0,0,0,.08)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff10_inset,0_0_0_1px_rgba(255,255,255,.06),0_20px_60px_rgba(0,0,0,.8)]"
+          className="relative text-center border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl rounded-3xl p-10 md:p-16 shadow-2xl shadcn-specular-rim"
         >
           {/* Unified 3D Section Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-muted/50 text-foreground text-xs font-medium tracking-wide shadow-xs mb-6">

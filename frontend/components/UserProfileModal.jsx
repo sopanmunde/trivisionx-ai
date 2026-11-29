@@ -344,7 +344,7 @@ export function UserProfileModal({ isOpen, onClose, onUpdate = () => {} }) {
                                 </span>
                               </div>
                               <span
-                                className={`text-[11px] font-bold ${item.ok ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}
+                                className={`text-[11px] font-bold ${item.ok ? "text-foreground" : "text-muted-foreground"}`}
                               >
                                 {item.status}
                               </span>

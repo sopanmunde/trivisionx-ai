@@ -41,8 +41,8 @@ function MetricCard({ title, value, badgeText, isPositive, icon, subtitle }: Met
           <span
             className={`inline-flex items-center gap-0.5 font-semibold text-[11px] font-mono px-1.5 py-0.5 rounded-md ${
               isPositive
-                ? "bg-green-500/10 text-green-500"
-                : "bg-red-500/10 text-red-500"
+                ? "bg-secondary text-foreground border border-border"
+                : "bg-destructive/10 text-destructive border border-destructive/20"
             }`}
           >
             {badgeText}
@@ -61,11 +61,11 @@ function formatCompactNumber(val: number): string {
 }
 
 const BAR_COLORS = [
-  "bg-blue-500",
-  "bg-emerald-500",
-  "bg-amber-500",
-  "bg-violet-500",
-  "bg-rose-500",
+  "bg-primary",
+  "bg-foreground/75",
+  "bg-foreground/55",
+  "bg-muted-foreground",
+  "bg-muted-foreground/60",
 ];
 
 export function AnalyticsDashboard() {
@@ -352,7 +352,7 @@ export function AnalyticsDashboard() {
                             {log.provider || "default"}/{log.model || "default"}
                           </td>
                           <td className="py-2.5 text-right">
-                            <span className={`inline-flex items-center gap-1 text-[11px] ${ok ? "text-green-500" : "text-rose-500"}`}>
+                            <span className={`inline-flex items-center gap-1 text-[11px] ${ok ? "text-foreground font-semibold" : "text-destructive"}`}>
                               {ok ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
                               {log.status || "unknown"}
                             </span>

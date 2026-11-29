@@ -195,7 +195,7 @@ export function GlobalCommandPalette() {
             className="flex items-center justify-between"
           >
             <div className="flex items-center gap-2">
-              <Play className="w-4 h-4 text-emerald-500" />
+              <Play className="w-4 h-4 text-primary" />
               <span>Play / Pause Simulation</span>
             </div>
             <Kbd>Space</Kbd>
@@ -291,7 +291,7 @@ export function GlobalCommandPalette() {
             className="flex items-center justify-between"
           >
             <div className="flex items-center gap-2">
-              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-primary" />}
+              {theme === "dark" ? <Sun className="w-4 h-4 text-foreground" /> : <Moon className="w-4 h-4 text-foreground" />}
               <span>Toggle Light / Dark Mode</span>
             </div>
             <KbdGroup>

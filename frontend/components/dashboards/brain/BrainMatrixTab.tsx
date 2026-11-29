@@ -33,7 +33,7 @@ export function BrainMatrixTab({
       <div className="dashboard-3d-card overflow-hidden">
         <div className="p-4 border-b border-black/15 dark:border-white/20 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Scale className="size-4 text-amber-400" />
+            <Scale className="size-4 text-foreground" />
             <h3 className="text-xs font-bold text-foreground">Model Performance Matrix</h3>
           </div>
           <span className="text-xs text-muted-foreground font-mono font-medium">Select models to compare metrics</span>
@@ -75,7 +75,7 @@ export function BrainMatrixTab({
                     </td>
                     <td className="p-3 text-right font-mono font-semibold text-foreground">{m.throughput} <span className="text-[10px] text-muted-foreground">t/s</span></td>
                     <td className="p-3 text-right font-mono text-foreground">{m.latency} ms</td>
-                    <td className="p-3 text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">{m.mmlu}%</td>
+                    <td className="p-3 text-right font-mono font-medium text-foreground">{m.mmlu}%</td>
                     <td className="p-3 text-right font-mono text-foreground">${m.costIn.toFixed(2)}</td>
                     <td className="p-3 text-center font-mono text-muted-foreground">{m.context}</td>
                   </tr>
@@ -128,11 +128,11 @@ export function BrainMatrixTab({
                     <div key={m.id} className="space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-mono text-foreground">{m.name}</span>
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{m.mmlu}%</span>
+                        <span className="font-semibold text-foreground">{m.mmlu}%</span>
                       </div>
                       <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                         <div
-                          className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+                          className="bg-primary h-full rounded-full transition-all duration-300"
                           style={{ width: `${m.mmlu}%` }}
                         />
                       </div>
@@ -180,12 +180,12 @@ export function BrainMatrixTab({
               <div className="dashboard-inner-card p-3 text-center">
                 <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Most Cost-Effective</p>
                 <p className="text-xs font-bold text-foreground font-mono truncate">{cheapestComparedModel?.name}</p>
-                <Badge variant="secondary" className="mt-1 text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-none">${cheapestComparedModel?.costIn.toFixed(2)}/1M</Badge>
+                <Badge variant="secondary" className="mt-1 text-[9px] bg-secondary text-secondary-foreground border-border">${cheapestComparedModel?.costIn.toFixed(2)}/1M</Badge>
               </div>
               <div className="dashboard-inner-card p-3 text-center">
                 <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mb-1">Highest Accuracy</p>
                 <p className="text-xs font-bold text-foreground font-mono truncate">{highestQualityComparedModel?.name}</p>
-                <Badge variant="secondary" className="mt-1 text-[9px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border-none">{highestQualityComparedModel?.mmlu}% MMLU</Badge>
+                <Badge variant="secondary" className="mt-1 text-[9px] bg-muted text-foreground border-border">{highestQualityComparedModel?.mmlu}% MMLU</Badge>
               </div>
             </div>
           </div>

@@ -165,28 +165,28 @@ export function BrainTelemetryTab({
   const renderStatusBadge = (status: number, cacheHit?: boolean) => {
     if (cacheHit || status === 304) {
       return (
-        <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-cyan-500/40 text-cyan-400 font-mono font-bold bg-cyan-500/10">
-          <CheckCircle2 className="size-2.5 text-cyan-400" /> 304 CACHE
+        <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-border text-muted-foreground font-mono font-bold bg-muted">
+          <CheckCircle2 className="size-2.5 text-muted-foreground" /> 304 CACHE
         </span>
       );
     }
     if (status === 200) {
       return (
-        <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-emerald-500/40 text-emerald-400 font-mono font-bold bg-emerald-500/10">
-          <CheckCircle2 className="size-2.5 text-emerald-400" /> 200 OK
+        <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-border text-foreground font-mono font-bold bg-secondary">
+          <CheckCircle2 className="size-2.5 text-foreground" /> 200 OK
         </span>
       );
     }
     if (status === 429) {
       return (
-        <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-amber-500/40 text-amber-400 font-mono font-bold bg-amber-500/10">
-          <AlertTriangle className="size-2.5 text-amber-400" /> 429 LIMIT
+        <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-border text-foreground font-mono font-bold bg-muted/80">
+          <AlertTriangle className="size-2.5 text-foreground" /> 429 LIMIT
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-rose-500/40 text-rose-400 font-mono font-bold bg-rose-500/10">
-        <XCircle className="size-2.5 text-rose-400" /> {status} ERR
+      <span className="inline-flex items-center gap-1 rounded text-[9.5px] px-1.5 py-0.5 border border-destructive/40 text-destructive font-mono font-bold bg-destructive/10">
+        <XCircle className="size-2.5 text-destructive" /> {status} ERR
       </span>
     );
   };
@@ -196,13 +196,13 @@ export function BrainTelemetryTab({
       {/* Telemetry Control Bar */}
       <div className="dashboard-3d-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-            <Activity className="size-5 text-emerald-500 animate-pulse" />
+          <div className="p-2 rounded-xl bg-muted border border-border">
+            <Activity className="size-5 text-foreground animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xs font-bold text-foreground">Real-Time Brain Telemetry Engine</h3>
-              <span className="inline-flex items-center rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 text-[9.5px] font-bold px-2 py-0.5">
+              <span className="inline-flex items-center rounded-md bg-secondary text-secondary-foreground border border-border text-[9.5px] font-bold px-2 py-0.5">
                 {telemetryLive ? "LIVE STREAMING" : "PAUSED"}
               </span>
             </div>
@@ -276,13 +276,13 @@ export function BrainTelemetryTab({
         <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Clock className="size-4 text-emerald-400" /> Active Latency (TTFT)
+              <Clock className="size-4 text-foreground" /> Active Latency (TTFT)
             </span>
-            <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
+            <span className="size-2.5 rounded-full bg-foreground animate-ping" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveTtft} <span className="text-sm font-semibold text-muted-foreground">ms</span></span>
-            <span className="inline-flex items-center rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40 text-[10px] font-bold px-1.5 py-0.5">
+            <span className="inline-flex items-center rounded bg-secondary text-secondary-foreground border border-border text-[10px] font-bold px-1.5 py-0.5">
               {liveP95 > 0 ? `p95 ${liveP95}ms` : "Idle"}
             </span>
           </div>
@@ -292,9 +292,9 @@ export function BrainTelemetryTab({
         <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Zap className="size-4 text-blue-400" /> Token Stream Speed
+              <Zap className="size-4 text-foreground" /> Token Stream Speed
             </span>
-            <span className="inline-flex items-center rounded text-[10px] font-mono font-bold px-1.5 py-0.5 border border-blue-500/40 text-blue-400 bg-blue-500/10">
+            <span className="inline-flex items-center rounded text-[10px] font-mono font-bold px-1.5 py-0.5 border border-border text-foreground bg-secondary">
               Realtime
             </span>
           </div>
@@ -308,9 +308,9 @@ export function BrainTelemetryTab({
         <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Gauge className="size-4 text-indigo-400" /> Active Throughput
+              <Gauge className="size-4 text-foreground" /> Active Throughput
             </span>
-            <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30">{successRate.toFixed(1)}% Success</span>
+            <span className="text-xs font-bold text-secondary-foreground bg-secondary px-1.5 py-0.5 rounded border border-border">{successRate.toFixed(1)}% Success</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveReqPerMin}</span>
@@ -322,9 +322,9 @@ export function BrainTelemetryTab({
         <div className="dashboard-3d-card dashboard-3d-card-interactive p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Layers className="size-4 text-purple-400" /> Vector RAG Search
+              <Layers className="size-4 text-foreground" /> Vector RAG Search
             </span>
-            <span className="text-xs font-bold text-purple-400 bg-purple-500/10 px-1.5 py-0.5 rounded border border-purple-500/30">{cacheHitRate.toFixed(1)}% Cache</span>
+            <span className="text-xs font-bold text-foreground bg-muted px-1.5 py-0.5 rounded border border-border">{cacheHitRate.toFixed(1)}% Cache</span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveVectorLatency} <span className="text-sm font-semibold text-muted-foreground">ms</span></span>
@@ -340,7 +340,7 @@ export function BrainTelemetryTab({
           <div className="flex items-center justify-between border-b border-black/15 dark:border-white/20 pb-3">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-muted border border-black/10 dark:border-white/10">
-                <TrendingUp className="size-4.5 text-emerald-400" />
+                <TrendingUp className="size-4.5 text-foreground" />
               </div>
               <div>
                 <h4 className="text-sm font-extrabold text-foreground">Model Token Consumption Breakdown</h4>
@@ -356,11 +356,11 @@ export function BrainTelemetryTab({
             {providerShare.length > 0 ? (
               providerShare.slice(0, 6).map((item, idx) => {
                 const colors = [
-                  { bar: "bg-emerald-500", text: "text-emerald-400" },
-                  { bar: "bg-purple-500", text: "text-purple-400" },
-                  { bar: "bg-blue-500", text: "text-blue-400" },
-                  { bar: "bg-amber-500", text: "text-amber-400" },
-                  { bar: "bg-cyan-500", text: "text-cyan-400" },
+                  { bar: "bg-foreground", text: "text-foreground" },
+                  { bar: "bg-foreground/75", text: "text-foreground/85" },
+                  { bar: "bg-foreground/55", text: "text-muted-foreground" },
+                  { bar: "bg-foreground/40", text: "text-muted-foreground" },
+                  { bar: "bg-muted-foreground/40", text: "text-muted-foreground" },
                 ];
                 const palette = colors[idx % colors.length];
                 return (
@@ -397,14 +397,14 @@ export function BrainTelemetryTab({
           <div className="flex items-center justify-between border-b border-black/15 dark:border-white/20 pb-3">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-muted border border-black/10 dark:border-white/10">
-                <Activity className="size-4.5 text-blue-400" />
+                <Activity className="size-4.5 text-foreground" />
               </div>
               <div>
                 <h4 className="text-sm font-extrabold text-foreground">Measured Provider Latency (TTFT)</h4>
                 <p className="text-xs text-muted-foreground">Observed response latency per configured provider</p>
               </div>
             </div>
-            <span className="inline-flex items-center rounded-md border text-xs font-mono font-bold border-emerald-500/40 text-emerald-400 bg-emerald-500/10 px-2 py-0.5">
+            <span className="inline-flex items-center rounded-md border text-xs font-mono font-bold border-border text-foreground bg-secondary px-2 py-0.5">
               Measured Only
             </span>
           </div>
@@ -424,7 +424,7 @@ export function BrainTelemetryTab({
                 const lat = p.latency || 0;
                 const barPct = Math.min(100, Math.max(8, Math.round((lat / maxLat) * 100)));
                 const rating = lat < 200 ? "Ultra Fast" : lat < 600 ? "Fast" : "Standard";
-                const color = lat < 200 ? "bg-emerald-500" : lat < 600 ? "bg-blue-400" : "bg-amber-400";
+                const color = lat < 200 ? "bg-foreground" : lat < 600 ? "bg-foreground/65" : "bg-muted-foreground/50";
                 return (
                   <div key={p.id} className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono">
@@ -456,7 +456,7 @@ export function BrainTelemetryTab({
             <div className="flex items-center justify-between border-b border-black/15 dark:border-white/20 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-muted border border-black/10 dark:border-white/10">
-                  <LineChart className="size-4.5 text-indigo-400" />
+                  <LineChart className="size-4.5 text-foreground" />
                 </div>
                 <div>
                   <h4 className="text-xs font-extrabold text-foreground">Real-Time Throughput Bar Spectrum</h4>
@@ -464,8 +464,8 @@ export function BrainTelemetryTab({
                 </div>
               </div>
               <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="flex items-center gap-1.5 text-emerald-400 font-extrabold bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/30 text-[11px]">
-                  <span className="size-2 rounded-full bg-emerald-400 animate-pulse" /> Peak: {throughputGraph.length > 0 ? Math.max(...throughputGraph) : 0} tok/s
+                <span className="flex items-center gap-1.5 text-foreground font-extrabold bg-secondary px-2.5 py-1 rounded-md border border-border text-[11px]">
+                  <span className="size-2 rounded-full bg-foreground animate-pulse" /> Peak: {throughputGraph.length > 0 ? Math.max(...throughputGraph) : 0} tok/s
                 </span>
               </div>
             </div>
@@ -482,7 +482,7 @@ export function BrainTelemetryTab({
                         {val} tok/s
                       </div>
                       <div
-                        className="w-full rounded-t-md bg-gradient-to-t from-primary/30 via-primary/70 to-emerald-400 transition-all duration-300 group-hover:bg-emerald-300 group-hover:shadow-[0_0_12px_rgba(52,211,153,0.8)]"
+                        className="w-full rounded-t-md bg-gradient-to-t from-primary/30 via-primary/70 to-foreground transition-all duration-300 group-hover:bg-foreground"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
@@ -493,7 +493,7 @@ export function BrainTelemetryTab({
             <div className="flex items-center justify-between text-[11px] font-mono font-semibold text-muted-foreground pt-1">
               <span>- {telemetryWindow} ago</span>
               <span>Live Ticker ({telemetryInterval}s interval)</span>
-              <span className="text-emerald-400 font-bold">Now</span>
+              <span className="text-foreground font-bold">Now</span>
             </div>
           </div>
         )}
@@ -506,7 +506,7 @@ export function BrainTelemetryTab({
           {/* Header Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 shrink-0 border-b border-border/60 pb-2.5">
             <div className="flex items-center gap-2">
-              <Terminal className="size-4.5 text-cyan-400" />
+              <Terminal className="size-4.5 text-foreground" />
               <h4 className="text-xs font-extrabold text-foreground">Live Telemetry Event Log</h4>
               <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border font-bold">
                 {filteredLogs.length}/{telemetryStreamLogs.length}
@@ -550,7 +550,7 @@ export function BrainTelemetryTab({
               </Button>
 
               {/* Pulse Indicator */}
-              <span className="size-2.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.9)] ml-1" />
+              <span className="size-2.5 rounded-full bg-foreground animate-pulse ml-1" />
             </div>
           </div>
 
@@ -599,7 +599,7 @@ export function BrainTelemetryTab({
             {/* Console Container Header Bar */}
             <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-border text-[10px] font-mono text-muted-foreground shrink-0 px-1">
               <span className="flex items-center gap-1.5 font-bold text-foreground">
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="size-2 rounded-full bg-foreground animate-pulse" />
                 $ tail -f /var/log/telemetry.stream
               </span>
               <span className="text-muted-foreground">LIVE FEED</span>
@@ -650,7 +650,7 @@ export function BrainTelemetryTab({
 
                       <div className="text-right shrink-0 flex flex-col items-end gap-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="inline-flex items-center rounded text-[9.5px] px-1.5 py-0.5 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-mono font-bold bg-emerald-500/10">
+                          <span className="inline-flex items-center rounded text-[9.5px] px-1.5 py-0.5 border border-border text-foreground font-mono font-bold bg-secondary">
                             {log.latency}ms
                           </span>
                           {renderStatusBadge(log.status, log.cacheHit)}
@@ -700,7 +700,7 @@ export function BrainTelemetryTab({
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/50 border border-border">
                   <span className="text-[10px] text-muted-foreground font-sans block mb-0.5">Response Speed</span>
-                  <span className="font-bold text-emerald-400 text-xs">{selectedInspectorLog.latency} ms</span>
+                  <span className="font-bold text-foreground text-xs">{selectedInspectorLog.latency} ms</span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/50 border border-border">
                   <span className="text-[10px] text-muted-foreground font-sans block mb-0.5">Total Tokens</span>
@@ -710,7 +710,7 @@ export function BrainTelemetryTab({
                 </div>
                 <div className="p-2.5 rounded-lg bg-muted/50 border border-border">
                   <span className="text-[10px] text-muted-foreground font-sans block mb-0.5">Est. API Cost</span>
-                  <span className="font-bold text-blue-400 text-xs">
+                  <span className="font-bold text-foreground text-xs">
                     ${(selectedInspectorLog.cost ?? 0).toFixed(4)}
                   </span>
                 </div>
@@ -722,7 +722,7 @@ export function BrainTelemetryTab({
                   <div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/30 border border-border font-mono">
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground font-sans text-xs">Trace ID:</span>
-                      <span className="font-bold text-cyan-400">{selectedInspectorLog.traceId}</span>
+                      <span className="font-bold text-foreground">{selectedInspectorLog.traceId}</span>
                     </div>
                     <Button
                       size="sm"
@@ -735,17 +735,17 @@ export function BrainTelemetryTab({
                         setTimeout(() => setCopiedTraceId(false), 2000);
                       }}
                     >
-                      {copiedTraceId ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
+                      {copiedTraceId ? <Check className="size-3 text-foreground" /> : <Copy className="size-3" />}
                       {copiedTraceId ? "Copied" : "Copy Trace ID"}
                     </Button>
                   </div>
                 )}
 
                 {selectedInspectorLog.error && (
-                  <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 font-mono text-xs flex items-start gap-2">
-                    <ShieldAlert className="size-4 text-rose-400 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive font-mono text-xs flex items-start gap-2">
+                    <ShieldAlert className="size-4 text-destructive shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-bold text-rose-400 block mb-0.5 font-sans font-medium">Error Exception</span>
+                      <span className="font-bold text-destructive block mb-0.5 font-sans">Error Exception</span>
                       {selectedInspectorLog.error}
                     </div>
                   </div>
@@ -769,7 +769,7 @@ export function BrainTelemetryTab({
                       setTimeout(() => setCopiedJson(false), 2000);
                     }}
                   >
-                    {copiedJson ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
+                    {copiedJson ? <Check className="size-3 text-foreground" /> : <Copy className="size-3" />}
                     {copiedJson ? "Copied JSON" : "Copy Payload"}
                   </Button>
                 </div>

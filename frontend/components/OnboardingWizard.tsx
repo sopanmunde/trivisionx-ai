@@ -48,7 +48,7 @@ export function OnboardingWizard({ isOpen, onClose, onSelectPrompt }: Onboarding
       desc: "Fast multimodal context, deep reasoning",
       badge: "Default Free Quota",
       icon: Sparkles,
-      color: "from-blue-500/20 to-cyan-500/10 border-blue-500/40"
+      color: "bg-card border-primary/60"
     },
     {
       id: "openai",
@@ -56,7 +56,7 @@ export function OnboardingWizard({ isOpen, onClose, onSelectPrompt }: Onboarding
       desc: "High precision coding & instruction following",
       badge: "BYOK / Pro",
       icon: Cpu,
-      color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/40"
+      color: "bg-card border-primary/60"
     },
     {
       id: "anthropic",
@@ -64,7 +64,7 @@ export function OnboardingWizard({ isOpen, onClose, onSelectPrompt }: Onboarding
       desc: "Superior technical writing & nuanced synthesis",
       badge: "Pro",
       icon: Bot,
-      color: "from-purple-500/20 to-pink-500/10 border-purple-500/40"
+      color: "bg-card border-primary/60"
     },
     {
       id: "groq",
@@ -72,7 +72,7 @@ export function OnboardingWizard({ isOpen, onClose, onSelectPrompt }: Onboarding
       desc: "Ultra-low latency streaming (500+ tok/s)",
       badge: "Ultra Fast",
       icon: Zap,
-      color: "from-amber-500/20 to-orange-500/10 border-amber-500/40"
+      color: "bg-card border-primary/60"
     }
   ];
 
@@ -248,7 +248,7 @@ export function OnboardingWizard({ isOpen, onClose, onSelectPrompt }: Onboarding
                     />
                   </div>
                   <p className="text-[11px] text-muted-foreground/80 mt-1 flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     Keys are kept locally in your browser storage or isolated container session.
                   </p>
                 </div>
@@ -374,7 +374,7 @@ export function OnboardingWizard({ isOpen, onClose, onSelectPrompt }: Onboarding
                 className="space-y-4"
               >
                 <div className="text-center py-2">
-                  <div className="h-12 w-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 mx-auto flex items-center justify-center mb-2">
+                  <div className="h-12 w-12 rounded-full bg-muted border border-border text-foreground mx-auto flex items-center justify-center mb-2">
                     <CheckCircle2 className="h-6 w-6" />
                   </div>
                   <h3 className="text-lg font-bold text-foreground">You are All Set!</h3>

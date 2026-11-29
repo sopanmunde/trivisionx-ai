@@ -1,171 +1,182 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Terminal as TerminalIcon,
-  Play,
-  Copy,
-  Check,
-  Cpu,
-  Layers,
-  Sparkles,
-  Zap,
-  Activity,
-  HardDrive,
-  Code2,
-  Maximize2,
-  RefreshCw
-} from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, useInView, useReducedMotion, AnimatePresence } from "framer-motion";
+import { Check, Copy, Play, Terminal as TerminalIcon, ShieldCheck, Layers } from "lucide-react";
 
 interface CommandPreset {
   id: string;
+  label: string;
+  shortDesc: string;
+  endpoint: string;
   command: string;
-  title: string;
-  description: string;
-  output: Array<{
-    type: "prompt" | "info" | "success" | "warning" | "agent" | "tree" | "table" | "metric";
-    text: string;
-    delay?: number;
-  }>;
+  outputs: { type: "cmd" | "info" | "success" | "agent" | "done"; text: string }[];
 }
 
 const COMMAND_PRESETS: CommandPreset[] = [
   {
-    id: "run-pipeline",
-    command: "curl -N -X POST /api/chat -d '{\"mode\":\"agent\",\"workflow_type\":\"research\"}'",
-    title: "Multi-Agent Research Pipeline",
-    description: "Illustrative SSE workflow trace across LangGraph nodes, Pinecone MMR retrieval, and citation grounding.",
-    output: [
-      { type: "prompt", text: "$ curl -N -X POST http://localhost:8000/api/chat -d '{\"msg\":\"DeepSeek vs Claude\",\"mode\":\"agent\"}'" },
-      { type: "info", text: "[SSE] Initializing LangGraph StateGraph (planner, retriever, citation, summarizer, reporter)" },
-      { type: "agent", text: "├─ [NODE:PLANNER] Classified workflow -> 'research' | user namespace active" },
-      { type: "agent", text: "├─ [NODE:RETRIEVER] Querying Pinecone vector namespace with MMR reranking" },
-      { type: "success", text: "│  └─ [MMR_MATCH] Top relevant document chunks retrieved for context window" },
-      { type: "agent", text: "├─ [NODE:WEB_SEARCH] Querying configured search tool for live external references" },
-      { type: "agent", text: "├─ [NODE:LLM_GATEWAY] Streaming tokens via user BYOK provider key" },
-      { type: "success", text: "└─ [NODE:CITATION] Attached source metadata & saved MongoDB audit log" },
-      { type: "metric", text: "\n✔ Illustrative SSE trace • View real pipeline telemetry in /dashboard/analytics" }
-    ]
+    id: "chat-sse",
+    label: "1. Multi-Agent Chat SSE",
+    shortDesc: "LangGraph StateGraph Stream",
+    endpoint: "POST /api/chat",
+    command: `curl -N -X POST https://api.trivisionx.ai/api/chat \\\n  -H "Authorization: Bearer <token>" \\\n  -H "Content-Type: application/json" \\\n  -d '{"query":"Compare retrieval latency vs MMR lambda=0.75","provider":"gemini","model":"gemini-2.5-pro"}'`,
+    outputs: [
+      { type: "info", text: "→ Initializing LangGraph StateGraph [graph=research]" },
+      { type: "agent", text: "  ├─ [planner] decomposed query into 2 verification steps" },
+      { type: "agent", text: "  ├─ [retriever] queried Pinecone namespace (MMR lambda=0.75)" },
+      { type: "agent", text: "  ├─ [citation_auditor] verified evidence spans across retrieved docs" },
+      { type: "agent", text: "  └─ [reporter] streaming SSE deltas to workspace..." },
+      { type: "done", text: "[SSE event: complete] Example response stream finished." },
+    ],
   },
   {
-    id: "vector-query",
-    command: "GET /api/documents & GET /api/brain/telemetry/stats",
-    title: "Vector Namespace & Telemetry Overview",
-    description: "Illustrative REST API trace showing document chunk metadata and MongoDB telemetry aggregation.",
-    output: [
-      { type: "prompt", text: "$ curl -H \"Authorization: Bearer $TOKEN\" http://localhost:8000/api/documents" },
-      { type: "info", text: "[API] Querying MongoDB documents metadata + Pinecone user_namespace(user_id)" },
-      { type: "table", text: "FIELD         SOURCE                    ISOLATION" },
-      { type: "table", text: "----------------------------------------------------------------------" },
-      { type: "success", text: "chunk_count   MongoDB + Pinecone        namespace=\"user_<id>\"" },
-      { type: "success", text: "audit_logs    /api/audit-logs           filtered by current user_id" },
-      { type: "success", text: "brain_keys    /api/brain/keys           Fernet encrypted at rest" },
-      { type: "metric", text: "\n✔ Illustrative preview • Inspect your live workspace in Dashboard -> Brain" }
-    ]
+    id: "rag-ingest",
+    label: "2. RAG Ingest & Stats",
+    shortDesc: "Pinecone Index + Brain Telemetry",
+    endpoint: "POST /api/documents/upload/stream",
+    command: `curl -N -X POST https://api.trivisionx.ai/api/documents/upload/stream \\\n  -H "Authorization: Bearer <token>" \\\n  -F "file=@architecture_spec.pdf" && \\\ncurl -s https://api.trivisionx.ai/api/brain/telemetry/stats`,
+    outputs: [
+      { type: "info", text: "→ Parsing PDF stream (Gemini Vision OCR fallback standing by)" },
+      { type: "agent", text: "  ├─ Generating semantic chunks + Google GenAI embeddings" },
+      { type: "agent", text: "  ├─ Upserting vectors into user-scoped Pinecone namespace" },
+      { type: "success", text: "✓ Document indexed into isolated workspace namespace" },
+      { type: "info", text: "→ GET /api/brain/telemetry/stats → { status: 'ok', indexed_sources: 'illustrative_sample' }" },
+      { type: "done", text: "[200 OK] Ingestion & telemetry pipeline example ready." },
+    ],
   },
   {
-    id: "system-top",
-    command: "trivisionx monitor --top --interval=1s",
-    title: "Terminal Process Monitor (htop)",
-    description: "Live ASCII worker thread monitoring, memory allocation, and agent concurrency.",
-    output: [
-      { type: "prompt", text: "sopan@trivisionx:~/projects/agent-matrix (main*)$ trivisionx monitor --top --interval=1s" },
-      { type: "info", text: "TriVisionX Agent Matrix Process Monitor v2.4 | Uptime: 14d 06h 12m" },
-      { type: "metric", text: "CPU  [████████████████████░░░░░░░░░░] 64.2%  | 8 Cores Active" },
-      { type: "metric", text: "RAM  [████████████░░░░░░░░░░░░░░░░░░] 3.2GB / 16.0GB" },
-      { type: "metric", text: "TPS  [████████████████████████████░░] 142.8 req/sec [PEAK]" },
-      { type: "tree", text: "PID   WORKER_THREAD       STATUS    LATENCY   AGENT_TYPE" },
-      { type: "tree", text: "---------------------------------------------------------------" },
-      { type: "success", text: "4102  langgraph_worker_1  RUNNING   14ms      Router Node" },
-      { type: "success", text: "4103  pinecone_indexer_3  RUNNING   18ms      Vector MMR" },
-      { type: "success", text: "4104  python_sandbox_0    RUNNING   62ms      Code Sandbox" },
-      { type: "success", text: "4105  gemini_gateway_2    STREAMING 110ms     LLM Router" }
-    ]
-  }
+    id: "models-workflows",
+    label: "3. Gateway & Workflows",
+    shortDesc: "BYOK Models + Graph Catalog",
+    endpoint: "GET /api/models · GET /api/workflows",
+    command: `curl -s https://api.trivisionx.ai/api/models && \\\ncurl -s https://api.trivisionx.ai/api/workflows && \\\ncurl -s https://api.trivisionx.ai/api/reports/latest/export/pdf -o report.pdf`,
+    outputs: [
+      { type: "info", text: "→ Inspecting configured BYOK providers (Fernet-encrypted storage)" },
+      { type: "agent", text: "  ├─ Cloud: Google Gemini · OpenAI · Anthropic Claude · Groq · Mistral · Cohere" },
+      { type: "agent", text: "  ├─ Local: Ollama · LM Studio runtime endpoints" },
+      { type: "agent", text: "  └─ Graphs: Research · Competitive Matrix · Coding · Data Analysis · Summary · Technical" },
+      { type: "success", text: "✓ Export formats available via /api/reports/{id}/export/{pdf|docx|xlsx}" },
+      { type: "done", text: "[Example Output] Multi-provider routing & report export check complete." },
+    ],
+  },
 ];
 
 export function TerminalShowcase() {
-  const [selectedPreset, setSelectedPreset] = useState<CommandPreset>(COMMAND_PRESETS[0]);
-  const [copied, setCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState<"cli" | "topology" | "stats">("cli");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { once: true, margin: "-80px" });
+  const shouldReduceMotion = useReducedMotion();
+
+  const [activePresetId, setActivePresetId] = useState<string>(COMMAND_PRESETS[0].id);
   const [renderedLines, setRenderedLines] = useState<number>(0);
+  const [copied, setCopied] = useState<boolean>(false);
 
-  // Typewriter line animation whenever preset changes
+  const activePreset = COMMAND_PRESETS.find((p) => p.id === activePresetId) || COMMAND_PRESETS[0];
+
   useEffect(() => {
-    setRenderedLines(0);
-    const interval = setInterval(() => {
-      setRenderedLines((prev) => {
-        if (prev < selectedPreset.output.length) {
-          return prev + 1;
-        }
-        clearInterval(interval);
-        return prev;
-      });
-    }, 120);
+    if (!isInView) return;
+    if (shouldReduceMotion) {
+      setRenderedLines(activePreset.outputs.length);
+      return;
+    }
 
-    return () => clearInterval(interval);
-  }, [selectedPreset]);
+    setRenderedLines(0);
+    let current = 0;
+    const total = activePreset.outputs.length;
+
+    const timer = setInterval(() => {
+      current += 1;
+      setRenderedLines(current);
+      if (current >= total) {
+        clearInterval(timer);
+      }
+    }, 320);
+
+    return () => clearInterval(timer);
+  }, [activePresetId, activePreset.outputs.length, isInView, shouldReduceMotion]);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(selectedPreset.command);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(activePreset.command);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
   };
 
   return (
-    <section className="py-24 px-4 bg-background relative overflow-hidden">
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Unified Section Header */}
-        <div className="text-center mb-14 max-w-3xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary text-secondary-foreground text-xs font-medium tracking-wide shadow-xs mb-4"
-          >
-            <TerminalIcon className="w-3.5 h-3.5 text-primary" />
-            <span>DEVELOPER TERMINAL MATRIX</span>
-          </motion.div>
+    <section
+      id="developer-cli"
+      data-section-label="API & CLI"
+      ref={containerRef}
+      className="relative py-24 sm:py-28 px-4 sm:px-6 lg:px-8 bg-background text-foreground overflow-hidden border-t border-border/40"
+    >
+      <div className="max-w-5xl mx-auto relative z-10">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-12 space-y-4 max-w-3xl mx-auto"
+        >
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border/80 bg-card/80 text-muted-foreground text-[11px] font-mono tracking-wider uppercase shadow-2xs">
+            <TerminalIcon className="w-3.5 h-3.5 text-foreground" />
+            <span>ACT 05 // DEVELOPER EXPERIENCE</span>
+          </div>
 
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground"
-          >
-            Handcrafted Terminal Interface.
-            <br />
-            <span className="text-muted-foreground font-semibold">Live agent execution streaming.</span>
-          </motion.h2>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground">
+            Built for builders.
+            <span className="block text-muted-foreground font-normal">
+              Designed for execution.
+            </span>
+          </h2>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base mt-3 leading-relaxed"
-          >
-            Execute agent workflows directly from your command line. Inspect real-time execution outputs, sub-second vector queries, and system process telemetry.
-          </motion.p>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+            FastAPI orchestration endpoints, Server-Sent Events streaming, encrypted BYOK vault routing, and structured multi-format export deliverables.
+          </p>
+        </motion.div>
+
+        {/* Preset Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+          {COMMAND_PRESETS.map((preset) => {
+            const active = preset.id === activePreset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setActivePresetId(preset.id)}
+                className={`relative px-4 py-2 rounded-xl text-xs font-medium border transition-colors ${active
+                    ? "text-foreground border-border bg-card shadow-sm"
+                    : "text-muted-foreground border-transparent bg-muted/40 hover:bg-muted/70 hover:text-foreground"
+                  }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="terminal-tab-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-xl border border-border bg-card -z-10"
+                  />
+                )}
+                <span className="font-mono text-[11px]">{preset.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Outer Terminal Container */}
+        {/* Monolithic Glass Terminal Window */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden"
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.45 }}
+          className="relative rounded-2xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-2xl overflow-hidden"
         >
           {/* Top Mac/Linux Window Header Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 bg-muted/60 border-b border-border select-none">
             <div className="flex items-center gap-4">
               <div className="flex gap-2">
-                <span className="w-3 h-3 rounded-full bg-destructive/80 hover:bg-destructive cursor-pointer transition-colors" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80 hover:bg-amber-500 cursor-pointer transition-colors" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80 hover:bg-emerald-500 cursor-pointer transition-colors" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/25 cursor-pointer transition-colors" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/15 cursor-pointer transition-colors" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/10 cursor-pointer transition-colors" />
               </div>
               <div className="flex items-center gap-2 border-l border-border pl-4 font-mono text-xs text-muted-foreground">
                 <TerminalIcon className="w-4 h-4 text-primary" />
@@ -174,135 +185,89 @@ export function TerminalShowcase() {
               </div>
             </div>
 
-            {/* Quick Action Copy Button */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center px-2 py-0.5 rounded border border-border bg-background/80 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                Illustrative Example
+              </span>
               <button
+                type="button"
                 onClick={handleCopy}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-mono text-foreground hover:bg-accent hover:text-accent-foreground transition-all cursor-pointer"
+                aria-label="Copy curl command"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-background hover:bg-accent text-[11px] font-mono text-foreground transition-colors cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5 text-muted-foreground" />}
-                <span>{copied ? "Copied to Clipboard!" : "Copy Command"}</span>
+                {copied ? <Check className="w-3 h-3 text-foreground" /> : <Copy className="w-3 h-3" />}
+                <span>{copied ? "Copied" : "Copy"}</span>
               </button>
             </div>
           </div>
 
-          {/* Grid Layout: LEFT Command Selector Sidebar & RIGHT Live Terminal Output */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[460px]">
-            
-            {/* LEFT SIDE: Command Selector Sidebar */}
-            <div className="lg:col-span-4 relative p-6 bg-muted/30 border-b lg:border-b-0 lg:border-r border-border flex flex-col justify-between z-20">
-
-              <div className="space-y-6">
-                <div>
-                  <span className="text-[10px] font-mono text-primary font-bold uppercase tracking-wider block mb-1">
-                    CLI Command Presets
-                  </span>
-                  <h3 className="text-lg font-bold text-foreground mb-1">Select Execution Script</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Click any preset below to trigger the interactive terminal execution.
-                  </p>
-                </div>
-
-                {/* Preset List */}
-                <div className="space-y-3 font-mono text-xs">
-                  {COMMAND_PRESETS.map((preset) => {
-                    const isSelected = selectedPreset.id === preset.id;
-                    return (
-                      <div
-                        key={preset.id}
-                        onClick={() => setSelectedPreset(preset)}
-                        className={`p-3.5 rounded-xl border transition-all cursor-pointer group ${
-                          isSelected
-                            ? "bg-primary/10 border-primary/40 shadow-xs"
-                            : "bg-muted/40 border-border hover:bg-accent/60 hover:border-border"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className={`font-bold text-[11px] ${isSelected ? "text-primary" : "text-foreground"}`}>
-                            {preset.title}
-                          </span>
-                          {isSelected && (
-                            <span className="w-2 h-2 rounded-full bg-primary" />
-                          )}
-                        </div>
-                        <p className="text-[10.5px] text-muted-foreground line-clamp-2 leading-relaxed mb-2">
-                          {preset.description}
-                        </p>
-                        <code className="text-[9.5px] text-primary block truncate bg-background p-1.5 rounded border border-border">
-                          $ {preset.command}
-                        </code>
-                      </div>
-                    );
-                  })}
-                </div>
+          {/* Code + Simulated Execution Output */}
+          <div className="p-5 sm:p-7 font-mono text-xs sm:text-[13px] leading-relaxed space-y-5 bg-card/60 text-foreground">
+            {/* Input Command Block */}
+            <div className="rounded-xl border border-border bg-muted/40 p-4 overflow-x-auto">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
+                <span className="flex items-center gap-1.5 text-foreground font-semibold">
+                  <Play className="w-3 h-3 text-foreground" />
+                  Request Snippet
+                </span>
+                <span>{activePreset.endpoint}</span>
               </div>
-
-              {/* Sidebar Footer Stats */}
-              <div className="pt-4 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-                <span>Shell: ZSH / Bash</span>
-                <span className="text-foreground font-semibold">Node runtime: v2.4</span>
-              </div>
+              <pre className="whitespace-pre-wrap break-all text-foreground">
+                {activePreset.command}
+              </pre>
             </div>
 
-            {/* RIGHT SIDE: Dedicated Dark Terminal Console Display */}
-            <div className="lg:col-span-8 p-6 bg-zinc-950 dark:bg-black/90 text-zinc-100 font-mono text-xs flex flex-col justify-between relative overflow-hidden">
-
+            {/* Dedicated Monochrome Shadcn Output Console */}
+            <div className="rounded-xl border border-border bg-background/90 p-5 text-foreground font-mono text-xs flex flex-col justify-between relative overflow-hidden shadcn-specular-rim min-h-[210px]">
               <div className="space-y-3 relative z-10 overflow-x-auto scrollbar-thin pb-4">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={selectedPreset.id}
+                    key={activePreset.id}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
                     className="space-y-2 leading-relaxed"
                   >
-                    {selectedPreset.output.slice(0, renderedLines).map((line, idx) => {
-                      if (line.type === "prompt") {
+                    {activePreset.outputs.slice(0, renderedLines).map((line, idx) => {
+                      if (line.type === "cmd") {
                         return (
-                          <div key={idx} className="text-emerald-400 font-bold flex items-center gap-2">
+                          <div key={idx} className="text-foreground font-bold flex items-center gap-2">
                             <span>{line.text}</span>
-                            <span className="w-2 h-4 bg-emerald-400 inline-block" />
+                            <span className="w-2 h-4 bg-primary inline-block" />
                           </div>
                         );
                       }
                       if (line.type === "info") {
                         return (
-                          <div key={idx} className="text-sky-400">
+                          <div key={idx} className="text-muted-foreground">
                             {line.text}
                           </div>
                         );
                       }
                       if (line.type === "agent") {
                         return (
-                          <div key={idx} className="text-zinc-300 font-semibold pl-2">
+                          <div key={idx} className="text-foreground/85 pl-2">
                             {line.text}
                           </div>
                         );
                       }
                       if (line.type === "success") {
                         return (
-                          <div key={idx} className="text-emerald-300 pl-4 font-semibold">
+                          <div key={idx} className="text-foreground font-semibold pl-2">
                             {line.text}
                           </div>
                         );
                       }
-                      if (line.type === "table") {
+                      if (line.type === "done") {
                         return (
-                          <div key={idx} className="text-zinc-400 font-mono">
-                            {line.text}
-                          </div>
-                        );
-                      }
-                      if (line.type === "metric") {
-                        return (
-                          <div key={idx} className="text-primary-foreground bg-primary/20 p-2 rounded border border-primary/30 font-bold mt-2">
+                          <div key={idx} className="text-foreground bg-muted/60 p-2 rounded border border-border font-bold mt-2">
                             {line.text}
                           </div>
                         );
                       }
                       return (
-                        <div key={idx} className="text-zinc-300">
+                        <div key={idx} className="text-muted-foreground">
                           {line.text}
                         </div>
                       );
@@ -312,18 +277,32 @@ export function TerminalShowcase() {
               </div>
 
               {/* Terminal Bottom Status Ribbon */}
-              <div className="pt-4 border-t border-zinc-800 flex flex-wrap items-center justify-between text-[10px] text-zinc-400 font-mono relative z-10">
+              <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between text-[10px] text-muted-foreground font-mono relative z-10">
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="flex items-center gap-1.5 text-foreground font-bold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
                     CLI READY
                   </span>
                   <span>Exit Code: 0 (OK)</span>
                 </div>
-                <span className="text-zinc-500">Type 'trivisionx --help' for options</span>
+                <span className="text-muted-foreground">FastAPI SSE · Stream Active</span>
               </div>
             </div>
+          </div>
 
+          <div className="border-t border-border bg-muted/40 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border font-mono text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 px-4 py-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-foreground animate-pulse shrink-0" />
+              <span className="text-foreground font-medium">{activePreset.shortDesc}</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-foreground shrink-0" />
+              <span>Fernet-Encrypted BYOK Vault</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2.5">
+              <Layers className="w-3.5 h-3.5 text-foreground shrink-0" />
+              <span>User-Scoped Pinecone Namespaces</span>
+            </div>
           </div>
         </motion.div>
       </div>

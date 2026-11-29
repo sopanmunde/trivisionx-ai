@@ -35,13 +35,13 @@ export default function ActionMenu({
         side={side}
         sideOffset={sideOffset}
         className={cn(
-          "min-w-[155px] rounded-xl p-1.5 border border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-[#0C0C0D]/95 backdrop-blur-xl shadow-xl transition-all z-50",
+          "min-w-[155px] rounded-xl p-1.5 border border-border bg-popover/95 text-popover-foreground backdrop-blur-xl shadow-xl transition-all z-50",
           className
         )}
       >
         {items.map((item, i) => {
           if (item.separator) {
-            return <DropdownMenuSeparator key={i} className="my-1 bg-zinc-200/60 dark:bg-zinc-800/60" />;
+            return <DropdownMenuSeparator key={i} className="my-1 bg-border" />;
           }
 
           const Icon = item.icon;
@@ -57,8 +57,8 @@ export default function ActionMenu({
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold cursor-pointer transition-colors outline-none select-none",
                 item.danger
-                  ? "text-red-600 dark:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/40 focus:text-red-600"
-                  : "text-zinc-700 dark:text-zinc-300 focus:bg-zinc-100 dark:focus:bg-zinc-800/80 focus:text-zinc-950 dark:focus:text-zinc-50"
+                  ? "text-destructive focus:bg-destructive/10 focus:text-destructive"
+                  : "text-foreground focus:bg-accent focus:text-accent-foreground"
               )}
             >
               {Icon && <Icon className="h-3.5 w-3.5 shrink-0 opacity-75" />}

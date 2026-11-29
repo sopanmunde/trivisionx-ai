@@ -6,72 +6,58 @@ import { AnimatedList } from "@/components/magicui/animated-list";
 interface Item {
   name: string;
   description: string;
-  icon: string;
-  color: string;
+  badge: string;
   time: string;
 }
 
 const rawNotifications: Item[] = [
   {
-    name: "Payment received",
-    description: "TrivisionX Enterprise",
+    name: "Research graph completed",
+    description: "Cited Markdown synthesis assembled (Preview)",
     time: "2m ago",
-    icon: "💳",
-    color: "#10b981",
+    badge: "01",
   },
   {
-    name: "Agent dispatched",
-    description: "Auto-eval workflow triggered",
+    name: "Agent pipeline dispatched",
+    description: "Planner → Retriever → Citation Auditor (Preview)",
     time: "5m ago",
-    icon: "⚡",
-    color: "#3b82f6",
+    badge: "02",
   },
   {
-    name: "Model sync completed",
-    description: "Gemini 2.5 Pro fine-tune indexed",
+    name: "Pinecone MMR query indexed",
+    description: "User-scoped namespace updated · λ=0.75 (Preview)",
     time: "12m ago",
-    icon: "🧠",
-    color: "#8b5cf6",
+    badge: "03",
   },
   {
-    name: "Security audit passed",
-    description: "Zero vulnerability flags",
+    name: "Kanban task created",
+    description: "Follow-up review scheduled in workspace (Preview)",
     time: "20m ago",
-    icon: "🛡️",
-    color: "#06b6d4",
+    badge: "04",
   },
   {
-    name: "New team invite",
-    description: "sarah@ai-labs.org joined workspace",
+    name: "Report export compiled",
+    description: "Structured PDF & DOCX artifact prepared (Preview)",
     time: "32m ago",
-    icon: "👥",
-    color: "#f59e0b",
+    badge: "05",
   },
 ];
 
 const notifications = Array.from({ length: 6 }, () => rawNotifications).flat();
 
-const Notification = ({ name, description, icon, color, time }: Item) => {
+const Notification = ({ name, description, badge, time }: Item) => {
   return (
     <figure
       className={cn(
         "relative mx-auto min-h-fit w-full max-w-[400px] cursor-pointer overflow-hidden rounded-xl p-3",
         "transition-all duration-200 ease-in-out hover:scale-[102%]",
-        // light styles
         "border border-border bg-card/90 shadow-sm backdrop-blur-sm",
-        // dark styles
         "dark:bg-card/70 dark:border-border/60"
       )}
     >
       <div className="flex flex-row items-center gap-3">
-        <div
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg shadow-sm"
-          style={{
-            backgroundColor: `${color}20`,
-            border: `1px solid ${color}40`,
-          }}
-        >
-          <span className="text-base">{icon}</span>
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted font-mono text-[11px] font-semibold text-foreground shadow-xs">
+          <span>{badge}</span>
         </div>
         <div className="flex flex-col overflow-hidden text-left">
           <figcaption className="flex flex-row items-center text-sm font-semibold text-foreground whitespace-pre">

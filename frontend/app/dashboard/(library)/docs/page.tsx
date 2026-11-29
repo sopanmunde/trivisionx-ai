@@ -7,8 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 export default function DashboardDocsPage() {
   return (
     <div className="relative min-h-full bg-background pb-16">
-      {/* 3D Ambient Backdrop Spotlight */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[360px] rounded-full blur-[140px] bg-gradient-to-tr from-blue-500/15 via-indigo-500/15 to-purple-500/10 dark:from-blue-600/25 dark:via-purple-600/25 dark:to-cyan-400/20 -z-10" />
+      {/* Subtle Monochrome Ambient Spotlight */}
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[700px] h-[360px] rounded-full blur-[140px] bg-foreground/[0.04] -z-10" />
 
       <div className="relative px-6 py-8 lg:px-8 max-w-7xl mx-auto space-y-8">
         {/* Header */}

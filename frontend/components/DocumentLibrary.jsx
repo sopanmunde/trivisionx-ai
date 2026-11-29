@@ -51,103 +51,103 @@ function RealisticDocIcon({ filename, className }) {
 
   let theme = {
     badge: "PDF",
-    bg: "from-red-500/20 via-red-500/10 to-rose-600/20",
-    border: "border-red-500/40",
-    headerBg: "bg-red-600 text-white",
-    linesColor: "bg-red-400/50",
+    bg: "from-muted/90 via-muted/40 to-card",
+    border: "border-border",
+    headerBg: "bg-foreground text-background",
+    linesColor: "bg-foreground/25",
     IconComponent: FileText,
-    accent: "text-red-400",
+    accent: "text-foreground",
   }
 
   if (["pdf"].includes(ext)) {
     theme = {
       badge: "PDF",
-      bg: "from-red-500/20 via-red-500/10 to-rose-600/20",
-      border: "border-red-500/40",
-      headerBg: "bg-red-600 text-white",
-      linesColor: "bg-red-400/50",
+      bg: "from-muted/90 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileType,
-      accent: "text-red-400",
+      accent: "text-foreground",
     }
   } else if (["doc", "docx", "rtf", "odt"].includes(ext)) {
     theme = {
       badge: "DOCX",
-      bg: "from-blue-500/20 via-blue-500/10 to-indigo-600/20",
-      border: "border-blue-500/40",
-      headerBg: "bg-blue-600 text-white",
-      linesColor: "bg-blue-400/50",
+      bg: "from-secondary/80 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/90 text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FileText,
-      accent: "text-blue-400",
+      accent: "text-foreground",
     }
   } else if (["xls", "xlsx", "csv"].includes(ext)) {
     theme = {
       badge: "XLS",
-      bg: "from-emerald-500/20 via-emerald-500/10 to-teal-600/20",
-      border: "border-emerald-500/40",
-      headerBg: "bg-emerald-600 text-white",
-      linesColor: "bg-emerald-400/50",
+      bg: "from-muted/80 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileSpreadsheet,
-      accent: "text-emerald-400",
+      accent: "text-foreground",
     }
   } else if (["ppt", "pptx"].includes(ext)) {
     theme = {
       badge: "PPT",
-      bg: "from-orange-500/20 via-orange-500/10 to-amber-600/20",
-      border: "border-orange-500/40",
-      headerBg: "bg-orange-600 text-white",
-      linesColor: "bg-orange-400/50",
+      bg: "from-secondary/75 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/85 text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: Presentation,
-      accent: "text-orange-400",
+      accent: "text-foreground",
     }
   } else if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"].includes(ext)) {
     theme = {
       badge: ext.toUpperCase().slice(0, 4),
-      bg: "from-purple-500/20 via-purple-500/10 to-pink-600/20",
-      border: "border-purple-500/40",
-      headerBg: "bg-purple-600 text-white",
-      linesColor: "bg-purple-400/50",
+      bg: "from-muted/80 via-muted/35 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: ImageIcon,
-      accent: "text-purple-400",
+      accent: "text-foreground",
     }
   } else if (["json", "jsonl"].includes(ext)) {
     theme = {
       badge: "JSON",
-      bg: "from-amber-500/20 via-amber-500/10 to-yellow-600/20",
-      border: "border-amber-500/40",
-      headerBg: "bg-amber-600 text-white",
-      linesColor: "bg-amber-400/50",
+      bg: "from-secondary/80 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground/90 text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileJson,
-      accent: "text-amber-400",
+      accent: "text-foreground",
     }
   } else if (["py", "js", "ts", "jsx", "tsx", "java", "cpp", "c", "cs", "go", "rs", "html", "css", "sh", "sql"].includes(ext)) {
     theme = {
       badge: ext.toUpperCase().slice(0, 4),
-      bg: "from-cyan-500/20 via-cyan-500/10 to-blue-600/20",
-      border: "border-cyan-500/40",
-      headerBg: "bg-cyan-600 text-white",
-      linesColor: "bg-cyan-400/50",
+      bg: "from-muted/90 via-muted/40 to-card",
+      border: "border-border",
+      headerBg: "bg-foreground text-background",
+      linesColor: "bg-foreground/25",
       IconComponent: FileCode,
-      accent: "text-cyan-400",
+      accent: "text-foreground",
     }
   } else if (["zip", "rar", "7z"].includes(ext)) {
     theme = {
       badge: "ZIP",
-      bg: "from-amber-600/20 via-amber-600/10 to-yellow-700/20",
-      border: "border-amber-600/40",
-      headerBg: "bg-amber-700 text-white",
-      linesColor: "bg-amber-500/50",
+      bg: "from-muted/70 via-muted/30 to-card",
+      border: "border-border",
+      headerBg: "bg-muted-foreground text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: Archive,
-      accent: "text-amber-500",
+      accent: "text-foreground",
     }
   } else {
     theme = {
       badge: ext.toUpperCase().slice(0, 4) || "TXT",
-      bg: "from-zinc-500/20 via-zinc-500/10 to-slate-600/20",
-      border: "border-zinc-500/40",
-      headerBg: "bg-zinc-600 text-white",
-      linesColor: "bg-zinc-400/50",
+      bg: "from-muted/70 via-muted/30 to-card",
+      border: "border-border",
+      headerBg: "bg-muted-foreground text-background",
+      linesColor: "bg-foreground/20",
       IconComponent: FileIcon,
-      accent: "text-zinc-400",
+      accent: "text-muted-foreground",
     }
   }
 
@@ -391,7 +391,7 @@ export default function DocumentLibrary({ open, onClose }) {
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            className="fixed inset-y-0 right-0 z-50 h-full w-full sm:w-[400px] sm:max-w-[400px] gap-4 p-4 sm:p-6 transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right flex flex-col border-l-[2px] border-border bg-card/70 backdrop-blur-xl shadow-[-4px_0_24px_rgba(0,0,0,0.12),_inset_1px_0_2px_rgba(0,0,0,0.05),_inset_-1px_0_1px_rgba(255,255,255,0.8)]"
+            className="fixed inset-y-0 right-0 z-50 h-full w-full sm:w-[400px] sm:max-w-[400px] gap-4 p-4 sm:p-6 transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right flex flex-col border-l border-border bg-card/85 backdrop-blur-xl shadow-2xl"
           >
             {/* Close Button */}
             <button

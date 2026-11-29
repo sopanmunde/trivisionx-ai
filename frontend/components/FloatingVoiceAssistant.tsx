@@ -263,7 +263,7 @@ export function FloatingVoiceAssistant({
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-border/60">
               <div className="flex items-center gap-2">
-                <div className={`h-2.5 w-2.5 rounded-full ${isRecording ? "bg-rose-500 animate-pulse" : "bg-muted-foreground"}`} />
+                <div className={`h-2.5 w-2.5 rounded-full ${isRecording ? "bg-primary animate-pulse" : "bg-muted-foreground"}`} />
                 <span className="text-xs font-semibold text-foreground">TriVisionX Voice-to-Action</span>
               </div>
               <button
@@ -295,8 +295,8 @@ export function FloatingVoiceAssistant({
                 onClick={toggleRecording}
                 className={`h-14 w-14 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${
                   isRecording
-                    ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30 scale-105"
-                    : "bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20"
+                    ? "bg-primary text-primary-foreground shadow-lg ring-4 ring-ring/20 scale-105"
+                    : "bg-muted text-foreground border border-border hover:bg-accent"
                 }`}
               >
                 {isRecording ? <Mic className="h-6 w-6 animate-pulse" /> : <MicOff className="h-6 w-6" />}
