@@ -1,8 +1,8 @@
 "use client";
 import { useState, useMemo, useEffect } from "react";
-import { X, SearchIcon, Plus, Clock, ChevronRight, CornerDownLeft } from "lucide-react";
+import { SearchIcon, Plus, Clock, ChevronRight, CornerDownLeft } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "./ui/dialog";
-import { Kbd } from "./ui/kbd";
+import { SearchInput } from "./ui/search-input";
 import { Badge } from "./ui/badge";
 
 function getTimeGroup(dateString) {
@@ -87,27 +87,16 @@ export default function SearchPopover({
         <DialogDescription className="sr-only">Locate previous chats, topics, or templates in your workspace history.</DialogDescription>
 
         {/* Search Header Container */}
-        <div className="relative px-5 py-4 border-b border-border/60 bg-gradient-to-b from-muted/50 via-card/80 to-card flex items-center gap-3">
-          <div className="size-10 rounded-2xl bg-gradient-to-b from-card to-muted border border-border/80 shadow-[0_4px_12px_rgba(0,0,0,0.12)] flex items-center justify-center shrink-0">
-            <SearchIcon className="size-4 text-foreground drop-shadow-xs" />
-          </div>
-
-          <div className="flex-1 min-w-0 relative flex items-center">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search conversations, topics, tags..."
-              className="w-full bg-background text-sm font-medium text-foreground placeholder:text-muted-foreground rounded-lg px-3.5 py-2 border border-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
-              autoFocus
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0 ml-1">
-            <Kbd className="h-6 text-[10px] px-2 font-mono border border-border/80 bg-muted/60 text-muted-foreground select-none rounded-lg">
-              ESC
-            </Kbd>
-          </div>
+        <div className="px-5 py-4 border-b border-border bg-muted/30">
+          <SearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search conversations, topics, tags..."
+            shortcut="ESC"
+            groupClassName="h-10 rounded-xl border-border bg-background"
+            className="text-sm font-medium"
+            autoFocus
+          />
         </div>
 
         {/* Scrollable Results Container */}

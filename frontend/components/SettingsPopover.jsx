@@ -1,150 +1,147 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import {
-  Globe,
-  HelpCircle,
+  User,
+  Settings,
+  Plug,
+  Cpu,
   Crown,
   BookOpen,
+  HelpCircle,
   LogOut,
   ChevronRight,
-  Settings,
-  Sparkles,
-  Zap,
-  Palette,
   Sun,
   Moon,
   Monitor,
+  Sparkles,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { UserProfileModal } from "./UserProfileModal";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
-import { AnimatedThemeToggler } from "./ui/animated-theme-toggler";
+
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { Separator } from "./ui/separator";
+import { UserProfileModal } from "./UserProfileModal";
 import { API_BASE_URL } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-function ShimmerBorder({ className = "" }) {
-  return (
-    <span
-      className={`pointer-events-none absolute inset-0 rounded-[inherit] ${className}`}
-      style={{
-        background:
-          "linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%)",
-        backgroundSize: "200% 100%",
-        animation: "shimmer-border 3s linear infinite",
-      }}
-    />
-  );
-}
-
-function MenuItem({
+function PopoverMenuItem({
   icon: Icon,
   label,
-  iconBg = "bg-muted",
-  iconColor = "text-muted-foreground",
+  hint,
   badge,
-  badgeColor = "bg-muted text-muted-foreground",
   suffix,
   onClick,
   danger = false,
-  as: Component = motion.button,
-  className = "",
 }) {
-  const motionProps = Component === motion.button ? { whileHover: { x: 2 }, transition: { duration: 0.15 } } : {};
-
   return (
-    <Component
+    <motion.button
+      type="button"
       onClick={onClick}
-      {...motionProps}
-      className={`group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] text-left transition-all duration-150 ${Component === motion.button ? "active:scale-[0.98]" : ""}
-        ${danger
-          ? "text-destructive hover:bg-destructive/10"
-          : "text-foreground hover:bg-accent"
-        } ${className}`}
+      whileHover={{ x: 2 }}
+      transition={{ duration: 0.14 }}
+      className={cn(
+        "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        danger
+          ? "text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10"
+          : "text-popover-foreground hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent"
+      )}
     >
-      <div
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${danger ? "bg-destructive/10" : iconBg}`}
-      >
-        <Icon
-          className={`h-3.5 w-3.5 ${danger ? "text-destructive" : iconColor}`}
-        />
-      </div>
-      <span className="font-medium flex-1">{label}</span>
-      {badge && (
-        <span
-          className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${badgeColor}`}
-        >
-          {badge}
+      <Icon
+        className={cn(
+          "size-4 shrink-0 transition-colors",
+          danger ? "text-destructive" : "text-muted-foreground group-hover:text-foreground"
+        )}
+      />
+      <span className="flex-1 truncate font-medium">{label}</span>
+      {hint && (
+        <span className="text-[10px] font-mono text-muted-foreground">
+          {hint}
         </span>
       )}
+      {badge && (
+        <Badge
+          variant="secondary"
+          className="h-4.5 px-1.5 text-[9.5px] font-mono font-semibold uppercase tracking-wide"
+        >
+          {badge}
+        </Badge>
+      )}
       {suffix}
-    </Component>
+    </motion.button>
   );
 }
 
-export default function SettingsPopover({ children, onUserUpdate = () => { }, onSelect = () => { } }) {
+export default function SettingsPopover({
+  children,
+  onUserUpdate = () => { },
+  onSelect = () => { },
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [user, setUser] = useState(null);
 
-  const { theme, setTheme, systemTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const resolvedTheme = theme === "system" ? systemTheme : theme;
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     const token =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!token || token === "demo_guest_token") return;
-    fetch(
-      `${API_BASE_URL}/me`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    )
+    let active = true;
+    fetch(`${API_BASE_URL}/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => data && setUser(data))
+      .then((data) => {
+        if (active && data) setUser(data);
+      })
       .catch(() => { });
+    return () => {
+      active = false;
+    };
   }, [open]);
 
   const initials = user
-    ? (
-      (user.first_name?.[0] || "") + (user.last_name?.[0] || "")
-    ).toUpperCase() ||
+    ? ((user.first_name?.[0] || "") + (user.last_name?.[0] || "")).toUpperCase() ||
     user.username?.[0]?.toUpperCase() ||
     "U"
     : "U";
+
   const displayName = user
     ? `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
     user.username ||
-    "User"
-    : "User";
-  const email = user?.email || "";
+    "Workspace User"
+    : "Workspace User";
+
+  const email = user?.email || "Signed-in workspace account";
+  const planName = user?.plan || "Free";
+  const avatarSrc = user?.avatar_url || user?.picture || undefined;
+
+  const navigateAction = (targetKey, routeFallback) => {
+    setOpen(false);
+    if (onSelect && targetKey) {
+      onSelect(targetKey);
+      return;
+    }
+    if (routeFallback) {
+      router.push(routeFallback);
+    } else if (targetKey === "setting" && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("open-dashboard-settings"));
+    }
+  };
 
   return (
     <>
-      <style>{`
-        @keyframes shimmer-border {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-        @keyframes gradient-shift {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-      `}</style>
-
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>{children}</PopoverTrigger>
 
         <PopoverContent
-          className="w-64 p-0 overflow-hidden rounded-2xl border-border bg-popover shadow-xl"
+          className="w-72 p-0 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
           align="start"
           side="top"
           sideOffset={10}
@@ -153,163 +150,165 @@ export default function SettingsPopover({ children, onUserUpdate = () => { }, on
           <AnimatePresence>
             {open && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.96, y: 4 }}
+                initial={{ opacity: 0, scale: 0.97, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.15, ease: "easeOut" }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.14, ease: "easeOut" }}
+                className="flex flex-col"
               >
-                {/* ── Profile header ── */}
-                <div className="px-3.5 py-4 border-b border-border/80 bg-muted/20">
-                  <div className="flex items-center gap-3">
-                    <div className="relative shrink-0">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-[14px] font-bold text-primary-foreground shadow-sm border border-border">
-                        {initials}
+                {/* ── Profile Hero Header ──────────────────────────── */}
+                <div className="relative overflow-hidden">
+                  {/* Cover gradient */}
+                  <div className="h-14 bg-gradient-to-br from-muted via-muted/70 to-muted/20">
+                    <div className="absolute inset-0 h-14 bg-[radial-gradient(ellipse_80%_60%_at_15%_60%,hsl(var(--foreground)/0.07),transparent)]" />
+                  </div>
+                  {/* Identity */}
+                  <div className="px-3.5 pb-3">
+                    <div className="-mt-6 mb-2.5 flex items-end justify-between">
+                      <div className="relative">
+                        <Avatar className="size-12 border-2 border-popover ring-1 ring-border shadow-sm">
+                          {avatarSrc && <AvatarImage src={avatarSrc} alt={displayName} className="object-cover" />}
+                          <AvatarFallback className="bg-muted text-xs font-bold text-foreground font-mono">
+                            {initials}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-foreground ring-2 ring-popover" />
                       </div>
-                      <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />
+                      <Badge variant="outline" className="font-mono text-[9px] uppercase tracking-wider mb-0.5 capitalize">
+                        {planName}
+                      </Badge>
                     </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13.5px] font-semibold text-foreground leading-none mb-1">
+                    <div className="space-y-0.5">
+                      <p className="truncate text-[13px] font-semibold tracking-tight text-foreground leading-tight">
                         {displayName}
-                      </div>
-                      {email && (
-                        <div className="truncate text-[11px] text-muted-foreground font-medium leading-none">
-                          {email}
-                        </div>
-                      )}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-muted-foreground">{email}</p>
                     </div>
                   </div>
 
-                  <div className="mt-3.5 flex items-center gap-2 rounded-xl border-border/60 bg-card px-3 py-2 shadow-sm">
-                    <Zap className="h-3 w-3 text-foreground" />
-                    <span className="text-[11px] font-semibold text-foreground">
-                      {user?.plan ? `${user.plan} plan` : "Free plan"}
-                    </span>
+                  {/* Upgrade bar */}
+                  <div className="mx-3.5 mb-3.5 flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <Sparkles className="size-3 text-muted-foreground shrink-0" />
+                      <span className="truncate text-[11px] font-medium text-foreground">{planName} workspace</span>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        router.push("/pricing");
-                      }}
-                      className="ml-auto text-[10px] font-bold text-primary-foreground bg-primary px-2 py-0.5 rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
+                      onClick={() => { setOpen(false); router.push("/pricing"); }}
+                      className="shrink-0 cursor-pointer rounded-md border border-border bg-background px-2.5 py-0.5 font-mono text-[10px] font-semibold text-foreground transition-colors hover:bg-muted"
                     >
                       Upgrade
                     </button>
                   </div>
                 </div>
 
-                {/* ── Menu sections ── */}
+                <Separator />
+
+                {/* ── Account & Studio ─────────────────────────────── */}
                 <div className="p-1.5 space-y-0.5">
-                  <MenuItem
+                  <p className="px-2.5 pb-0.5 pt-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                    Account &amp; Studio
+                  </p>
+                  <PopoverMenuItem
+                    icon={User}
+                    label="My Profile"
+                    suffix={<ChevronRight className="size-3.5 text-muted-foreground" />}
+                    onClick={() => { setOpen(false); setIsProfileOpen(true); }}
+                  />
+                  <PopoverMenuItem
                     icon={Settings}
-                    label="Edit Profile"
-                    suffix={<ChevronRight className="h-3 w-3 text-muted-foreground" />}
-                    onClick={() => {
-                      setOpen(false);
-                      setIsProfileOpen(true);
-                    }}
+                    label="Workspace Settings"
+                    suffix={<ChevronRight className="size-3.5 text-muted-foreground" />}
+                    onClick={() => navigateAction("setting")}
                   />
-                  <MenuItem
-                    icon={Settings}
-                    label="All Settings"
-                    suffix={<ChevronRight className="h-3 w-3 text-muted-foreground" />}
-                    onClick={() => {
-                      setOpen(false);
-                      if (onSelect) {
-                        onSelect("setting");
-                      } else if (typeof window !== "undefined") {
-                        window.dispatchEvent(new CustomEvent("open-dashboard-settings"));
-                      }
-                    }}
+                  <PopoverMenuItem
+                    icon={Plug}
+                    label="Integrations &amp; MCP"
+                    suffix={<ChevronRight className="size-3.5 text-muted-foreground" />}
+                    onClick={() => navigateAction("integrations")}
                   />
-                  {/* Appearance Theme Selector Panel */}
-                  <div className="px-2.5 py-1.5 space-y-1.5">
-                    <div className="flex items-center gap-2 px-1 text-[11px] font-semibold text-muted-foreground">
-                      <Palette className="h-3.5 w-3.5" />
-                      <span>Appearance</span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1 p-1 bg-muted/60 rounded-lg border border-border/40">
-                      {[
-                        { id: "light", label: "Light", icon: Sun },
-                        { id: "dark", label: "Dark", icon: Moon },
-                        { id: "system", label: "System", icon: Monitor },
-                      ].map((t) => {
-                        const Icon = t.icon;
-                        const active = theme === t.id;
-                        return (
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setTheme(t.id)}
-                            className={cn(
-                              "flex items-center justify-center gap-1.5 rounded-md py-1.5 text-center transition-all duration-150 select-none text-[11px] font-medium leading-none cursor-pointer",
-                              active
-                                ? "bg-card text-card-foreground shadow-sm border border-border"
-                                : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
-                            )}
-                          >
-                            <Icon className="h-3.5 w-3.5 shrink-0" />
-                            <span>{t.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <MenuItem
-                    icon={Globe}
-                    label="Language"
-                    suffix={<ChevronRight className="h-3 w-3 text-muted-foreground" />}
-                  />
-                  <MenuItem
-                    icon={HelpCircle}
-                    label="Get help"
-                    suffix={<ChevronRight className="h-3 w-3 text-muted-foreground" />}
-                    onClick={() => {
-                      setOpen(false);
-                      router.push("/contact");
-                    }}
+                  <PopoverMenuItem
+                    icon={Cpu}
+                    label="AI Brain &amp; Models"
+                    suffix={<ChevronRight className="size-3.5 text-muted-foreground" />}
+                    onClick={() => navigateAction("brain")}
                   />
                 </div>
 
-                <div className="mx-3 h-px bg-border/80" />
+                <Separator />
 
-                <div className="p-1.5 space-y-0.5">
-                  <div className="relative overflow-hidden rounded-xl">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        router.push("/pricing");
-                      }}
-                      className="group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] text-left transition-all duration-150 hover:bg-accent active:scale-[0.98] cursor-pointer"
-                    >
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-muted border border-border">
-                        <Crown className="h-3.5 w-3.5 text-foreground" />
-                      </div>
-                      <span className="font-medium text-foreground">
-                        Upgrade plan
-                      </span>
-                      <span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-bold text-primary-foreground shadow-sm">
-                        PRO
-                      </span>
-                    </button>
+                {/* ── Theme Switcher ───────────────────────────────── */}
+                <div className="px-3 py-2.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/70">Theme</span>
+                    <span className="font-mono text-[10px] capitalize text-foreground">{theme || "system"}</span>
                   </div>
+                  <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1">
+                    {[
+                      { id: "light", label: "Light", icon: Sun },
+                      { id: "dark", label: "Dark", icon: Moon },
+                      { id: "system", label: "Auto", icon: Monitor },
+                    ].map((t) => {
+                      const Icon = t.icon;
+                      const active = (theme || "system") === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setTheme(t.id)}
+                          aria-pressed={active}
+                          className={cn(
+                            "relative flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[11px] font-medium transition-colors cursor-pointer select-none",
+                            active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {active && (
+                            <motion.div
+                              layoutId="settings-popover-theme-pill"
+                              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                              className="absolute inset-0 rounded-md bg-card border border-border shadow-2xs"
+                            />
+                          )}
+                          <Icon className="relative z-10 size-3.5 shrink-0" />
+                          <span className="relative z-10">{t.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                  <MenuItem
+                <Separator />
+
+                {/* ── Resources ────────────────────────────────────── */}
+                <div className="p-1.5 space-y-0.5">
+                  <p className="px-2.5 pb-0.5 pt-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                    Resources
+                  </p>
+                  <PopoverMenuItem
+                    icon={Crown}
+                    label="Subscription &amp; Plan"
+                    badge="PRO"
+                    onClick={() => { setOpen(false); router.push("/pricing"); }}
+                  />
+                  <PopoverMenuItem
                     icon={BookOpen}
-                    label="Learn more"
-                    suffix={<ChevronRight className="h-3 w-3 text-muted-foreground" />}
-                    onClick={() => {
-                      setOpen(false);
-                      router.push("/docs");
-                    }}
+                    label="Documentation"
+                    suffix={<ChevronRight className="size-3.5 text-muted-foreground" />}
+                    onClick={() => { setOpen(false); router.push("/docs"); }}
+                  />
+                  <PopoverMenuItem
+                    icon={HelpCircle}
+                    label="Help &amp; Support"
+                    suffix={<ChevronRight className="size-3.5 text-muted-foreground" />}
+                    onClick={() => { setOpen(false); router.push("/contact"); }}
                   />
                 </div>
 
-                <div className="mx-3 h-px bg-border/80" />
+                <Separator />
 
+                {/* ── Sign Out ─────────────────────────────────────── */}
                 <div className="p-1.5">
-                  <MenuItem
+                  <PopoverMenuItem
                     icon={LogOut}
                     label="Log out"
                     danger

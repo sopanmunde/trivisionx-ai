@@ -1,8 +1,12 @@
+"use client";
+
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { PlusIcon } from "lucide-react";
+
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger,
 } from "@/components/ui/accordion";
 import { FlowSectionHeader } from "./flow-section-header";
 
@@ -58,13 +62,23 @@ export function FlowFAQ() {
           type="single"
           collapsible
           defaultValue="what-is-trivisionx"
-          className="mt-12 border-t"
+          className="mt-12 space-y-2.5"
         >
           {faqs.map((faq) => (
-            <AccordionItem key={faq.value} value={faq.value}>
-              <AccordionTrigger className="text-sm font-medium sm:text-base">
-                {faq.question}
-              </AccordionTrigger>
+            <AccordionItem
+              key={faq.value}
+              value={faq.value}
+              className="rounded-xl border border-b bg-card px-5 shadow-xs transition-shadow data-[state=open]:shadow-sm"
+            >
+              <AccordionPrimitive.Header className="flex">
+                <AccordionPrimitive.Trigger
+                  data-slot="accordion-trigger"
+                  className="focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-center justify-between gap-4 rounded-md py-4 text-left text-sm font-medium sm:text-base transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&>svg>path:last-child]:origin-center [&>svg>path:last-child]:transition-all [&>svg>path:last-child]:duration-200 [&[data-state=open]>svg]:rotate-180 [&[data-state=open]>svg>path:last-child]:rotate-90 [&[data-state=open]>svg>path:last-child]:opacity-0"
+                >
+                  {faq.question}
+                  <PlusIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 transition-transform duration-200" />
+                </AccordionPrimitive.Trigger>
+              </AccordionPrimitive.Header>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
                 {faq.answer}
               </AccordionContent>

@@ -1,6 +1,14 @@
-import { Star } from "lucide-react";
+import { StarIcon } from "lucide-react";
 import Link from "next/link";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardTitle,
+} from "@/components/ui/card";
 import { Marquee } from "@/components/magicui/marquee";
 import { FlowSectionHeader } from "./flow-section-header";
 
@@ -62,27 +70,33 @@ function initials(name: string) {
 
 function TestimonialCard({ item }: { item: (typeof testimonials)[number] }) {
   return (
-    <figure className="w-full rounded-xl border bg-card p-4 shadow-xs">
-      <div className="flex gap-0.5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star key={i} className="size-3 fill-amber-400 text-amber-400" />
-        ))}
-      </div>
-      <blockquote className="mt-3 text-sm leading-relaxed text-foreground/90">
-        {item.body}
-      </blockquote>
-      <figcaption className="mt-4 flex items-center gap-2.5 border-t pt-3">
-        <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary">
-          {initials(item.name)}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-xs font-medium">{item.name}</p>
-          <p className="truncate text-[11px] text-muted-foreground">
-            {item.username}
-          </p>
+    <Card className="w-full gap-4 py-4 shadow-xs">
+      <CardContent className="space-y-3 px-4">
+        <div className="flex gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <StarIcon key={i} className="size-3.5 fill-foreground text-foreground" />
+          ))}
         </div>
-      </figcaption>
-    </figure>
+        <blockquote className="text-sm leading-relaxed text-foreground/90">
+          {item.body}
+        </blockquote>
+      </CardContent>
+      <CardFooter className="border-t px-4 pt-3 justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar size="default" className="ring-border ring-1">
+            <AvatarFallback className="text-[10px] font-semibold text-foreground">
+              {initials(item.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <CardTitle className="truncate text-xs font-medium">{item.name}</CardTitle>
+            <CardDescription className="truncate text-[11px]">
+              {item.username}
+            </CardDescription>
+          </div>
+        </div>
+      </CardFooter>
+    </Card>
   );
 }
 

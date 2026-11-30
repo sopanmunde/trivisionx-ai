@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Brain,
-  Search,
   Plus,
   Trash2,
   Pin,
@@ -17,8 +16,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  DashboardHeaderCard,
+  DashboardPageShell,
+  DashboardStatCard,
+} from "@/components/ui/dashboard-blocks";
 import { toast } from "sonner";
 import { API_BASE_URL } from "@/lib/api";
 
@@ -223,91 +228,69 @@ export function MemoryTimeline() {
   };
 
   return (
-    <div className="relative flex-1 overflow-y-auto bg-background p-6 lg:p-8 space-y-6">
-      {/* Background glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_4%,transparent),transparent_65%)] pointer-events-none" />
-
-      {/* Header */}
-      <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/80 pb-5">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
-              <Brain className="h-4 w-4" />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground">Long-Term Memory Timeline</h1>
-            <Badge variant="outline" className="text-[10px] bg-secondary text-secondary-foreground border-border">
-              MongoDB + Pinecone
-            </Badge>
+    <DashboardPageShell>
+      {/* Header Container */}
+      <DashboardHeaderCard
+        icon={<Brain className="size-5" />}
+        title="Long-Term Memory Timeline"
+        badge="MongoDB + Pinecone"
+        description="Persisted user facts and indexed document chunks scoped strictly to your workspace account."
+        actions={
+          <div className="flex items-center gap-2.5">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={loadMemories}
+              disabled={isLoading}
+              className="text-xs gap-1.5"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} /> Refresh
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setIsAdding(!isAdding)}
+              className="text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus className="h-3.5 w-3.5" /> Teach TriVisionX Fact
+            </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Persisted user facts and indexed document chunks scoped strictly to your workspace account.
-          </p>
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-2.5">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={loadMemories}
-            disabled={isLoading}
-            className="text-xs gap-1.5"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} /> Refresh
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => setIsAdding(!isAdding)}
-            className="text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="h-3.5 w-3.5" /> Teach TriVisionX Fact
-          </Button>
-        </div>
-      </div>
-
-      {/* Stats Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <Database className="size-3 text-primary" /> Indexed Chunks
-            </span>
-            <p className="text-xl font-extrabold text-foreground tracking-tight">{totalChunks} chunks</p>
-            <span className="text-[10px] font-mono text-foreground flex items-center gap-1">
-              <CheckCircle2 className="size-2.5 text-primary" /> {memories.filter(m => m.category === "fact").length} saved facts
-            </span>
-          </CardContent>
-        </Card>
-        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <Sparkles className="size-3 text-primary" /> Vector Index
-            </span>
-            <p className="text-sm font-bold text-foreground truncate">{pineconeIndex}</p>
-            <span className="text-[10px] font-mono text-muted-foreground">HuggingFace / Google Embeddings</span>
-          </CardContent>
-        </Card>
-        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <Clock className="size-3 text-primary" /> Mean LLM Latency
-            </span>
-            <p className="text-xl font-extrabold text-foreground tracking-tight">
-              {avgLatencyMs !== null ? `${avgLatencyMs} ms` : "No runs yet"}
-            </p>
-            <span className="text-[10px] font-mono text-primary">Measured from telemetry logs</span>
-          </CardContent>
-        </Card>
-        <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="size-3 text-primary" /> Tenant Isolation
-            </span>
-            <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
-              Per-User Namespace
-            </p>
-            <span className="text-[10px] font-mono text-muted-foreground">Scoped user_id partition</span>
-          </CardContent>
-        </Card>
+      {/* Stats Bar (shadcnstudio statistics-card-01) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <DashboardStatCard
+          icon={<Database className="size-4" />}
+          title="Indexed Chunks"
+          value={`${totalChunks}`}
+          badge={`${memories.filter((m) => m.category === "fact").length} facts`}
+          status="active"
+          subtitle="Chunked knowledge entries"
+        />
+        <DashboardStatCard
+          icon={<Sparkles className="size-4" />}
+          title="Vector Index"
+          value={pineconeIndex}
+          badge="Pinecone"
+          status="stable"
+          subtitle="HuggingFace / Google Embeddings"
+        />
+        <DashboardStatCard
+          icon={<Clock className="size-4" />}
+          title="Mean LLM Latency"
+          value={avgLatencyMs !== null ? `${avgLatencyMs} ms` : "0 ms"}
+          badge="Telemetry"
+          status={avgLatencyMs !== null ? "active" : "neutral"}
+          subtitle="Measured from telemetry logs"
+        />
+        <DashboardStatCard
+          icon={<ShieldCheck className="size-4" />}
+          title="Tenant Isolation"
+          value="Per-User"
+          badge="Scoped"
+          status="active"
+          subtitle="Isolated user_id namespace"
+        />
       </div>
 
       {/* Add Memory Drawer */}
@@ -347,96 +330,118 @@ export function MemoryTimeline() {
         )}
       </AnimatePresence>
 
-      {/* Filters and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto p-1 rounded-xl bg-card border border-border/70 [box-shadow:0_0_0_1px_rgba(0,0,0,.02)]">
-          {(["all", "fact", "document", "preference", "session"] as const).map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${filter === cat
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+      {/* Filters and Search Bar Container */}
+      <Card className="p-2.5 sm:p-3 gap-0 shadow-xs">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto p-1 rounded-lg bg-muted/40 border border-border/60">
+            {(["all", "fact", "document", "preference", "session"] as const).map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setFilter(cat)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold capitalize transition-all cursor-pointer ${filter === cat
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                  }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="h-3.5 w-3.5 absolute left-3 top-2.5 text-muted-foreground" />
-          <Input
-            placeholder="Search vectors & facts..."
+          <SearchInput
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8 text-xs h-9 bg-card border-border/80"
+            onValueChange={setSearchQuery}
+            placeholder="Search vectors & facts..."
+            groupClassName="w-full sm:w-64 h-9 bg-background border-border/80"
+            className="text-xs"
           />
         </div>
-      </div>
+      </Card>
 
-      {/* Memory Timeline List */}
-      <div className="space-y-3.5 relative before:absolute before:inset-0 before:left-3.5 before:w-0.5 before:bg-gradient-to-b before:from-primary/40 before:via-border/60 before:to-transparent">
+      {/* Memory Timeline List (shadcnstudio timeline-component-05 structure) */}
+      <div className="space-y-1">
         {filteredMemories.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground text-xs font-mono">
+          <div className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground text-xs font-mono">
             No persistent memories match your search filter.
           </div>
         ) : (
           filteredMemories.map((mem) => (
-            <div key={mem.id} className="relative flex items-start gap-4 pl-8 group">
-              {/* Timeline marker */}
-              <div className={`absolute left-2 top-4 h-3 w-3 rounded-full border-2 bg-background transition-transform group-hover:scale-125 ${mem.pinned ? "border-primary ring-2 ring-primary/30" : "border-border"
-                }`} />
+            <div key={mem.id} className="relative flex justify-end gap-2 group">
+              <div className="sticky top-6 hidden md:flex w-40 flex-col items-end gap-1.5 self-start pb-4 shrink-0">
+                {getCategoryBadge(mem.category)}
+                <span className="text-[11px] font-mono text-muted-foreground flex items-center gap-1 text-right">
+                  <Clock className="h-3 w-3 shrink-0" /> {mem.timestamp}
+                </span>
+              </div>
 
-              <Card className="flex-1 hover:border-primary/40 transition-all">
-                <CardContent className="p-4 sm:p-5 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      {getCategoryBadge(mem.category)}
-                      <span className="text-[11px] font-mono text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> {mem.timestamp}
-                      </span>
-                    </div>
+              <div className="flex flex-col items-center shrink-0">
+                <div className="sticky top-6 flex size-6 items-center justify-center">
+                  <span
+                    className={`flex size-4.5 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${
+                      mem.pinned ? "bg-primary/20" : "bg-muted"
+                    }`}
+                  >
+                    <span
+                      className={`size-2.5 rounded-full ${
+                        mem.pinned ? "bg-primary" : "bg-muted-foreground/50"
+                      }`}
+                    />
+                  </span>
+                </div>
+                <span className="-mt-1 w-px flex-1 border-l border-border" />
+              </div>
 
-                    <div className="flex items-center gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
-                      {typeof mem.confidence === "number" && (
-                        <span className="text-[10px] font-mono font-bold text-foreground bg-secondary px-2 py-0.5 rounded-full border border-border">
-                          {(mem.confidence * 100).toFixed(0)}% match
+              <div className="flex-1 min-w-0 pb-5 pl-2 md:pl-4">
+                <Card className="hover:border-foreground/30 transition-colors">
+                  <CardContent className="p-4 sm:p-5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 md:hidden">
+                        {getCategoryBadge(mem.category)}
+                        <span className="text-[11px] font-mono text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-3 w-3" /> {mem.timestamp}
                         </span>
-                      )}
-                      <button
-                        onClick={() => handleTogglePin(mem.id)}
-                        className={`p-1.5 rounded-lg hover:bg-muted transition-colors cursor-pointer ${mem.pinned ? "text-primary bg-primary/10" : "text-muted-foreground"}`}
-                        title={mem.pinned ? "Unpin memory" : "Pin memory"}
-                      >
-                        <Pin className="h-3.5 w-3.5" />
-                      </button>
-                      {mem.deletable && (
+                      </div>
+
+                      <div className="flex items-center gap-2 ml-auto">
+                        {typeof mem.confidence === "number" && (
+                          <span className="text-[10px] font-mono font-bold text-foreground bg-secondary px-2 py-0.5 rounded-full border border-border">
+                            {(mem.confidence * 100).toFixed(0)}% match
+                          </span>
+                        )}
                         <button
-                          onClick={() => handleDelete(mem.id)}
-                          className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
-                          title="Delete memory"
+                          onClick={() => handleTogglePin(mem.id)}
+                          className={`p-1.5 rounded-lg hover:bg-muted transition-colors cursor-pointer ${mem.pinned ? "text-primary bg-primary/10" : "text-muted-foreground"}`}
+                          title={mem.pinned ? "Unpin memory" : "Pin memory"}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Pin className="h-3.5 w-3.5" />
                         </button>
-                      )}
+                        {mem.deletable && (
+                          <button
+                            onClick={() => handleDelete(mem.id)}
+                            className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                            title="Delete memory"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  <p className="text-xs sm:text-sm text-foreground font-medium leading-relaxed">
-                    {mem.content}
-                  </p>
+                    <p className="text-xs sm:text-sm text-foreground font-medium leading-relaxed">
+                      {mem.content}
+                    </p>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
-                    <span className="truncate">Source: <span className="font-medium text-foreground">{mem.source}</span></span>
-                    <span className="text-[10px] font-mono text-primary/80 bg-primary/5 px-2 py-0.5 rounded-md border border-primary/20">vector_id: {mem.id}</span>
-                  </div>
-                </CardContent>
-              </Card>
+                    <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] text-muted-foreground gap-2">
+                      <span className="truncate">Source: <span className="font-medium text-foreground">{mem.source}</span></span>
+                      <span className="text-[10px] font-mono text-primary/80 bg-primary/5 px-2 py-0.5 rounded-md border border-primary/20 shrink-0">vector_id: {mem.id}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           ))
         )}
       </div>
-    </div>
+    </DashboardPageShell>
   );
 }

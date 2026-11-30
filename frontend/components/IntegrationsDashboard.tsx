@@ -33,7 +33,13 @@ import {
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import {
+  DashboardHeaderCard,
+  DashboardPageShell,
+  DashboardStatCard,
+} from "./ui/dashboard-blocks";
 import { Input } from "./ui/input";
+import { PasswordInput } from "./ui/password-input";
 import { Textarea } from "./ui/textarea";
 import { Badge } from "./ui/badge";
 import { Separator } from "./ui/separator";
@@ -337,31 +343,24 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
   const pineconeHealth = healthData?.dependencies?.pinecone;
 
   return (
-    <div className="flex-1 overflow-y-auto bg-background text-foreground min-h-screen pb-16">
-      {/* Radial ambient glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_3%,transparent),transparent_60%)] pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-6 py-8 lg:px-8 space-y-8">
-        {/* Top Header & Metrics Banner */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-border">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground shadow-2xs">
-                <Plug className="size-3.5 text-foreground" /> Ecosystem Hub
-              </span>
-              <Badge variant="outline" className="text-[10px] font-mono border-border text-foreground bg-secondary">
-                ● Live Synced
-              </Badge>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-foreground">
-              Agents & Integrations
-            </h1>
-            <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Orchestrate multi-agent swarms, configure LLM provider keys, vector memory indexes, Model Context Protocol (MCP) servers, and workspace apps.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
+    <DashboardPageShell>
+      {/* Top Header Banner Card */}
+      <DashboardHeaderCard
+        icon={<Plug className="size-5" />}
+        meta={
+          <>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+              Ecosystem Hub
+            </span>
+            <Badge variant="outline" className="text-[10px] font-mono border-border text-foreground bg-secondary">
+              ● Live Synced
+            </Badge>
+          </>
+        }
+        title="Agents & Integrations"
+        description="Orchestrate multi-agent swarms, configure LLM provider keys, vector memory indexes, Model Context Protocol (MCP) servers, and workspace apps."
+        actions={
+          <div className="flex items-center gap-2.5 shrink-0">
             <Button
               variant="outline"
               size="sm"
@@ -382,64 +381,50 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
               {isSaving ? "Syncing..." : "Save All Changes"}
             </Button>
           </div>
-        </div>
+        }
+      />
 
-        {/* Metric Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Connected Providers</p>
-                <h3 className="text-2xl font-extrabold mt-1 text-foreground">{connectedProvidersCount} Active</h3>
-              </div>
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <Key className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Custom Agent Skills</p>
-                <h3 className="text-2xl font-extrabold mt-1 text-foreground">{activeSkillsCount} Active</h3>
-              </div>
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <Bot className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Vector Store RAG</p>
-                <h3 className="text-xl font-extrabold mt-1 text-foreground truncate">
-                  {pineconeHealth?.status === "healthy"
-                    ? `Pinecone (${pineconeHealth.index || "Ready"})`
-                    : pineconeHealth?.status === "unhealthy"
-                    ? "Unavailable"
-                    : "Server Configured"}
-                </h3>
-              </div>
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Database className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">MCP Protocol Servers</p>
-                <h3 className="text-2xl font-extrabold mt-1 text-foreground">{mcpCount} Registered</h3>
-              </div>
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <Server className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      {/* Metric Summary Cards (shadcnstudio statistics-card-01) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <DashboardStatCard
+          icon={<Key className="size-4" />}
+          title="Connected Providers"
+          value={`${connectedProvidersCount} Active`}
+          badge="BYOK Vault"
+          status={connectedProvidersCount > 0 ? "active" : "neutral"}
+          subtitle="Encrypted API credentials"
+        />
+        <DashboardStatCard
+          icon={<Bot className="size-4" />}
+          title="Custom Agent Skills"
+          value={`${activeSkillsCount} Active`}
+          badge="LangGraph"
+          status={activeSkillsCount > 0 ? "active" : "stable"}
+          subtitle="Registered skill prompts"
+        />
+        <DashboardStatCard
+          icon={<Database className="size-4" />}
+          title="Vector Store RAG"
+          value={
+            pineconeHealth?.status === "healthy"
+              ? pineconeHealth.index || "Ready"
+              : pineconeHealth?.status === "unhealthy"
+                ? "Unavailable"
+                : "Configured"
+          }
+          badge={pineconeHealth?.status === "healthy" ? "Healthy" : "Pinecone"}
+          status={pineconeHealth?.status === "unhealthy" ? "alert" : "active"}
+          subtitle="Semantic MMR vector index"
+        />
+        <DashboardStatCard
+          icon={<Server className="size-4" />}
+          title="MCP Protocol Servers"
+          value={`${mcpCount} Registered`}
+          badge="MCP"
+          status={mcpCount > 0 ? "active" : "neutral"}
+          subtitle="External tool endpoints"
+        />
+      </div>
 
         {/* Tabbed Navigation Hub */}
         <Tabs defaultValue="agents" value={activeTab} onValueChange={(val: any) => setActiveTab(val)} className="space-y-6">
@@ -513,36 +498,38 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
 
                   <div className="space-y-3">
                     {(config?.skills || []).map((skill: any) => (
-                      <div key={skill.id} className="rounded-xl border border-border bg-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
-                        <div className="space-y-1 min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-xs font-bold text-foreground">{skill.name}</h4>
-                            <Badge variant="outline" className="text-[9px] font-mono">
-                              {skill.isActive ? "Active" : "Inactive"}
-                            </Badge>
+                      <Card key={skill.id} className="p-4 gap-0 shadow-xs">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                          <div className="space-y-1 min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-xs font-bold text-foreground">{skill.name}</h4>
+                              <Badge variant="outline" className="text-[9px] font-mono">
+                                {skill.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground">{skill.description}</p>
+                            {skill.systemPrompt && (
+                              <code className="block text-[10px] font-mono p-2 rounded bg-muted text-foreground border border-border truncate mt-1">
+                                {skill.systemPrompt}
+                              </code>
+                            )}
                           </div>
-                          <p className="text-xs text-muted-foreground">{skill.description}</p>
-                          {skill.systemPrompt && (
-                            <code className="block text-[10px] font-mono p-2 rounded bg-muted text-foreground border border-border truncate mt-1">
-                              {skill.systemPrompt}
-                            </code>
-                          )}
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Switch
+                              checked={Boolean(skill.isActive)}
+                              onCheckedChange={() => handleToggleSkill(skill.id)}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={() => handleDeleteSkill(skill.id)}
+                              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Switch
-                            checked={Boolean(skill.isActive)}
-                            onCheckedChange={() => handleToggleSkill(skill.id)}
-                          />
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => handleDeleteSkill(skill.id)}
-                            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </div>
-                      </div>
+                      </Card>
                     ))}
                   </div>
                 </div>
@@ -633,12 +620,12 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                         </a>
                       </div>
                       <div className="flex gap-2">
-                        <Input
-                          type="password"
+                        <PasswordInput
                           placeholder={item.placeholder}
                           value={providerInputs[item.id] || ""}
                           onChange={(e) => setProviderInputs((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                          className="h-8.5 text-xs bg-muted/30 font-mono flex-1"
+                          groupClassName="h-8.5 bg-muted/30 flex-1"
+                          className="text-xs font-mono"
                         />
                         <Button
                           size="sm"
@@ -785,12 +772,12 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                       }}
                     />
                   </div>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="https://hooks.slack.com/services/..."
                     value={config?.slack?.webhookUrl || ""}
                     onChange={(e) => setConfig({ ...config, slack: { ...(config?.slack || {}), webhookUrl: e.target.value } })}
-                    className="h-8.5 text-xs bg-muted/30 font-mono"
+                    groupClassName="h-8.5 bg-muted/30"
+                    className="text-xs font-mono"
                   />
                   <Input
                     placeholder="#research-reports"
@@ -813,12 +800,12 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                       }}
                     />
                   </div>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="https://outlook.office.com/webhook/..."
                     value={config?.teams?.webhookUrl || ""}
                     onChange={(e) => setConfig({ ...config, teams: { ...(config?.teams || {}), webhookUrl: e.target.value } })}
-                    className="h-8.5 text-xs bg-muted/30 font-mono"
+                    groupClassName="h-8.5 bg-muted/30"
+                    className="text-xs font-mono"
                   />
                 </Card>
 
@@ -835,12 +822,12 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                       }}
                     />
                   </div>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="Notion Integration Token (secret_...)"
                     value={config?.notion?.apiKey || ""}
                     onChange={(e) => setConfig({ ...config, notion: { ...(config?.notion || {}), apiKey: e.target.value } })}
-                    className="h-8.5 text-xs bg-muted/30 font-mono"
+                    groupClassName="h-8.5 bg-muted/30"
+                    className="text-xs font-mono"
                   />
                   <Input
                     placeholder="Parent Page ID"
@@ -935,12 +922,12 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-foreground">Bearer Auth Token (Optional)</label>
-                      <Input
-                        type="password"
+                      <PasswordInput
                         placeholder="mcp_token_..."
                         value={newMcpToken}
                         onChange={(e) => setNewMcpToken(e.target.value)}
-                        className="h-8.5 text-xs bg-muted/30 font-mono"
+                        groupClassName="h-8.5 bg-muted/30"
+                        className="text-xs font-mono"
                       />
                     </div>
                     <Button type="submit" size="sm" className="w-full h-9 text-xs font-semibold gap-1.5">
@@ -992,7 +979,6 @@ export function IntegrationsDashboard({ onNavigateToChat }: IntegrationsDashboar
             </div>
           </TabsContent>
         </Tabs>
-      </div>
-    </div>
+    </DashboardPageShell>
   );
 }

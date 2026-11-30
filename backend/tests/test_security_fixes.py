@@ -9,6 +9,7 @@ from services.email_service import _send_smtp_sync
 from services.export_service import _safe_cell, generate_pdf_report
 from services.third_party_integrations import publish_to_confluence, send_slack_webhook
 from utils.validators import validate_file
+from schemas.user import UserUpdate
 from langchain_core.documents import Document
 
 
@@ -103,3 +104,15 @@ def test_pinecone_namespace_and_deterministic_chunk_ids():
     ids2 = make_chunk_ids(docs, namespace_hint="user:u1")
     assert ids1 == ids2
     assert ids1[0].startswith("u1:")
+
+
+def test_user_update_avatar_url_validation():
+    assert UserUpdate(avatar_url="").avatar_url == ""
+    assert UserUpdate(avatar_url="https://example.com/a.png").avatar_url == "https://example.com/a.png"
+    assert UserUpdate(avatar_url="data:image/png;base64,iVBORw0KGgo=").avatar_url == "data:image/png;base64,iVBORw0KGgo="
+
+    with pytest.raises(ValueError):
+        UserUpdate(avatar_url="javascript:alert(1)")
+
+    with pytest.raises(ValueError):
+        UserUpdate(avatar_url="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=")

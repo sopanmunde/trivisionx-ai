@@ -18,7 +18,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  DashboardHeaderCard,
+  DashboardStatCard,
+  DashboardSectionCard,
+} from "@/components/ui/dashboard-blocks";
 import {
   ModelMetric,
   MainTabType,
@@ -83,32 +87,28 @@ export function BrainOverviewTab({
   const shareColors = ["bg-foreground", "bg-foreground/75", "bg-foreground/55", "bg-foreground/35", "bg-muted-foreground/40"];
   const textColors = ["text-foreground", "text-foreground/85", "text-muted-foreground", "text-muted-foreground", "text-muted-foreground"];
   return (
-    <div className="flex-1 p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background/50">
+    <div className="flex-1 p-5 sm:p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background/40">
       {/* Banner: Command Center Welcome & Quick Actions */}
-      <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-xs p-6 sm:p-7">
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-5">
-          <div className="space-y-2 max-w-xl">
-            <div className="flex items-center gap-2">
-              <Badge className="bg-primary/20 text-primary border-primary/30 text-xs font-bold px-2.5 py-0.5">
-                UNIFIED COMMAND CENTER
-              </Badge>
-              <span className="size-2 rounded-full bg-foreground animate-pulse" />
-              <span className="text-xs font-bold text-foreground">All Engines Operational</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-              TriVisionX Brain Intelligence Command Center
-            </h2>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground leading-relaxed">
-              Orchestrate active AI models, monitor live token streaming, and evaluate benchmarks from a single unified workspace.
-            </p>
+      <DashboardHeaderCard
+        icon={<Sparkles className="size-5" />}
+        meta={
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
+              UNIFIED COMMAND CENTER
+            </Badge>
+            <span className="size-2 rounded-full bg-foreground animate-pulse" />
+            <span className="text-xs font-semibold text-foreground">All Engines Operational</span>
           </div>
-
-          <div className="flex items-center gap-3">
+        }
+        title="TriVisionX Brain Intelligence Command Center"
+        description="Orchestrate active AI models, monitor live token streaming, and evaluate benchmarks from a single unified workspace."
+        actions={
+          <div className="flex items-center gap-2.5">
             <Button
               size="sm"
               variant="outline"
               onClick={() => setMainTab("telemetry")}
-              className="h-10 text-xs font-bold gap-2 border-border text-foreground bg-secondary hover:bg-accent shadow-xs cursor-pointer transition-all"
+              className="h-9 text-xs font-semibold gap-2 border-border text-foreground bg-secondary hover:bg-accent shadow-xs cursor-pointer"
             >
               <Activity className="size-4" /> Open Live Telemetry
             </Button>
@@ -116,117 +116,129 @@ export function BrainOverviewTab({
               size="sm"
               variant="outline"
               onClick={() => setMainTab("configure")}
-              className="h-10 text-xs font-bold gap-2 border-border text-muted-foreground bg-background hover:bg-muted hover:text-foreground shadow-xs cursor-pointer transition-all"
+              className="h-9 text-xs font-semibold gap-2 border-border text-muted-foreground bg-background hover:bg-muted hover:text-foreground shadow-xs cursor-pointer"
             >
               <Sliders className="size-4" /> Configs
             </Button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Section 1.5: Real-Time Telemetry Live Snapshot */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Clock className="size-3.5 text-foreground" /> Active Latency (TTFT)
-            </p>
-            <p className="text-2xl font-black font-mono text-foreground">{liveTtft} <span className="text-xs font-semibold text-muted-foreground">ms</span></p>
-          </div>
-          <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold font-mono">Fast</Badge>
-        </div>
-
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Zap className="size-3.5 text-foreground" /> Token Stream Speed
-            </p>
-            <p className="text-2xl font-black font-mono text-foreground">{liveTokensPerSec} <span className="text-xs font-semibold text-muted-foreground">tok/s</span></p>
-          </div>
-          <Badge className="bg-muted text-foreground border-border text-[10px] font-bold font-mono">Realtime</Badge>
-        </div>
-
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Gauge className="size-3.5 text-foreground" /> Active Throughput
-            </p>
-            <p className="text-2xl font-black font-mono text-foreground">{liveReqPerMin} <span className="text-xs font-semibold text-muted-foreground">req/min</span></p>
-          </div>
-          <Badge className="bg-secondary text-secondary-foreground border-border text-[10px] font-bold font-mono">{successRate.toFixed(1)}%</Badge>
-        </div>
-
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex items-center justify-between hover:border-foreground/30 hover:bg-accent/30 transition-all cursor-pointer" onClick={() => setMainTab("telemetry")}>
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5">
-              <Layers className="size-3.5 text-foreground" /> Vector RAG Search
-            </p>
-            <p className="text-2xl font-black font-mono text-foreground">{liveVectorLatency} <span className="text-xs font-semibold text-muted-foreground">ms</span></p>
-          </div>
-          <Badge className="bg-muted text-foreground border-border text-[10px] font-bold font-mono">{cacheHitRate.toFixed(1)}% Cache</Badge>
-        </div>
+        <DashboardStatCard
+          icon={<Clock className="size-4" />}
+          title="Active Latency (TTFT)"
+          value={
+            <>
+              {liveTtft} <span className="text-xs font-semibold text-muted-foreground">ms</span>
+            </>
+          }
+          badge="Fast"
+          status="active"
+          subtitle="First-token response time"
+          onClick={() => setMainTab("telemetry")}
+        />
+        <DashboardStatCard
+          icon={<Zap className="size-4" />}
+          title="Token Stream Speed"
+          value={
+            <>
+              {liveTokensPerSec} <span className="text-xs font-semibold text-muted-foreground">tok/s</span>
+            </>
+          }
+          badge="Realtime"
+          status="active"
+          subtitle="Live streaming generation rate"
+          onClick={() => setMainTab("telemetry")}
+        />
+        <DashboardStatCard
+          icon={<Gauge className="size-4" />}
+          title="Active Throughput"
+          value={
+            <>
+              {liveReqPerMin} <span className="text-xs font-semibold text-muted-foreground">req/min</span>
+            </>
+          }
+          badge={`${successRate.toFixed(1)}%`}
+          status="stable"
+          subtitle="Successful pipeline completion"
+          onClick={() => setMainTab("telemetry")}
+        />
+        <DashboardStatCard
+          icon={<Layers className="size-4" />}
+          title="Vector RAG Search"
+          value={
+            <>
+              {liveVectorLatency} <span className="text-xs font-semibold text-muted-foreground">ms</span>
+            </>
+          }
+          badge={`${cacheHitRate.toFixed(1)}% Cache`}
+          status="neutral"
+          subtitle="Semantic retrieval latency"
+          onClick={() => setMainTab("telemetry")}
+        />
       </div>
 
       {/* Section 2: Performance Matrix Winners & Allocation Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Head-to-Head Winner Badges */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="flex items-center gap-2">
-              <Award className="size-4 text-foreground" />
-              <h3 className="text-sm font-extrabold text-foreground">Engine Benchmark Highlights</h3>
-            </div>
-            <Button size="sm" variant="ghost" className="h-6 text-xs p-0 text-muted-foreground hover:text-foreground font-semibold cursor-pointer" onClick={() => setMainTab("matrix")}>
-              Full Matrix <ChevronRight className="size-3" />
+        <DashboardSectionCard
+          title="Engine Benchmark Highlights"
+          icon={<Award className="size-4" />}
+          action={
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs px-2 text-muted-foreground hover:text-foreground font-semibold cursor-pointer"
+              onClick={() => setMainTab("matrix")}
+            >
+              Full Matrix <ChevronRight className="size-3 ml-1" />
             </Button>
+          }
+          contentClassName="space-y-3"
+        >
+          <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Fastest Engine</p>
+              <p className="text-xs font-extrabold font-mono text-foreground mt-0.5 truncate">{fastestComparedModel?.name}</p>
+            </div>
+            <Badge variant="secondary" className="shrink-0 text-xs font-mono font-bold">
+              {fastestComparedModel?.throughput} t/s
+            </Badge>
           </div>
 
-          <div className="space-y-3">
-            <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Fastest Engine</p>
-                <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{fastestComparedModel?.name}</p>
-              </div>
-              <Badge className="bg-secondary text-secondary-foreground border-border text-xs font-mono font-bold">
-                {fastestComparedModel?.throughput} t/s
-              </Badge>
+          <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Most Cost Effective</p>
+              <p className="text-xs font-extrabold font-mono text-foreground mt-0.5 truncate">{cheapestComparedModel?.name}</p>
             </div>
-
-            <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Most Cost Effective</p>
-                <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{cheapestComparedModel?.name}</p>
-              </div>
-              <Badge className="bg-muted text-foreground border-border text-xs font-mono font-bold">
-                ${cheapestComparedModel?.costIn.toFixed(2)} / 1M
-              </Badge>
-            </div>
-
-            <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Highest Accuracy</p>
-                <p className="text-xs font-extrabold font-mono text-foreground mt-0.5">{highestQualityComparedModel?.name}</p>
-              </div>
-              <Badge className="bg-muted/80 text-foreground border-border text-xs font-mono font-bold">
-                {highestQualityComparedModel?.mmlu}% MMLU
-              </Badge>
-            </div>
+            <Badge variant="outline" className="shrink-0 text-xs font-mono font-bold">
+              ${cheapestComparedModel?.costIn.toFixed(2)} / 1M
+            </Badge>
           </div>
-        </div>
 
-        {/* Provider Allocation & Token Load Overview (2 Cols) */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-2 p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="flex items-center gap-2">
-              <LineChart className="size-4 text-foreground" />
-              <h3 className="text-sm font-extrabold text-foreground">Weekly Token Usage &amp; Distribution Overview</h3>
+          <div className="p-3.5 rounded-lg border border-border bg-muted/40 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Highest Accuracy</p>
+              <p className="text-xs font-extrabold font-mono text-foreground mt-0.5 truncate">{highestQualityComparedModel?.name}</p>
             </div>
+            <Badge variant="outline" className="shrink-0 text-xs font-mono font-bold">
+              {highestQualityComparedModel?.mmlu}% MMLU
+            </Badge>
+          </div>
+        </DashboardSectionCard>
+
+        <DashboardSectionCard
+          title="Weekly Token Usage & Distribution Overview"
+          icon={<LineChart className="size-4" />}
+          action={
             <span className="text-xs font-mono text-muted-foreground font-bold">
               {formatCompactTokens(totalTokens)} Cumulative Tokens
             </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
+          }
+          className="lg:col-span-2"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Weekly Token Load Bars */}
             <div className="space-y-2">
               <p className="text-xs font-bold text-muted-foreground">Weekly Token Load Timeline</p>
@@ -282,7 +294,7 @@ export function BrainOverviewTab({
               )}
             </div>
           </div>
-        </div>
+        </DashboardSectionCard>
       </div>
     </div>
   );

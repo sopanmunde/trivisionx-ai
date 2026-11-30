@@ -13,8 +13,14 @@ import Header from "./Header";
 import { INITIAL_TEMPLATES, INITIAL_FOLDERS } from "./mockData";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, FileText } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
+import {
+  DashboardHeaderCard,
+  DashboardPageShell,
+  DashboardSectionCard,
+} from "@/components/ui/dashboard-blocks";
 import { DashboardDocsTable } from "./DashboardDocsTable";
 import { EmailDashboard } from "./EmailDashboard";
 import { BrainDashboard } from "./BrainDashboard";
@@ -245,10 +251,17 @@ export default function AIAssistantUI({ isDemo = false }) {
 
   const fetchUser = async () => {
     if (isDemoMode) {
+      let demoAvatar = undefined;
+      try {
+        demoAvatar = localStorage.getItem("trivisionx_demo_avatar") || undefined;
+      } catch {
+        // Ignore storage read errors
+      }
       setUser({
         name: "Demo Guest",
         email: "demo@trivisionx.ai",
         role: "Guest Preview",
+        avatar_url: demoAvatar,
       });
       return;
     }
@@ -286,6 +299,9 @@ export default function AIAssistantUI({ isDemo = false }) {
 
   useEffect(() => {
     fetchUser();
+    const handleProfileUpdated = () => fetchUser();
+    window.addEventListener("user-profile-updated", handleProfileUpdated);
+    return () => window.removeEventListener("user-profile-updated", handleProfileUpdated);
   }, []);
 
   useEffect(() => {
@@ -1080,25 +1096,22 @@ export default function AIAssistantUI({ isDemo = false }) {
               </button>
             )}
             {selectedId === "docs" ? (
-              <div className="relative flex-1 overflow-y-auto bg-background pb-16">
-                <div className="relative px-6 py-8 lg:px-8 max-w-7xl mx-auto">
-                  <div className="flex flex-col space-y-4 mb-8">
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex items-center rounded-md border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                        Data Overview
-                      </span>
-                    </div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                      Gallery
-                    </h1>
-                    <p className="max-w-2xl text-base text-muted-foreground">
-                      Browse and manage your uploaded documents, images, and conversations. Use the
-                      tables below to search, sort, and organize your files.
-                    </p>
-                  </div>
+              <DashboardPageShell>
+                <DashboardHeaderCard
+                  icon={<FileText className="size-5" />}
+                  meta={
+                    <Badge variant="outline" className="font-mono text-[10px] uppercase tracking-wider">
+                      Data Overview
+                    </Badge>
+                  }
+                  title="Gallery & Document Library"
+                  description="Browse and manage your uploaded documents, images, and conversations. Use the tables below to search, sort, and organize your files."
+                />
+
+                <DashboardSectionCard contentClassName="p-4 sm:p-6">
                   <DashboardDocsTable />
-                </div>
-              </div>
+                </DashboardSectionCard>
+              </DashboardPageShell>
             ) : selectedId === "calendar" ? (
               <CalendarDashboard />
             ) : selectedId === "email" ? (
@@ -1112,7 +1125,10 @@ export default function AIAssistantUI({ isDemo = false }) {
             ) : selectedId === "integrations" || selectedId === "plugins" ? (
               <IntegrationsDashboard onNavigateToChat={() => setSelectedId(null)} />
             ) : selectedId === "setting" || selectedId === "settings" ? (
-              <SettingsDashboard onNavigateToChat={() => setSelectedId(null)} />
+              <SettingsDashboard
+                onNavigateToChat={() => setSelectedId(null)}
+                onProfileUpdated={fetchUser}
+              />
             ) : selectedId === "competitive" ? (
               <CompetitiveIntelligenceDashboard />
             ) : selectedId === "memory" ? (

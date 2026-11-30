@@ -30,13 +30,15 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import {
   Tooltip,
   TooltipTrigger,
@@ -214,16 +216,28 @@ export function BrainConfigTab({
                     <span>Default Model Target</span>
                     <span className="text-[10px] text-muted-foreground font-normal">{provider.models.length} models</span>
                   </label>
-                  <Select value={selectedModel} onValueChange={setSelectedModel}>
-                    <SelectTrigger className="h-9 text-xs bg-background border-border font-mono font-medium">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent font-mono className="text-xs">
-                      {provider.models.map((m) => (
-                        <SelectItem key={m} value={m} className="text-xs font-mono">{m}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Combobox
+                    items={provider.models}
+                    value={selectedModel}
+                    onValueChange={(value) => {
+                      if (value) setSelectedModel(value);
+                    }}
+                  >
+                    <ComboboxInput
+                      placeholder="Search or select a model..."
+                      className="h-9 w-full bg-background border-border font-mono text-xs"
+                    />
+                    <ComboboxContent>
+                      <ComboboxEmpty>No matching models found.</ComboboxEmpty>
+                      <ComboboxList>
+                        {(m: string) => (
+                          <ComboboxItem key={m} value={m} className="text-xs font-mono">
+                            {m}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
                 </div>
 
                 <div className="space-y-1.5">
@@ -231,12 +245,15 @@ export function BrainConfigTab({
                     <span className="text-foreground">Temperature</span>
                     <span className="font-mono text-xs text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">{temperature.toFixed(2)}</span>
                   </div>
-                  <div className="flex items-center gap-3 pt-1">
-                    <input
-                      type="range" min="0" max="2" step="0.05"
-                      value={temperature}
-                      onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                      className="w-full accent-primary bg-primary/20 h-1.5 rounded-lg cursor-pointer"
+                  <div className="flex items-center gap-3 py-2">
+                    <Slider
+                      min={0}
+                      max={2}
+                      step={0.05}
+                      value={[temperature]}
+                      onValueChange={(vals) => {
+                        if (typeof vals[0] === "number") setTemperature(vals[0]);
+                      }}
                     />
                   </div>
                   <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
@@ -254,12 +271,15 @@ export function BrainConfigTab({
                     <span className="text-foreground">Max Generation Tokens</span>
                     <span className="font-mono text-xs text-foreground bg-muted px-2 py-0.5 rounded border border-border">{maxTokens} tok</span>
                   </div>
-                  <div className="flex items-center gap-3 pt-1">
-                    <input
-                      type="range" min="256" max="8192" step="256"
-                      value={maxTokens}
-                      onChange={(e) => setMaxTokens(parseInt(e.target.value))}
-                      className="w-full accent-primary bg-muted h-1.5 rounded-lg cursor-pointer"
+                  <div className="flex items-center gap-3 py-2">
+                    <Slider
+                      min={256}
+                      max={8192}
+                      step={256}
+                      value={[maxTokens]}
+                      onValueChange={(vals) => {
+                        if (typeof vals[0] === "number") setMaxTokens(vals[0]);
+                      }}
                     />
                   </div>
                   <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
@@ -275,12 +295,15 @@ export function BrainConfigTab({
                     <span className="text-foreground">Top-P Sampling</span>
                     <span className="font-mono text-xs text-foreground bg-muted px-2 py-0.5 rounded border border-border">{topP.toFixed(2)}</span>
                   </div>
-                  <div className="flex items-center gap-3 pt-1">
-                    <input
-                      type="range" min="0.1" max="1.0" step="0.05"
-                      value={topP}
-                      onChange={(e) => setTopP(parseFloat(e.target.value))}
-                      className="w-full accent-primary bg-muted h-1.5 rounded-lg cursor-pointer"
+                  <div className="flex items-center gap-3 py-2">
+                    <Slider
+                      min={0.1}
+                      max={1.0}
+                      step={0.05}
+                      value={[topP]}
+                      onValueChange={(vals) => {
+                        if (typeof vals[0] === "number") setTopP(vals[0]);
+                      }}
                     />
                   </div>
                   <div className="flex justify-between text-[9px] text-muted-foreground font-mono">

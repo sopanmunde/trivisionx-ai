@@ -9,7 +9,6 @@ import {
   Archive,
   ArchiveX,
   Paperclip,
-  Search,
   Plus,
   X,
   Reply,
@@ -54,6 +53,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -82,6 +82,11 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import {
+  DashboardPageShell,
+  DashboardHeaderCard,
+  DashboardStatCard,
+} from "@/components/ui/dashboard-blocks";
 import { API_BASE_URL } from "@/lib/api";
 import { toast } from "sonner";
 
@@ -501,7 +506,7 @@ export function EmailDashboard() {
 
   // Common Sidebar Content
   const renderSidebar = () => (
-    <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col h-full p-3 justify-between select-none">
+    <Card className="p-3 gap-0 shadow-xs flex flex-col h-full justify-between select-none">
       <div className="flex flex-col gap-4 overflow-y-auto scrollbar-none">
         {/* Profile Card Header */}
         <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center gap-3">
@@ -628,7 +633,7 @@ export function EmailDashboard() {
         </div>
         <span className="font-semibold">{emails.length} total</span>
       </div>
-    </div>
+    </Card>
   );
 
   const renderEmailList = () => (
@@ -691,16 +696,13 @@ export function EmailDashboard() {
 
       {/* Search Bar */}
       <div className="p-3 shrink-0 border-b border-border/40 bg-card">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Search emails..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8 h-8.5 text-xs bg-muted/30 border-border rounded-xl placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-border"
-          />
-        </div>
+        <SearchInput
+          placeholder="Search emails..."
+          value={searchQuery}
+          onValueChange={setSearchQuery}
+          groupClassName="h-8.5 bg-muted/30 border-border rounded-xl"
+          className="text-xs"
+        />
       </div>
 
       {/* Emails List Body */}
@@ -833,55 +835,50 @@ export function EmailDashboard() {
 
   return (
     <TooltipProvider>
-      <div className="flex flex-col h-full min-h-0 w-full bg-background text-foreground overflow-hidden font-sans gap-3.5 sm:gap-4 p-3 sm:p-5">
+      <DashboardPageShell variant="workspace" maxWidth="wide" className="font-sans" innerClassName="gap-3.5 sm:gap-4">
 
-        {/* Upgraded Dashboard Header & Visual Telemetry Widget (Brain Dashboard style) */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4 sm:p-5 shrink-0 relative">
-
-          {/* Header Row */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <button
+        <DashboardHeaderCard
+          icon={<Mail className="size-5 text-primary" />}
+          title="Mailroom Dashboard & AI Engine"
+          badge="Live SMTP"
+          description="Smart inbox telemetry, AI Copilot triggers, and secure SMTP engine"
+          className="py-3.5 sm:py-4"
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
                 onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-                className="lg:hidden p-1.5 border border-border hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+                title="Toggle folders sidebar"
+                className="lg:hidden size-8.5 rounded-xl border-border"
               >
-                <Menu className="size-4.5" />
-              </button>
-              <button
+                <Menu className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setDesktopSidebarOpen(!desktopSidebarOpen)}
                 title={desktopSidebarOpen ? "Collapse email sidebar" : "Expand email sidebar"}
-                className="hidden lg:inline-flex p-1.5 border border-border hover:bg-muted rounded-lg text-foreground shrink-0 transition-colors cursor-pointer"
+                className="hidden lg:inline-flex h-8.5 gap-1.5 rounded-xl border-border px-2.5 text-xs font-semibold"
               >
-                {desktopSidebarOpen ? <PanelLeftClose className="size-4.5" /> : <PanelLeftOpen className="size-4.5" />}
-              </button>
-              <div className="size-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center shadow-xs">
-                <Mail className="size-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-base font-extrabold tracking-tight text-foreground select-none flex items-center gap-2">
-                  Mailroom Dashboard &amp; AI Engine
-                  <Badge variant="secondary" className="text-[10px] font-mono font-bold py-0.5 px-2 bg-primary/15 text-primary border border-primary/25">
-                    Live SMTP
-                  </Badge>
-                </h1>
-                <p className="text-[11px] text-muted-foreground select-none">
-                  Smart inbox telemetry, AI Copilot triggers, and secure SMTP engine
-                </p>
-              </div>
-            </div>
+                {desktopSidebarOpen ? <PanelLeftClose className="size-3.5" /> : <PanelLeftOpen className="size-3.5" />}
+                <span>Folders</span>
+              </Button>
 
-            <div className="flex items-center gap-2">
-              {/* Telemetry Visuals Toggle */}
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setShowVisuals(!showVisuals)}
                 title={showVisuals ? "Hide Analytics Visuals" : "Show Analytics Visuals"}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer shadow-xs"
+                className="hidden sm:inline-flex h-8.5 items-center gap-1.5 px-3 rounded-xl border-border text-xs font-semibold cursor-pointer shadow-xs"
               >
-                <Activity className="size-3.5 text-foreground" />
+                <Activity className="size-3.5" />
                 <span>{showVisuals ? "Hide Visuals" : "Show Visuals"}</span>
-              </button>
+              </Button>
 
-              {/* SMTP Status */}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-secondary text-xs font-bold text-foreground select-none cursor-help hover:bg-accent transition-colors shadow-2xs">
@@ -894,78 +891,57 @@ export function EmailDashboard() {
                 </TooltipContent>
               </Tooltip>
             </div>
+          }
+        />
+
+        {showVisuals && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 shrink-0 select-none">
+            <DashboardStatCard
+              icon={<Inbox className="size-4" />}
+              title="Total Inbox"
+              value={
+                <>
+                  {emails.length} <span className="text-xs font-medium text-muted-foreground">emails</span>
+                </>
+              }
+              badge={`${emails.filter(e => e.unread).length} Unread`}
+              status="active"
+              subtitle="Synchronized mailbox threads"
+              className="py-3.5 gap-2"
+            />
+            <DashboardStatCard
+              icon={<Sparkles className="size-4 text-primary" />}
+              title="AI Copilot"
+              value="LangGraph Ready"
+              badge="~120ms"
+              status="active"
+              subtitle="Draft & thread summarizer"
+              className="py-3.5 gap-2"
+            />
+            <DashboardStatCard
+              icon={<Gauge className="size-4 text-primary" />}
+              title="SMTP Gateway"
+              value="99.9% Uptime"
+              badge="TLS 587"
+              status="stable"
+              subtitle="Outbound mail transport"
+              className="py-3.5 gap-2"
+            />
+            <DashboardStatCard
+              icon={<Activity className="size-4" />}
+              title="Inbox Distribution"
+              value={
+                <>
+                  {emails.length} <span className="text-xs font-medium text-muted-foreground">items</span>
+                </>
+              }
+              badge="Work 45%"
+              status="neutral"
+              subtitle="Work, Updates & Social"
+              className="py-3.5 gap-2"
+            />
           </div>
-
-          {/* Brain Dashboard Style Visual Analytics Bar */}
-          {showVisuals && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-border select-none">
-
-              {/* Metric 1: Total Emails & Read Ratio */}
-              <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
-                    <Inbox className="size-4 text-foreground" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block font-medium">Total Inbox</span>
-                    <span className="text-xs font-bold text-foreground">{emails.length} emails</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-[9px] text-muted-foreground block">Unread</span>
-                  <span className="text-xs font-bold text-foreground">{emails.filter(e => e.unread).length}</span>
-                </div>
-              </div>
-
-              {/* Metric 2: AI Copilot Assistant Engine Status */}
-              <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
-                    <Sparkles className="size-4 text-primary" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block font-medium">AI Copilot</span>
-                    <span className="text-xs font-bold text-foreground">LangGraph Ready</span>
-                  </div>
-                </div>
-                <Badge variant="outline" className="text-[9px] border-border text-foreground font-mono bg-muted">
-                  ~120ms
-                </Badge>
-              </div>
-
-              {/* Metric 3: SMTP Connection Telemetry */}
-              <div className="p-3 rounded-lg border border-border bg-muted/40 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center">
-                    <Gauge className="size-4 text-primary" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block font-medium">SMTP Gateway</span>
-                    <span className="text-xs font-bold text-foreground">99.9% Uptime</span>
-                  </div>
-                </div>
-                <span className="text-[9px] text-foreground font-semibold font-mono">TLS 587</span>
-              </div>
-
-              {/* Metric 4: Category Visual Breakdown Bar */}
-              <div className="p-3 rounded-lg border border-border bg-muted/40 flex flex-col justify-between">
-                <div className="flex items-center justify-between text-[10px] mb-1.5">
-                  <span className="text-muted-foreground font-medium">Inbox Distribution</span>
-                  <span className="text-foreground font-bold">{emails.length} items</span>
-                </div>
-                {/* Visual Progress Meter */}
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden flex">
-                  <div className="h-full bg-primary" style={{ width: "45%" }} title="Work 45%" />
-                  <div className="h-full bg-foreground/70" style={{ width: "25%" }} title="Updates 25%" />
-                  <div className="h-full bg-foreground/45" style={{ width: "15%" }} title="Social 15%" />
-                  <div className="h-full bg-muted-foreground/50" style={{ width: "15%" }} title="Promotions 15%" />
-                </div>
-              </div>
-
-            </div>
-          )}
-
-        </div>
+        )}
 
         {/* Main Work Area Container */}
         <div className="flex-1 flex gap-4 min-h-0 relative">
@@ -999,9 +975,9 @@ export function EmailDashboard() {
           <div className="flex-1 min-w-0 h-full relative">
             {!isDetailPaneOpen ? (
               /* When detail pane is closed, render Email List in 100% full-width container without ResizablePanelGroup */
-              <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs h-full w-full overflow-hidden flex flex-col">
+              <Card className="p-0 gap-0 shadow-xs h-full w-full overflow-hidden flex flex-col">
                 {renderEmailList()}
-              </div>
+              </Card>
             ) : (
               /* When detail pane is open, render 2-panel ResizablePanelGroup */
               <ResizablePanelGroup direction="horizontal" className="rounded-xl border border-border bg-card text-card-foreground shadow-xs h-full w-full overflow-hidden">
@@ -1036,7 +1012,7 @@ export function EmailDashboard() {
                     {composeMode ? (
                       /* ─── WRITE MODE: EMAIL COMPOSER ─── */
                       <div className="flex flex-1 flex-col h-full bg-background/5 p-4 overflow-y-auto">
-                        <div className="flex flex-col flex-1 rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden relative">
+                        <Card className="p-0 gap-0 shadow-sm flex flex-col flex-1 overflow-hidden">
                           {/* Composer Header */}
                           <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40 shrink-0">
                             <div className="flex items-center gap-2">
@@ -1258,7 +1234,7 @@ export function EmailDashboard() {
                               </Button>
                             </div>
                           </div>
-                        </div>
+                        </Card>
                       </div>
                     ) : (
                       /* ─── READ MODE: VIEW EMAIL PANE ─── */
@@ -1826,7 +1802,7 @@ export function EmailDashboard() {
 
         </div>
 
-      </div>
+      </DashboardPageShell>
     </TooltipProvider>
   );
 }

@@ -6,7 +6,6 @@ import {
   Plus,
   Trash2,
   Sparkles,
-  Search,
   ChevronRight,
   Filter,
   CheckCircle2,
@@ -43,9 +42,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  DashboardPageShell,
+  DashboardHeaderCard,
+  DashboardStatCard,
+} from "@/components/ui/dashboard-blocks";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -699,31 +704,15 @@ export function TaskDashboard() {
 
   return (
     <TooltipProvider>
-      <div className="flex h-full flex-col overflow-y-auto bg-background p-4 md:p-6 space-y-5">
+      <DashboardPageShell maxWidth="wide" innerClassName="gap-5">
 
-        {/* ─── Brain Dashboard Style Top Visual Telemetry Banner ─── */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4.5 shrink-0 relative transition-colors">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
-                <CheckSquare className="size-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold tracking-tight text-foreground">
-                    Task Automation &amp; Operations Center
-                  </h1>
-                  <Badge variant="outline" className="text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider bg-muted/60 border-border text-muted-foreground shadow-xs">
-                    v2.0 Autopilot
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                  Orchestrate team operations, track sprint velocity, and trigger AI agent task generation pipelines
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
+        <DashboardHeaderCard
+          icon={<CheckSquare className="size-5" />}
+          title="Task Automation & Operations Center"
+          badge="v2.0 Autopilot"
+          description="Orchestrate team operations, track sprint velocity, and trigger AI agent task generation pipelines"
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
                 variant="outline"
@@ -751,99 +740,70 @@ export function TaskDashboard() {
               <Button
                 size="sm"
                 onClick={() => setIsNewTaskOpen(true)}
-                className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all hover:scale-102"
+                className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all"
               >
                 <Plus className="size-3.5" />
                 <span>Add Task</span>
               </Button>
             </div>
+          }
+        />
+
+        {showVisuals && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 select-none">
+            <DashboardStatCard
+              icon={<HelpCircle className="size-4" />}
+              title="Backlog & Todo"
+              value={
+                <>
+                  {backlogCount + todoCount} <span className="text-xs font-medium text-muted-foreground">tasks</span>
+                </>
+              }
+              badge="Queued"
+              status="neutral"
+              subtitle={`${tasks.length} total tasks`}
+            />
+            <DashboardStatCard
+              icon={<Timer className="size-4" />}
+              title="In Progress"
+              value={
+                <>
+                  {inProgressCount} <span className="text-xs font-medium text-muted-foreground">active</span>
+                </>
+              }
+              badge="~95ms"
+              status="active"
+              subtitle="Live execution velocity"
+            />
+            <DashboardStatCard
+              icon={<CheckCircle2 className="size-4" />}
+              title="Completed"
+              value={
+                <>
+                  {doneCount} <span className="text-xs font-medium text-muted-foreground">done</span>
+                </>
+              }
+              badge={`${tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0}%`}
+              status="stable"
+              subtitle="Sprint completion rate"
+            />
+            <DashboardStatCard
+              icon={<TrendingUp className="size-4" />}
+              title="Avg Progress"
+              value={`${avgProgress}%`}
+              badge={avgProgress >= 75 ? "On Track" : "In Flight"}
+              status={avgProgress >= 75 ? "active" : "stable"}
+              subtitle="Weighted board progress"
+            />
           </div>
-
-          {/* Visual Analytics Telemetry Bar */}
-          {showVisuals && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-border/40 select-none">
-              {/* Metric 1: Backlog & Total Tasks */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <HelpCircle className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Backlog &amp; Todo</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">{backlogCount + todoCount} tasks</span>
-                      <span className="text-[10px] text-muted-foreground">({tasks.length} total)</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-muted border-border text-muted-foreground">
-                  Queued
-                </Badge>
-              </div>
-
-              {/* Metric 2: In Progress Velocity */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <Timer className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">In Progress</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">{inProgressCount} active</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">~95ms</span>
-                    </div>
-                  </div>
-                </div>
-                <span className="size-2 rounded-full bg-foreground animate-pulse" title="Active Engine" />
-              </div>
-
-              {/* Metric 3: Target Completion */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <CheckCircle2 className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Completed</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">{doneCount} done</span>
-                      <span className="text-[10px] text-muted-foreground">({tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0}%)</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-secondary text-secondary-foreground border-border">
-                  Sprint
-                </Badge>
-              </div>
-
-              {/* Metric 4: Average Progress Rate */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <TrendingUp className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Avg Progress</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">{avgProgress}%</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="w-12 bg-muted/60 h-1.5 rounded-full overflow-hidden border border-border/40">
-                  <div className="bg-foreground h-full rounded-full" style={{ width: `${avgProgress}%` }} />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* ── MAIN WORKSPACE CONTENT GRID ──────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
 
           {/* CONTAINER 1: LEFT COPILOT COLUMN (Width 3-4/12 or Collapsed) */}
-          <div className={cls(
-            "bg-card text-card-foreground border border-border rounded-xl shadow-xs transition-colors relative overflow-hidden flex flex-col min-h-[450px]",
+          <Card className={cls(
+            "p-0 gap-0 shadow-xs transition-colors overflow-hidden flex flex-col min-h-[450px]",
             isSidebarCollapsed ? "lg:col-span-1" : selectedTask ? "lg:col-span-3" : "lg:col-span-4"
           )}>
             {isSidebarCollapsed ? (
@@ -980,7 +940,7 @@ export function TaskDashboard() {
                 </div>
               </div>
             )}
-          </div>
+          </Card>
 
           {/* MAIN KANBAN OR LIST BOARD AREA (Width 5-8/12 or 11/12) */}
           <div className={cls(
@@ -991,17 +951,16 @@ export function TaskDashboard() {
           )}>
 
             {/* CONTAINER 2: Filter, Search & View Controls Ribbon */}
-            <div className="bg-card text-card-foreground border border-border rounded-xl p-3.5 shadow-xs transition-colors flex flex-wrap items-center justify-between gap-3 select-none">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative w-48">
-                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                  <Input
+            <Card className="p-3.5 gap-0 shadow-xs select-none">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SearchInput
                     placeholder="Filter tasks..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-8 text-xs h-8.5 bg-muted/20 border-border rounded-xl"
+                    onValueChange={setSearchQuery}
+                    groupClassName="w-48 h-8.5 bg-muted/20 border-border rounded-xl"
+                    className="text-xs"
                   />
-                </div>
 
                 {/* Status Dropdown Filter */}
                 <div className="relative">
@@ -1174,10 +1133,11 @@ export function TaskDashboard() {
                   </Button>
                 </div>
               </div>
-            </div>
+              </div>
+            </Card>
 
             {/* CONTAINER 3: Primary Workspace Canvas Container */}
-            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex-1 overflow-hidden min-h-[520px]">
+            <Card className="p-4 gap-0 shadow-xs flex-1 overflow-hidden min-h-[520px]">
 
               {viewMode === "list" ? (
 
@@ -1435,7 +1395,7 @@ export function TaskDashboard() {
                     <div className="flex gap-4 items-start pb-4 min-w-[1100px] h-full pr-4">
 
                       {/* Backlog Column */}
-                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                      <Card className="rounded-2xl border-border/80 p-3.5 gap-3 min-w-[210px] flex-1 shadow-sm">
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <div className="flex items-center gap-1.5">
                             <HelpCircle className="size-3.5 text-muted-foreground" />
@@ -1457,10 +1417,10 @@ export function TaskDashboard() {
                             />
                           ))}
                         </div>
-                      </div>
+                      </Card>
 
                       {/* Todo Column */}
-                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                      <Card className="rounded-2xl border-border/80 p-3.5 gap-3 min-w-[210px] flex-1 shadow-sm">
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <div className="flex items-center gap-1.5">
                             <Circle className="size-3.5 text-muted-foreground" />
@@ -1482,10 +1442,10 @@ export function TaskDashboard() {
                             />
                           ))}
                         </div>
-                      </div>
+                      </Card>
 
                       {/* In Progress Column */}
-                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                      <Card className="rounded-2xl border-border/80 p-3.5 gap-3 min-w-[210px] flex-1 shadow-sm">
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <div className="flex items-center gap-1.5">
                             <Timer className="size-3.5 text-foreground animate-pulse" />
@@ -1507,10 +1467,10 @@ export function TaskDashboard() {
                             />
                           ))}
                         </div>
-                      </div>
+                      </Card>
 
                       {/* Completed Column */}
-                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                      <Card className="rounded-2xl border-border/80 p-3.5 gap-3 min-w-[210px] flex-1 shadow-sm">
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <div className="flex items-center gap-1.5">
                             <CheckCircle2 className="size-3.5 text-foreground" />
@@ -1532,10 +1492,10 @@ export function TaskDashboard() {
                             />
                           ))}
                         </div>
-                      </div>
+                      </Card>
 
                       {/* Canceled Column */}
-                      <div className="flex flex-col rounded-2xl bg-card border border-border/80 p-3.5 space-y-3 min-w-[210px] flex-1 shadow-sm">
+                      <Card className="rounded-2xl border-border/80 p-3.5 gap-3 min-w-[210px] flex-1 shadow-sm">
                         <div className="flex items-center justify-between border-b border-border/60 pb-2">
                           <div className="flex items-center gap-1.5">
                             <XCircle className="size-3.5 text-destructive" />
@@ -1557,19 +1517,19 @@ export function TaskDashboard() {
                             />
                           ))}
                         </div>
-                      </div>
+                      </Card>
 
                     </div>
                     <ScrollBar orientation="horizontal" />
                   </ScrollArea>
                 </div>
               )}
-            </div>
+            </Card>
           </div>
 
           {/* ─── TASK SPECIFICATION PANEL (Inline Page Panel, 4/12 col) ─────────── */}
           {selectedTask && (
-            <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-4 flex flex-col min-h-[520px] overflow-hidden animate-in slide-in-from-right-4">
+            <Card className="p-0 gap-0 shadow-xs lg:col-span-4 flex flex-col min-h-[520px] overflow-hidden animate-in slide-in-from-right-4">
 
               {/* ── Panel Header ── */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 shrink-0 bg-gradient-to-b from-muted/50 via-card/80 to-card">
@@ -1863,7 +1823,7 @@ export function TaskDashboard() {
                 )}
               </div>
 
-            </div>
+            </Card>
           )}
 
         </div>
@@ -2293,7 +2253,7 @@ export function TaskDashboard() {
           query={exportTaskTitle || "Task Board Export"}
         />
 
-      </div>
+      </DashboardPageShell>
     </TooltipProvider>
   );
 }

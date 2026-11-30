@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import {
   Brain,
   Sparkles,
@@ -16,7 +17,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  DashboardHeaderCard,
+  DashboardPageShell,
+} from "@/components/ui/dashboard-blocks";
 import { cn } from "@/lib/utils";
 import { API_BASE_URL } from "@/lib/api";
 import { toast } from "sonner";
@@ -519,24 +525,14 @@ export function BrainDashboard() {
 
   return (
     <TooltipProvider>
-      <div className="flex h-full flex-col overflow-hidden bg-background p-3 sm:p-5 gap-3.5 sm:gap-4">
+      <DashboardPageShell variant="workspace" maxWidth="wide" innerClassName="gap-3.5 sm:gap-4">
         {/* ── TOP HEADER BAR ──────────────────────────────────────────────────────── */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 sm:p-5 shrink-0 relative">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 shadow-xs shrink-0">
-                <Brain className="size-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-base font-extrabold text-foreground leading-none flex items-center gap-2 flex-wrap">
-                  Brain Dashboard
-                  <Badge variant="secondary" className="text-[10px] font-mono font-bold py-0.5 px-2 bg-primary/15 text-primary border border-primary/25">
-                    v2.6 Real-Time
-                  </Badge>
-                </h1>
-                <p className="text-xs font-medium text-muted-foreground mt-1 hidden sm:block">LLM provider engine controls, security API keys, performance benchmarks &amp; real-time telemetry</p>
-              </div>
-            </div>
+        <DashboardHeaderCard
+          icon={<Brain className="size-5 text-primary" />}
+          title="Brain Dashboard"
+          badge="v2.6 Real-Time"
+          description="LLM provider engine controls, security API keys, performance benchmarks & real-time telemetry"
+          actions={
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {activeProvider && (
                 <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary/80 px-3 py-1.5 shadow-2xs">
@@ -559,11 +555,11 @@ export function BrainDashboard() {
                 <span className="inline xs:hidden sm:hidden">Export</span>
               </Button>
             </div>
-          </div>
-        </div>
+          }
+        />
 
         {/* ── WORKSPACE CONTAINER ──────────────────────────────────────── */}
-        <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-xs flex flex-1 flex-col min-h-0 overflow-hidden relative">
+        <Card className="p-0 gap-0 rounded-2xl shadow-xs flex flex-1 flex-col min-h-0 overflow-hidden">
           {/* UNIFIED TOP TAB NAVIGATION BAR */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3 border-b border-border bg-muted/30 shrink-0 gap-2">
             <div className="flex items-center gap-2">
@@ -587,16 +583,23 @@ export function BrainDashboard() {
                     key={item.id}
                     onClick={() => setMainTab(item.id)}
                     className={cn(
-                      "px-3 py-1.5 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer",
+                      "relative px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors flex items-center gap-1.5 cursor-pointer",
                       isActive
-                        ? "bg-background text-foreground shadow-xs border border-border"
+                        ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    <Icon className={cn("size-3", item.color, isActive && "animate-pulse")} />
-                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="brain-workspace-tab"
+                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                        className="absolute inset-0 rounded-md bg-background shadow-xs border border-border"
+                      />
+                    )}
+                    <Icon className={cn("relative z-10 size-3", item.color, isActive && "animate-pulse")} />
+                    <span className="relative z-10">{item.label}</span>
                     {item.id === "telemetry" && (
-                      <span className="inline-flex items-center rounded-full bg-foreground text-background text-[8px] font-extrabold px-1.5 py-0 border border-border">LIVE</span>
+                      <span className="relative z-10 inline-flex items-center rounded-full bg-foreground text-background text-[8px] font-extrabold px-1.5 py-0 border border-border">LIVE</span>
                     )}
                   </button>
                 );
@@ -720,14 +723,14 @@ export function BrainDashboard() {
               <BrainUsageSidebar providers={allProviders} weeklyTokens={weeklyTokens} />
             )}
           </div>
-        </div>
+        </Card>
 
         <ExportModal
           isOpen={isExportOpen}
           onClose={() => setIsExportOpen(false)}
           query="AI Model & Brain Playground Session"
         />
-      </div>
+      </DashboardPageShell>
     </TooltipProvider>
   );
 }

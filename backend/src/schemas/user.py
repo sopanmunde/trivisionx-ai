@@ -85,12 +85,37 @@ class UserLogin(BaseModel):
         return str(v).strip().lower()
 
 
+_SAFE_RASTER_DATA_URI_RE = re.compile(
+    r"^data:image/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$"
+)
+
+
 class UserUpdate(BaseModel):
     first_name: Optional[str] = Field(None, max_length=64)
     last_name: Optional[str] = Field(None, max_length=64)
     username: Optional[str] = Field(None, min_length=1, max_length=64)
     bio: Optional[str] = Field(None, max_length=500)
     timezone: Optional[str] = Field(None, max_length=64)
+    avatar_url: Optional[str] = Field(None, max_length=350_000)
+
+    @field_validator("avatar_url")
+    @classmethod
+    def validate_avatar_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        if cleaned == "":
+            return ""
+        if cleaned.startswith(("https://", "http://")):
+            if len(cleaned) > 2048:
+                raise ValueError("Avatar URL is too long")
+            return cleaned
+        compact_data_uri = re.sub(r"\s+", "", cleaned)
+        if _SAFE_RASTER_DATA_URI_RE.match(compact_data_uri):
+            return compact_data_uri
+        raise ValueError(
+            "Avatar must be an http(s) URL or a base64 png/jpeg/webp/gif data URL"
+        )
 
 
 class Token(BaseModel):

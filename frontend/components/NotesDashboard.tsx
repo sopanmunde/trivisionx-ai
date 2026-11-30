@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import {
   FileText,
-  Search,
   Plus,
   LayoutGrid,
   List,
@@ -22,7 +21,14 @@ import {
   Cpu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  DashboardPageShell,
+  DashboardHeaderCard,
+  DashboardStatCard,
+} from "@/components/ui/dashboard-blocks";
+import { SearchInput } from "@/components/ui/search-input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -342,31 +348,15 @@ export function NotesDashboard() {
 
   return (
     <TooltipProvider>
-      <div className="flex h-full flex-col overflow-y-auto bg-background p-4 md:p-6 space-y-5 lg:space-y-6">
+      <DashboardPageShell maxWidth="7xl">
 
-        {/* ─── Brain Dashboard Style Top Visual Telemetry Banner ─── */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4.5 shrink-0 relative transition-colors">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
-                <FileText className="size-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold tracking-tight text-foreground">
-                    Notes &amp; Knowledge Vault
-                  </h1>
-                  <Badge variant="outline" className="text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider bg-muted/60 border-border text-muted-foreground shadow-xs">
-                    v2.0 Vault
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                  Organize ideas, capture research snippets, and sync execution roadmaps with calendar events
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
+        <DashboardHeaderCard
+          icon={<FileText className="size-5" />}
+          title="Notes & Knowledge Vault"
+          badge="v2.0 Vault"
+          description="Organize ideas, capture research snippets, and sync execution roadmaps with calendar events"
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center rounded-xl border border-border bg-muted/30 p-0.5">
                 <button
                   type="button"
@@ -405,97 +395,65 @@ export function NotesDashboard() {
               <Button
                 size="sm"
                 onClick={() => setIsNewNoteOpen(true)}
-                className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all hover:scale-102"
+                className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all"
               >
                 <Plus className="size-3.5" />
                 <span>New Note</span>
               </Button>
             </div>
+          }
+        />
+
+        {showVisuals && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 select-none">
+            <DashboardStatCard
+              icon={<BookOpen className="size-4" />}
+              title="Total Vault Notes"
+              value={
+                <>
+                  {notes.length} <span className="text-xs font-medium text-muted-foreground">entries</span>
+                </>
+              }
+              badge="Stored"
+              status="neutral"
+              subtitle="Persisted knowledge base"
+            />
+            <DashboardStatCard
+              icon={<Star className="size-4" />}
+              title="Starred Favorites"
+              value={
+                <>
+                  {favoriteCount} <span className="text-xs font-medium text-muted-foreground">starred</span>
+                </>
+              }
+              badge="Priority"
+              status="active"
+              subtitle="Pinned workspace notes"
+            />
+            <DashboardStatCard
+              icon={<Folder className="size-4" />}
+              title="Filtered View"
+              value={<span className="capitalize">{activeCategory}</span>}
+              badge={`${filteredNotes.length} items`}
+              status="stable"
+              subtitle="Active category scope"
+            />
+            <DashboardStatCard
+              icon={<Sparkles className="size-4" />}
+              title="Vault Engine"
+              value="Sync Active"
+              badge="MongoDB"
+              status="active"
+              subtitle="Real-time vault persistence"
+            />
           </div>
-
-          {/* Visual Analytics Telemetry Bar */}
-          {showVisuals && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-border/40 select-none">
-              {/* Metric 1: Total Notes */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <BookOpen className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Total Vault Notes</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">{notes.length} entries</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-muted border-border text-muted-foreground">
-                  Stored
-                </Badge>
-              </div>
-
-              {/* Metric 2: Starred Notes */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <Star className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Starred Favorites</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">{favoriteCount} starred</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-secondary text-secondary-foreground border-border">
-                  Priority
-                </Badge>
-              </div>
-
-              {/* Metric 3: Active Category */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <Folder className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Filtered View</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground capitalize">{activeCategory}</span>
-                      <span className="text-[10px] text-muted-foreground">({filteredNotes.length})</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-muted text-muted-foreground border-border">
-                  Filter
-                </Badge>
-              </div>
-
-              {/* Metric 4: Knowledge Engine Latency */}
-              <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                    <Sparkles className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Vault Engine</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold text-foreground">Sync Active</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">MongoDB</span>
-                    </div>
-                  </div>
-                </div>
-                <span className="size-2 rounded-full bg-foreground animate-pulse" title="Engine Active" />
-              </div>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* ─── MAIN WORKSPACE CONTENT GRID ─── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 flex-1 min-h-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 flex-1 min-h-[540px]">
 
           {/* CONTAINER 1: LEFT NOTES LIBRARY SIDEBAR (Width 4/12) */}
-          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-4 flex flex-col min-h-[500px] overflow-hidden">
+          <Card className="p-0 gap-0 shadow-xs lg:col-span-4 flex flex-col min-h-[500px] overflow-hidden">
             {/* Header search & create buttons */}
             <div className="p-4 border-b border-border/60 space-y-3 shrink-0">
               <div className="flex items-center justify-between">
@@ -508,15 +466,13 @@ export function NotesDashboard() {
                 </Badge>
               </div>
 
-              <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder="Search notes content..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 text-xs h-8.5 border-border bg-muted/20 rounded-xl"
-                />
-              </div>
+              <SearchInput
+                placeholder="Search notes content..."
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                groupClassName="h-8.5 border-border bg-muted/20 rounded-xl"
+                className="text-xs"
+              />
             </div>
 
             {/* Categories Tab selectors */}
@@ -657,10 +613,10 @@ export function NotesDashboard() {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
 
           {/* CONTAINER 2: RIGHT WORKSPACE CONTAINER CARD (Width 8/12) */}
-          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs lg:col-span-8 flex flex-col min-h-[500px] overflow-hidden p-6">
+          <Card className="p-6 gap-0 shadow-xs lg:col-span-8 flex flex-col min-h-[500px] overflow-hidden">
 
             {/* Main workspace view */}
             {isNewNoteOpen ? (
@@ -1041,11 +997,11 @@ export function NotesDashboard() {
                 <span className="text-xs font-semibold">Select a note from the library list to view or edit details</span>
               </div>
             )}
-          </div>
+          </Card>
 
         </div>
 
-      </div>
+      </DashboardPageShell>
     </TooltipProvider>
   );
 }

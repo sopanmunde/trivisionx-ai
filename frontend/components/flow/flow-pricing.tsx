@@ -3,7 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { FlowSectionHeader } from "./flow-section-header";
 
@@ -91,54 +99,58 @@ export function FlowPricing() {
         </FlowSectionHeader>
         <div className="mt-12 grid items-stretch gap-4 lg:grid-cols-3">
           {plans.map((plan) => (
-            <div
+            <Card
               key={plan.name}
               className={cn(
-                "relative flex flex-col rounded-xl border bg-card p-6 shadow-xs",
-                plan.featured && "border-primary shadow-lg shadow-primary/5",
+                "relative flex flex-col gap-0 overflow-visible py-6 shadow-xs",
+                plan.featured && "border-primary shadow-md",
               )}
             >
               {plan.featured && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[10px] font-medium text-primary-foreground">
+                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[10px] font-medium">
                   Trending
-                </span>
+                </Badge>
               )}
-              <h3 className="text-base font-semibold">{plan.name}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {plan.description}
-              </p>
-              <div className="mt-6 flex items-end gap-1">
-                <span className="text-4xl font-semibold tracking-tight">
-                  ${billing === "monthly" ? plan.monthly : plan.yearly}
-                </span>
-                <span className="pb-1 text-xs text-muted-foreground">/month</span>
-              </div>
-              {billing === "yearly" && plan.yearly > 0 && (
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  Billed yearly · save 20%
-                </p>
-              )}
-              <Button
-                asChild
-                className="mt-6 w-full rounded-full"
-                variant={plan.featured ? "default" : "outline"}
-              >
-                <Link href="/signup">{plan.cta}</Link>
-              </Button>
-              <div className="mt-6 border-t pt-6">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  What&apos;s included
-                </p>
-                <ul className="mt-4 space-y-3">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-sm">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-                      <span className="text-muted-foreground">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              <CardHeader className="px-6 pb-0">
+                <CardTitle className="text-base font-semibold">{plan.name}</CardTitle>
+                <CardDescription className="text-xs">
+                  {plan.description}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-1 flex-col px-6 pt-6">
+                <div className="flex items-end gap-1">
+                  <span className="text-4xl font-semibold tracking-tight">
+                    ${billing === "monthly" ? plan.monthly : plan.yearly}
+                  </span>
+                  <span className="pb-1 text-xs text-muted-foreground">/month</span>
+                </div>
+                {billing === "yearly" && plan.yearly > 0 && (
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Billed yearly · save 20%
+                  </p>
+                )}
+                <Button
+                  asChild
+                  className="mt-6 w-full rounded-full"
+                  variant={plan.featured ? "default" : "outline"}
+                >
+                  <Link href="/signup">{plan.cta}</Link>
+                </Button>
+                <div className="mt-6 border-t pt-6">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    What&apos;s included
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2 text-sm">
+                        <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <span className="text-muted-foreground">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </div>

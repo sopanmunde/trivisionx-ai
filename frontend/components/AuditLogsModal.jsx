@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import {
   ShieldCheck,
-  Search,
   X,
   FileText,
   Download,
@@ -15,7 +14,7 @@ import {
 import { API_BASE_URL } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -177,16 +176,13 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
           <div className="w-5/12 flex flex-col border-r border-border bg-card">
             {/* Search */}
             <div className="p-3 border-b border-border">
-              <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="text"
-                  placeholder="Search queries, models, providers..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 h-8 text-xs font-medium"
-                />
-              </div>
+              <SearchInput
+                value={search}
+                onValueChange={setSearch}
+                placeholder="Search queries, models, providers..."
+                groupClassName="h-8.5"
+                className="text-xs font-medium"
+              />
             </div>
 
             {/* List */}

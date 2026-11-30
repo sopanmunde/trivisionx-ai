@@ -9,49 +9,21 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
+  CalendarIcon,
+  ChartNoAxesColumnIncreasing,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import type { DateRange } from "react-day-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  DashboardPageShell,
+  DashboardHeaderCard,
+  DashboardStatCard,
+  DashboardSectionCard,
+} from "@/components/ui/dashboard-blocks";
 import { API_BASE_URL } from "@/lib/api";
-
-interface MetricCardProps {
-  title: string;
-  value: string;
-  badgeText: string;
-  isPositive: boolean;
-  icon: React.ReactNode;
-  subtitle: string;
-}
-
-function MetricCard({ title, value, badgeText, isPositive, icon, subtitle }: MetricCardProps) {
-  return (
-    <Card className="hover:border-foreground/25 hover:bg-accent/25 transition-colors">
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-xs font-mono text-muted-foreground font-semibold uppercase tracking-wider">
-          {title}
-        </CardTitle>
-        <div className="size-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-          {icon}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-black tracking-tight text-foreground">{value}</div>
-        <div className="flex items-center gap-2 mt-1.5 text-xs">
-          <span
-            className={`inline-flex items-center gap-0.5 font-semibold text-[11px] font-mono px-1.5 py-0.5 rounded-md ${isPositive
-              ? "bg-secondary text-foreground border border-border"
-              : "bg-destructive/10 text-destructive border border-destructive/20"
-              }`}
-          >
-            {badgeText}
-          </span>
-          <span className="text-muted-foreground font-mono text-[11px] truncate">{subtitle}</span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 function formatCompactNumber(val: number): string {
   if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(2)}M`;
@@ -69,6 +41,7 @@ const BAR_COLORS = [
 
 export function AnalyticsDashboard() {
   const [timeRange, setTimeRange] = useState<"24h" | "7d" | "30d">("7d");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [stats, setStats] = useState<any>(null);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [telemetryLogs, setTelemetryLogs] = useState<any[]>([]);
@@ -137,14 +110,29 @@ export function AnalyticsDashboard() {
     return referenceNow - 30 * 24 * 60 * 60 * 1000;
   }, [timeRange, referenceNow]);
 
+  const activeWindowLabel = useMemo(() => {
+    if (dateRange?.from) {
+      return dateRange.to
+        ? `${dateRange.from.toLocaleDateString()} – ${dateRange.to.toLocaleDateString()}`
+        : `From ${dateRange.from.toLocaleDateString()}`;
+    }
+    return timeRange;
+  }, [dateRange, timeRange]);
+
   const filteredAuditLogs = useMemo(
     () =>
       auditLogs.filter((l) => {
         if (!l.timestamp) return true;
         const ts = Date.parse(l.timestamp);
-        return Number.isNaN(ts) || ts >= windowCutoffMs;
+        if (Number.isNaN(ts)) return true;
+        if (dateRange?.from) {
+          const fromMs = new Date(dateRange.from).setHours(0, 0, 0, 0);
+          const toMs = new Date(dateRange.to ?? dateRange.from).setHours(23, 59, 59, 999);
+          return ts >= fromMs && ts <= toMs;
+        }
+        return ts >= windowCutoffMs;
       }),
-    [auditLogs, windowCutoffMs]
+    [auditLogs, windowCutoffMs, dateRange]
   );
 
   const filteredTelemetry = useMemo(
@@ -153,9 +141,15 @@ export function AnalyticsDashboard() {
         const raw = t.timestamp || t.created_at;
         if (!raw) return true;
         const ts = Date.parse(raw);
-        return Number.isNaN(ts) || ts >= windowCutoffMs;
+        if (Number.isNaN(ts)) return true;
+        if (dateRange?.from) {
+          const fromMs = new Date(dateRange.from).setHours(0, 0, 0, 0);
+          const toMs = new Date(dateRange.to ?? dateRange.from).setHours(23, 59, 59, 999);
+          return ts >= fromMs && ts <= toMs;
+        }
+        return ts >= windowCutoffMs;
       }),
-    [telemetryLogs, windowCutoffMs]
+    [telemetryLogs, windowCutoffMs, dateRange]
   );
 
   const agentStats = useMemo(() => {
@@ -187,78 +181,115 @@ export function AnalyticsDashboard() {
     typeof stats?.successRate === "number" ? `${stats.successRate}%` : "N/A";
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Platform Analytics
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Live telemetry, audit execution history, and indexed document counts from MongoDB.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={fetchAnalytics}
-            disabled={isLoading}
-            className="h-8 text-xs gap-1.5"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-          {/* Time Filter Pills */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl border border-border/80 bg-card/80 backdrop-blur-md">
-            {(["24h", "7d", "30d"] as const).map((range) => (
-              <Button
-                key={range}
-                size="sm"
-                variant={timeRange === range ? "default" : "ghost"}
-                className="h-7 text-xs px-3 rounded-lg"
-                onClick={() => setTimeRange(range)}
-              >
-                {range.toUpperCase()}
-              </Button>
-            ))}
+    <DashboardPageShell>
+      {/* Top Header Container */}
+      <DashboardHeaderCard
+        icon={<ChartNoAxesColumnIncreasing className="size-5" />}
+        title="Platform Analytics"
+        badge={activeWindowLabel}
+        description="Live telemetry, audit execution history, and indexed document counts from MongoDB."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={fetchAnalytics}
+              disabled={isLoading}
+              className="h-8 text-xs gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+            {/* Custom Date Range Filter Popover (shadcnstudio date-picker-13) */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  size="sm"
+                  variant={dateRange?.from ? "secondary" : "outline"}
+                  className="h-8 text-xs gap-1.5 font-normal"
+                >
+                  <CalendarIcon className="size-3.5 text-muted-foreground" />
+                  {dateRange?.from && dateRange?.to
+                    ? `${dateRange.from.toLocaleDateString()} - ${dateRange.to.toLocaleDateString()}`
+                    : dateRange?.from
+                      ? dateRange.from.toLocaleDateString()
+                      : "Custom Range"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto overflow-hidden p-0" align="end">
+                <Calendar
+                  mode="range"
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  disabled={{ after: new Date() }}
+                />
+                {dateRange?.from && (
+                  <div className="border-t border-border p-2 flex justify-end">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 text-xs"
+                      onClick={() => setDateRange(undefined)}
+                    >
+                      Clear range
+                    </Button>
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
+            {/* Time Filter Pills */}
+            <div className="flex items-center gap-1 p-1 rounded-xl border border-border bg-muted/40">
+              {(["24h", "7d", "30d"] as const).map((range) => (
+                <Button
+                  key={range}
+                  size="sm"
+                  variant={!dateRange?.from && timeRange === range ? "default" : "ghost"}
+                  className="h-7 text-xs px-3 rounded-lg"
+                  onClick={() => {
+                    setDateRange(undefined);
+                    setTimeRange(range);
+                  }}
+                >
+                  {range.toUpperCase()}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* KPI Cards Grid */}
+      {/* KPI Cards Grid (shadcnstudio statistics-card-01) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
+        <DashboardStatCard
           title="Executions (Window)"
           value={String(totalInvocations)}
-          badgeText={successRateDisplay}
-          isPositive={true}
-          icon={<Zap className="w-4 h-4" />}
-          subtitle={`overall success (${timeRange})`}
+          badge={successRateDisplay}
+          status="active"
+          icon={<Zap className="size-4" />}
+          subtitle={`overall success (${activeWindowLabel})`}
         />
-        <MetricCard
+        <DashboardStatCard
           title="Documents Indexed"
           value={String(documentsCount)}
-          badgeText="MongoDB + Pinecone"
-          isPositive={true}
-          icon={<FileText className="w-4 h-4" />}
+          badge="Pinecone"
+          status="stable"
+          icon={<FileText className="size-4" />}
           subtitle="user namespace files"
         />
-        <MetricCard
+        <DashboardStatCard
           title="Tokens Processed"
           value={formatCompactNumber(totalTokensWindow || Number(stats?.totalTokens || 0))}
-          badgeText={`$${Number(stats?.totalCost || 0).toFixed(4)}`}
-          isPositive={true}
-          icon={<Cpu className="w-4 h-4" />}
-          subtitle={`est. cost (${timeRange})`}
+          badge={`$${Number(stats?.totalCost || 0).toFixed(4)}`}
+          status="neutral"
+          icon={<Cpu className="size-4" />}
+          subtitle={`est. cost (${activeWindowLabel})`}
         />
-        <MetricCard
+        <DashboardStatCard
           title="Avg Model Latency"
           value={avgLatencyWindow > 0 ? `${(avgLatencyWindow / 1000).toFixed(2)}s` : "0.00s"}
-          badgeText={`${Number(stats?.cacheHitRate ?? 0)}% cache`}
-          isPositive={true}
-          icon={<Clock className="w-4 h-4" />}
+          badge={`${Number(stats?.cacheHitRate ?? 0)}% cache`}
+          status="stable"
+          icon={<Clock className="size-4" />}
           subtitle="measured TTFT / run"
         />
       </div>
@@ -266,107 +297,101 @@ export function AnalyticsDashboard() {
       {/* Main Breakdown Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Agent Distribution */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-bold text-foreground">
-                Workflow Distribution
-              </CardTitle>
-              <Badge variant="outline" className="text-[10px] font-mono border-primary/30 text-primary">
-                {agentStats.length} Active
-              </Badge>
-            </div>
-            <CardDescription className="text-xs">
-              Share across recorded audit executions ({timeRange}).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-4">
-            {agentStats.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-6 text-center font-mono">
-                No workflow runs recorded in the selected window yet.
+        <DashboardSectionCard
+          className="lg:col-span-1"
+          title="Workflow Distribution"
+          description={`Share across recorded audit executions (${activeWindowLabel}).`}
+          action={
+            <Badge variant="outline" className="text-[10px] font-mono">
+              {agentStats.length} Active
+            </Badge>
+          }
+          contentClassName="space-y-4"
+        >
+          {agentStats.length === 0 ? (
+            <div className="rounded-md border border-dashed border-border p-6 text-center">
+              <ChartNoAxesColumnIncreasing className="text-muted-foreground mx-auto size-10" />
+              <p className="mt-2 text-xs font-medium text-foreground">No workflow runs to show</p>
+              <p className="text-muted-foreground mt-1 text-[11px] font-mono">
+                Run a multi-agent query to populate distribution ({activeWindowLabel}).
               </p>
-            ) : (
-              agentStats.map((agent) => (
-                <div key={agent.name} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-foreground">{agent.name}</span>
-                    <span className="font-mono text-muted-foreground">{agent.count} ({agent.share}%)</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${agent.color}`}
-                      style={{ width: `${agent.share}%` }}
-                    />
-                  </div>
+            </div>
+          ) : (
+            agentStats.map((agent) => (
+              <div key={agent.name} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-foreground">{agent.name}</span>
+                  <span className="font-mono text-muted-foreground">{agent.count} ({agent.share}%)</span>
                 </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${agent.color}`}
+                    style={{ width: `${agent.share}%` }}
+                  />
+                </div>
+              </div>
+            ))
+          )}
+        </DashboardSectionCard>
 
         {/* Recent Audit Executions */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-bold text-foreground">
-                Recent Agent Pipeline Executions
-              </CardTitle>
-              <span className="text-xs text-muted-foreground font-mono">
-                MongoDB audit_logs
-              </span>
-            </div>
-            <CardDescription className="text-xs">
-              Audited multi-agent and quick-mode queries for your account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border/60 text-muted-foreground font-mono">
-                    <th className="pb-2.5 font-medium">Audit ID</th>
-                    <th className="pb-2.5 font-medium">Query</th>
-                    <th className="pb-2.5 font-medium">Workflow</th>
-                    <th className="pb-2.5 font-medium">Provider / Model</th>
-                    <th className="pb-2.5 font-medium text-right">Status</th>
+        <DashboardSectionCard
+          className="lg:col-span-2"
+          title="Recent Agent Pipeline Executions"
+          description="Audited multi-agent and quick-mode queries for your account."
+          action={
+            <span className="text-xs text-muted-foreground font-mono">
+              MongoDB audit_logs
+            </span>
+          }
+          contentClassName="pt-3"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-border/60 text-muted-foreground font-mono">
+                  <th className="pb-2.5 font-medium">Audit ID</th>
+                  <th className="pb-2.5 font-medium">Query</th>
+                  <th className="pb-2.5 font-medium">Workflow</th>
+                  <th className="pb-2.5 font-medium">Provider / Model</th>
+                  <th className="pb-2.5 font-medium text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/40 font-mono">
+                {filteredAuditLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                      No audited queries recorded in this time window.
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border/40 font-mono">
-                  {filteredAuditLogs.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                        No audited queries recorded in this time window.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredAuditLogs.slice(0, 8).map((log) => {
-                      const ok = log.status === "success";
-                      return (
-                        <tr key={log.id} className="hover:bg-muted/20 transition-colors">
-                          <td className="py-2.5 text-primary truncate max-w-[90px]">{log.id}</td>
-                          <td className="py-2.5 text-foreground truncate max-w-[200px] font-sans">
-                            {log.query}
-                          </td>
-                          <td className="py-2.5 text-muted-foreground">{log.workflow_type || log.mode || "research"}</td>
-                          <td className="py-2.5 text-muted-foreground truncate max-w-[140px]">
-                            {log.provider || "default"}/{log.model || "default"}
-                          </td>
-                          <td className="py-2.5 text-right">
-                            <span className={`inline-flex items-center gap-1 text-[11px] ${ok ? "text-foreground font-semibold" : "text-destructive"}`}>
-                              {ok ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
-                              {log.status || "unknown"}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                ) : (
+                  filteredAuditLogs.slice(0, 8).map((log) => {
+                    const ok = log.status === "success";
+                    return (
+                      <tr key={log.id} className="hover:bg-muted/20 transition-colors">
+                        <td className="py-2.5 text-primary truncate max-w-[90px]">{log.id}</td>
+                        <td className="py-2.5 text-foreground truncate max-w-[200px] font-sans">
+                          {log.query}
+                        </td>
+                        <td className="py-2.5 text-muted-foreground">{log.workflow_type || log.mode || "research"}</td>
+                        <td className="py-2.5 text-muted-foreground truncate max-w-[140px]">
+                          {log.provider || "default"}/{log.model || "default"}
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <span className={`inline-flex items-center gap-1 text-[11px] ${ok ? "text-foreground font-semibold" : "text-destructive"}`}>
+                            {ok ? <CheckCircle2 className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                            {log.status || "unknown"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </DashboardSectionCard>
       </div>
-    </div>
+    </DashboardPageShell>
   );
 }

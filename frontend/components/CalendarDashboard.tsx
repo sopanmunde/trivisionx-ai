@@ -15,23 +15,29 @@ import {
   ChevronDown,
   ChevronUp,
   Cpu,
-  Search,
   X
 } from 'lucide-react'
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
-import { Card, CardContent } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Card } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { SearchInput } from '@/components/ui/search-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import {
+  DashboardPageShell,
+  DashboardHeaderCard,
+  DashboardStatCard,
+} from '@/components/ui/dashboard-blocks'
 import { formatDateRange } from 'little-date'
 import { API_BASE_URL } from "@/lib/api"
 import { toast } from "sonner"
@@ -61,9 +67,9 @@ interface LogItem {
 // ─── Custom 3D Card Container ────────────────
 export function DashboardCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-border bg-card text-card-foreground shadow-xs p-6 flex flex-col ${className}`}>
+    <Card className={cn("p-6 gap-0 shadow-xs", className)}>
       {children}
-    </div>
+    </Card>
   )
 }
 
@@ -704,7 +710,7 @@ export function CalendarDashboard() {
   }
 
   return (
-    <div className="relative flex-1 overflow-y-auto bg-background p-4 md:p-6 space-y-5">
+    <DashboardPageShell maxWidth="7xl" className="relative" innerClassName="gap-5">
 
       {/* Root Create Event Dialog Overlay */}
       <Dialog open={isAddEventOpen} onOpenChange={setIsAddEventOpen}>
@@ -807,12 +813,34 @@ export function CalendarDashboard() {
                         <CalendarIcon className="size-3.5 text-muted-foreground shrink-0" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 bg-card border-border rounded-2xl shadow-xl">
+                    <PopoverContent className="w-auto p-0 bg-card border-border rounded-xl shadow-md">
                       <Calendar
                         mode="single"
                         selected={newEventStartDate}
                         onSelect={(d) => d && setNewEventStartDate(d)}
                       />
+                      <div className="flex gap-1.5 border-t border-border p-2">
+                        {[
+                          { label: "Today", days: 0 },
+                          { label: "Tomorrow", days: 1 },
+                          { label: "+1 Week", days: 7 },
+                        ].map((p) => (
+                          <Button
+                            key={p.label}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 flex-1 text-[11px]"
+                            onClick={() => {
+                              const d = new Date()
+                              d.setDate(d.getDate() + p.days)
+                              setNewEventStartDate(d)
+                            }}
+                          >
+                            {p.label}
+                          </Button>
+                        ))}
+                      </div>
                     </PopoverContent>
                   </Popover>
                 </div>
@@ -846,12 +874,34 @@ export function CalendarDashboard() {
                         <CalendarIcon className="size-3.5 text-muted-foreground shrink-0" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 bg-card border-border rounded-2xl shadow-xl">
+                    <PopoverContent className="w-auto p-0 bg-card border-border rounded-xl shadow-md">
                       <Calendar
                         mode="single"
                         selected={newEventEndDate}
                         onSelect={(d) => d && setNewEventEndDate(d)}
                       />
+                      <div className="flex gap-1.5 border-t border-border p-2">
+                        {[
+                          { label: "Today", days: 0 },
+                          { label: "Tomorrow", days: 1 },
+                          { label: "+1 Week", days: 7 },
+                        ].map((p) => (
+                          <Button
+                            key={p.label}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 flex-1 text-[11px]"
+                            onClick={() => {
+                              const d = new Date()
+                              d.setDate(d.getDate() + p.days)
+                              setNewEventEndDate(d)
+                            }}
+                          >
+                            {p.label}
+                          </Button>
+                        ))}
+                      </div>
                     </PopoverContent>
                   </Popover>
                 </div>
@@ -873,12 +923,10 @@ export function CalendarDashboard() {
 
               {/* All day */}
               <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
+                <Checkbox
                   id="all-day"
                   checked={newEventAllDay}
-                  onChange={(e) => setNewEventAllDay(e.target.checked)}
-                  className="rounded-md border-border bg-muted text-foreground size-4 cursor-pointer accent-primary"
+                  onCheckedChange={(checked) => setNewEventAllDay(Boolean(checked))}
                 />
                 <Label htmlFor="all-day" className="text-xs text-foreground font-semibold cursor-pointer select-none">All day event</Label>
               </div>
@@ -952,29 +1000,13 @@ export function CalendarDashboard() {
         </DialogContent>
       </Dialog>
 
-      {/* ─── Brain Dashboard Style Top Visual Telemetry Banner ─── */}
-      <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 p-4.5 shrink-0 relative transition-colors">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-2xl bg-foreground/5 border border-border flex items-center justify-center text-foreground shadow-xs shrink-0">
-              <CalendarIcon className="size-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-foreground">
-                  Calendar &amp; Scheduling Hub
-                </h1>
-                <Badge variant="outline" className="text-[9px] px-2 py-0.5 font-bold uppercase tracking-wider bg-muted/60 border-border text-muted-foreground shadow-xs">
-                  v3.0 Autopilot
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                Autonomous AI Agent scheduling, multi-view calendar canvas &amp; SMTP email notifications
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
+      <DashboardHeaderCard
+        icon={<CalendarIcon className="size-5" />}
+        title="Calendar & Scheduling Hub"
+        badge="v3.0 Autopilot"
+        description="Autonomous AI Agent scheduling, multi-view calendar canvas & SMTP email notifications"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="outline"
@@ -988,92 +1020,59 @@ export function CalendarDashboard() {
             <Button
               size="sm"
               onClick={() => handleBlockClick(new Date())}
-              className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all hover:scale-102"
+              className="h-8.5 text-xs font-semibold bg-foreground hover:bg-foreground/90 text-background gap-1.5 px-3 rounded-xl shadow-md border border-foreground/10 cursor-pointer transition-all"
             >
               <Plus className="size-3.5" />
               <span>Create Event</span>
             </Button>
           </div>
+        }
+      />
+
+      {showVisuals && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 select-none">
+          <DashboardStatCard
+            icon={<CalendarIcon className="size-4" />}
+            title="Today & Total"
+            value={
+              <>
+                {todayEvents.length} <span className="text-xs font-medium text-muted-foreground">today</span>
+              </>
+            }
+            badge="Live"
+            status="active"
+            subtitle={`${events.length} total scheduled`}
+          />
+          <DashboardStatCard
+            icon={<Sparkles className="size-4" />}
+            title="AI Autopilot"
+            value={aiSync ? "Active" : "Disabled"}
+            badge="~115ms"
+            status={aiSync ? "active" : "neutral"}
+            subtitle="Autonomous scheduling sync"
+          />
+          <DashboardStatCard
+            icon={<Clock className="size-4" />}
+            title="Email Reminders"
+            value="TLS 587"
+            badge="Ready"
+            status="stable"
+            subtitle="100% SMTP delivery"
+          />
+          <DashboardStatCard
+            icon={<ChevronRight className="size-4" />}
+            title="Upcoming Events"
+            value={
+              <>
+                {upcomingCount} <span className="text-xs font-medium text-muted-foreground">upcoming</span>
+              </>
+            }
+            badge={`${events.length > 0 ? Math.min(100, Math.round((upcomingCount / events.length) * 100)) : 0}%`}
+            status="stable"
+            subtitle="Active schedule pipeline"
+          />
         </div>
-
-        {/* Visual Analytics Telemetry Bar */}
-        {showVisuals && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-border/40 select-none">
-            {/* Metric 1: Total Events & Today Schedule */}
-            <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                  <CalendarIcon className="size-4" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Today &amp; Total</span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-foreground">{todayEvents.length} today</span>
-                    <span className="text-[10px] text-muted-foreground">({events.length} total)</span>
-                  </div>
-                </div>
-              </div>
-              <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-secondary text-secondary-foreground border-border">
-                Live
-              </Badge>
-            </div>
-
-            {/* Metric 2: AI Autopilot Latency */}
-            <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                  <Sparkles className="size-4" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">AI Autopilot</span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-foreground">{aiSync ? "Active" : "Disabled"}</span>
-                    <span className="text-[10px] text-muted-foreground font-mono">~115ms</span>
-                  </div>
-                </div>
-              </div>
-              <span className="size-2 rounded-full bg-primary animate-pulse" title="Active Engine" />
-            </div>
-
-            {/* Metric 3: SMTP Email Reminders Gateway */}
-            <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                  <Clock className="size-4" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Email Reminders</span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-foreground">TLS 587</span>
-                    <span className="text-[10px] text-muted-foreground">100% Delivery</span>
-                  </div>
-                </div>
-              </div>
-              <Badge variant="outline" className="text-[9px] px-1.5 py-0.5 bg-muted border-border text-muted-foreground">
-                Ready
-              </Badge>
-            </div>
-
-            {/* Metric 4: Upcoming Events Ratio */}
-            <div className="p-2.5 rounded-xl bg-card border border-border/60 flex items-center justify-between shadow-xs hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2">
-                <div className="size-8 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
-                  <ChevronRight className="size-4" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">Upcoming Events</span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm font-bold text-foreground">{upcomingCount} upcoming</span>
-                  </div>
-                </div>
-              </div>
-              <div className="w-12 bg-muted/60 h-1.5 rounded-full overflow-hidden border border-border/40">
-                <div className="bg-foreground h-full rounded-full" style={{ width: `${Math.min(100, (upcomingCount / (events.length || 1)) * 100)}%` }} />
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* ─── Main Workspace Grid Container ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1082,8 +1081,8 @@ export function CalendarDashboard() {
         <div className="lg:col-span-4 space-y-5">
 
           {/* CONTAINER 1: AI Autopilot Directives & Rules (Collapsible with Zoom/Scale Trigger) */}
-          <div className={cn(
-            "bg-card border rounded-2xl p-4 transition-all duration-300 relative",
+          <Card className={cn(
+            "rounded-2xl p-4 gap-0 transition-all duration-300",
             isAutopilotDirectivesOpen
               ? "border-foreground/40 ring-2 ring-ring/20 shadow-md scale-[1.01] z-20 animate-in fade-in-0 zoom-in-95"
               : "border-border shadow-xs hover:border-foreground/30"
@@ -1188,10 +1187,10 @@ export function CalendarDashboard() {
                 </div>
               </div>
             )}
-          </div>
+          </Card>
 
           {/* CONTAINER 2: Quick Navigation & Date Selector */}
-          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 space-y-3">
+          <Card className="p-4 gap-3 shadow-xs">
             <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
               <div className="flex items-center gap-2">
                 <CalendarIcon className="size-4 text-foreground" />
@@ -1243,7 +1242,7 @@ export function CalendarDashboard() {
                 mode="single"
                 selected={selectedDate}
                 onSelect={setSelectedDate}
-                className="w-full bg-transparent scale-95"
+                className="w-full bg-transparent"
                 modifiers={{
                   booked: (date) => isDateBooked(date)
                 }}
@@ -1252,7 +1251,7 @@ export function CalendarDashboard() {
                 }}
               />
             </div>
-          </div>
+          </Card>
 
         </div>
 
@@ -1260,7 +1259,8 @@ export function CalendarDashboard() {
         <div className="lg:col-span-8 space-y-5 flex flex-col">
 
           {/* CONTAINER 5: Toolbar & Control Ribbon */}
-          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
+          <Card className="p-3.5 gap-0 shadow-xs">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
 
             <div className="flex items-center gap-2 flex-wrap">
               {/* Year Navigation Controls */}
@@ -1330,16 +1330,13 @@ export function CalendarDashboard() {
 
             <div className="flex items-center gap-2">
               {/* Search Bar */}
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-                <Input
-                  type="text"
-                  placeholder="Search events..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-8.5 pl-8 text-xs w-[130px] sm:w-[155px] border-border bg-muted/20 shadow-none rounded-xl"
-                />
-              </div>
+              <SearchInput
+                placeholder="Search events..."
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                groupClassName="h-8.5 w-[135px] sm:w-[165px] border-border bg-muted/20 shadow-none rounded-xl"
+                className="text-xs"
+              />
 
               {/* Dropdown view selector (Day, Week, Month, Year, Agenda) */}
               <Select value={currentView} onValueChange={(v: CalendarViewType) => setCurrentView(v)}>
@@ -1355,11 +1352,11 @@ export function CalendarDashboard() {
                 </SelectContent>
               </Select>
             </div>
-
-          </div>
+            </div>
+          </Card>
 
           {/* CONTAINER 6: Main Calendar Display Canvas */}
-          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-4 flex-1 overflow-hidden min-h-[520px]">
+          <Card className="p-4 gap-0 shadow-xs flex-1 overflow-hidden min-h-[520px]">
 
             {/* Day View */}
             {currentView === 'day' && (
@@ -1725,11 +1722,11 @@ export function CalendarDashboard() {
               </div>
             )}
 
-          </div>
+          </Card>
         </div>
 
       </div>
 
-    </div>
+    </DashboardPageShell>
   )
 }

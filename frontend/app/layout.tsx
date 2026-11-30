@@ -1,6 +1,23 @@
 import type { Metadata } from "next";
 import { Analytics } from '@vercel/analytics/next';
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+
+/* ── Body font: Inter — the gold-standard UI sans ─────────────────── */
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+/* ── Mono font: JetBrains Mono — best-in-class code font ──────────── */
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://trivisionx-ai.vercel.app'),
@@ -61,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning={true}>
-      <body className="font-sans antialiased">
+      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
