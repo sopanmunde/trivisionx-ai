@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import {
+  ArrowDown,
   ArrowRight,
   CheckCircle2,
   Database,
@@ -215,7 +216,7 @@ export function FlowCoreConcept() {
         className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12"
       >
         {/* Left Column: Connected Layer Selector Stack (mirrors NodeCatalogPanel) */}
-        <div className="relative flex flex-col gap-3 lg:col-span-5">
+        <div className="relative flex min-w-0 flex-col gap-3 lg:col-span-5">
           {/* Vertical dashed signal spine linking Layer 01 -> 02 -> 03 */}
           <div
             aria-hidden="true"
@@ -281,7 +282,7 @@ export function FlowCoreConcept() {
         </div>
 
         {/* Right Column: Studio Inspector Detail Shell (mirrors NodeInspector + Studio Canvas) */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <StudioSection
             variant="frosted"
             active
@@ -317,7 +318,7 @@ export function FlowCoreConcept() {
                       key={node.label}
                       className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row"
                     >
-                      <div className="flex items-center gap-2.5 rounded-xl border border-border/85 bg-card px-3 py-2 shadow-xs">
+                      <div className="flex w-full items-center gap-2.5 rounded-xl border border-border/85 bg-card px-3 py-2 shadow-xs sm:w-auto">
                         <div
                           className={cn(
                             "flex size-8 shrink-0 items-center justify-center border border-border bg-background",
@@ -333,7 +334,7 @@ export function FlowCoreConcept() {
                             className="size-4.5"
                           />
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold text-foreground">
                             {node.label}
                           </p>
@@ -344,7 +345,10 @@ export function FlowCoreConcept() {
                       </div>
 
                       {idx < activeLayer.flowNodes.length - 1 && (
-                        <ArrowRight className="hidden size-4 shrink-0 text-emerald-500 sm:block" />
+                        <>
+                          <ArrowDown className="size-4 shrink-0 text-emerald-500 sm:hidden" />
+                          <ArrowRight className="hidden size-4 shrink-0 text-emerald-500 sm:block" />
+                        </>
                       )}
                     </div>
                   ))}

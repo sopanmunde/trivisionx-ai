@@ -40,10 +40,10 @@ export function PricingTable({ pricingFeatures }: PricingTableProps) {
         className="w-full flex flex-col items-center mb-14"
       >
         <TabsList className="mb-8">
-          <TabsTrigger value="monthly" className="px-8">
+          <TabsTrigger value="monthly" className="px-4 sm:px-8">
             Monthly
           </TabsTrigger>
-          <TabsTrigger value="yearly" className="px-8">
+          <TabsTrigger value="yearly" className="px-4 sm:px-8">
             Yearly{" "}
             <span className="ml-2 text-[10px] bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full font-medium">
               Save 20%

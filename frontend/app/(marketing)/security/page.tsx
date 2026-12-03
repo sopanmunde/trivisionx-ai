@@ -46,7 +46,7 @@ export default function SecurityPage() {
           </nav>
         </Card>
 
-        <Card className="flex-1 p-6 md:p-10 bg-card/50 border-border">
+        <Card className="w-full min-w-0 flex-1 p-5 sm:p-6 md:p-10 bg-card/50 border-border">
           <ScrollArea className="h-auto">
             <PolicySection title="1. Infrastructure Security">
               <p>

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FlowHero, FlowTrustedBrands } from "@/components/flow/flow-hero";
 import { FlowPlatformSuite } from "@/components/flow/flow-platform-suite";
 import { FlowFeatures } from "@/components/flow/flow-features";
@@ -83,5 +83,34 @@ describe("Landing Hero Shadcn Light Effect, Complete Dashboard Suite & Automatio
     // Ensure no invented KPI dashboard metrics exist on CTA
     expect(screen.queryByText(/24\.8K/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/23\.02K/i)).not.toBeInTheDocument();
+  });
+
+  it("switches FlowHero workflow showcase into compact stacked cards on mobile viewports", () => {
+    const origMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(max-width: 1023px)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      render(<FlowHero />);
+      expect(screen.getByText("Investigate the claim")).toBeInTheDocument();
+      expect(screen.getAllByText("Claude Sonnet 4").length).toBeGreaterThan(0);
+      expect(screen.getByText("Ask approval on Slack")).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        writable: true,
+        value: origMatchMedia,
+      });
+    }
   });
 });

@@ -84,14 +84,14 @@ export default function FeaturesPage() {
             <TabsContent key={step.id} value={step.id}>
               <Card className="rounded-3xl border border-border/80 bg-card/90 dark:bg-card/75 backdrop-blur-2xl shadow-xl shadcn-specular-rim overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2">
-                  <div className="p-8 flex flex-col justify-center border-b md:border-b-0 md:border-r border-border">
+                  <div className="min-w-0 p-5 sm:p-8 flex flex-col justify-center border-b md:border-b-0 md:border-r border-border">
                     <Badge className="w-max mb-4 font-mono">{step.name} Agent</Badge>
                     <h3 className="text-2xl font-bold mb-3">{step.name} Role</h3>
                     <p className="text-muted-foreground leading-relaxed">
                       {step.description}
                     </p>
                   </div>
-                  <div className="p-8 bg-muted/30">
+                  <div className="min-w-0 p-5 sm:p-8 bg-muted/30">
                     <div className="flex items-center gap-2 mb-4">
                       <div className="w-2.5 h-2.5 rounded-full bg-foreground/25" />
                       <div className="w-2.5 h-2.5 rounded-full bg-foreground/15" />

@@ -500,7 +500,7 @@ export function DashboardStatCard({
         className
       )}
     >
-      <CardHeader className="flex flex-row items-center justify-between gap-3 px-5 pb-0">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 px-4 sm:px-5 pb-0">
         <span className="min-w-0 truncate text-[13.5px] font-medium leading-5 text-muted-foreground">
           {title}
         </span>
@@ -518,7 +518,7 @@ export function DashboardStatCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-2.5 px-5 pt-0">
+      <CardContent className="flex flex-col gap-2.5 px-4 sm:px-5 pt-0">
         <div className="min-w-0 truncate type-stat text-foreground">
           {value}
         </div>
@@ -605,7 +605,7 @@ export function DashboardSectionCard({
       {(title || description || action) && (
         <CardHeader
           className={cn(
-            "flex flex-row items-center justify-between gap-3 border-b border-border/70 bg-muted/25 dark:bg-white/[0.02] px-5 py-4",
+            "flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/25 dark:bg-white/[0.02] px-4 sm:px-5 py-4",
             headerClassName
           )}
         >
@@ -632,7 +632,7 @@ export function DashboardSectionCard({
         </CardHeader>
       )}
 
-      <CardContent className={cn("flex-1 p-5", contentClassName)}>{children}</CardContent>
+      <CardContent className={cn("flex-1 p-4 sm:p-5", contentClassName)}>{children}</CardContent>
 
       {footer ? (
         <CardFooter className="border-t border-border/70 bg-muted/20 dark:bg-white/[0.015] px-5 py-3.5">

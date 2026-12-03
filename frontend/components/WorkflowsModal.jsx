@@ -225,13 +225,13 @@ export default function WorkflowsModal({ isOpen, onClose }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="flex flex-col h-[88vh] w-full max-w-6xl rounded-2xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-muted/40">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground border border-border">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 sm:py-4 bg-muted/40">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground border border-border">
               <GitMerge className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-foreground flex flex-wrap items-center gap-2">
                 Workflow Automation (Proactive AI)
                 <Badge variant="secondary" className="text-[10px] uppercase font-mono tracking-wider bg-muted text-foreground border border-border">
                   APScheduler Engine
@@ -265,9 +265,9 @@ export default function WorkflowsModal({ isOpen, onClose }) {
         </div>
 
         {/* Content Body */}
-        <div className="flex flex-1 min-h-0">
+        <div className="flex flex-1 flex-col md:flex-row min-h-0">
           {/* Left Column: Workflows List */}
-          <div className="w-5/12 flex flex-col border-r border-border bg-card">
+          <div className="w-full md:w-5/12 max-h-[36vh] md:max-h-none flex flex-col border-b md:border-b-0 md:border-r border-border bg-card">
             <div className="p-3 border-b border-border flex items-center justify-between bg-muted/30">
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 Configured Pipelines ({workflows.length})
@@ -356,11 +356,11 @@ export default function WorkflowsModal({ isOpen, onClose }) {
           </div>
 
           {/* Right Column: Detail & Visual Canvas Inspector */}
-          <ScrollArea className="w-7/12 flex-1 bg-muted/20 p-6">
+          <ScrollArea className="w-full md:w-7/12 flex-1 bg-muted/20 p-4 sm:p-6">
             {selectedWf ? (
               <div className="space-y-6">
                 {/* Header detail */}
-                <div className="flex items-start justify-between border-b border-border pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs font-bold font-mono text-muted-foreground uppercase">

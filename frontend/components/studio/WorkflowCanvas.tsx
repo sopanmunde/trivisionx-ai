@@ -171,7 +171,7 @@ export function WorkflowCanvas({
           <MiniMap
             pannable
             zoomable
-            className="!bottom-16 !right-4 !rounded-2xl !border !border-border/80 !bg-card/90 !shadow-xl backdrop-blur-md"
+            className="!bottom-16 !right-2 sm:!right-4 !h-[96px] !w-[140px] sm:!h-[150px] sm:!w-[200px] !rounded-2xl !border !border-border/80 !bg-card/90 !shadow-xl backdrop-blur-md"
             maskColor="rgba(0, 0, 0, 0.14)"
             nodeColor={(node) => {
               const st = (node.data as StudioNodeData | undefined)?.status;
@@ -183,8 +183,8 @@ export function WorkflowCanvas({
         )}
 
         {nodes.length === 0 && (
-          <Panel position="top-center" className="mt-20 px-4">
-            <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-border/85 bg-card/90 p-6 text-center shadow-xl backdrop-blur-xl">
+          <Panel position="top-center" className="mt-12 px-3 sm:mt-20 sm:px-4">
+            <div className="flex w-full max-w-[calc(100vw-2rem)] flex-col items-center gap-4 rounded-2xl border border-border/85 bg-card/90 p-4 text-center shadow-xl backdrop-blur-xl sm:max-w-md sm:p-6">
               <div className="flex items-center gap-1.5">
                 <div className="flex h-8 w-9 items-center justify-center rounded-l-full rounded-r-lg border border-border bg-background text-[10px] font-medium text-muted-foreground shadow-2xs">
                   Trig
@@ -237,8 +237,8 @@ export function WorkflowCanvas({
           </Panel>
         )}
 
-        <Panel position="bottom-center" className="mb-3.5">
-          <div className="flex items-center gap-1 rounded-2xl border border-border/85 bg-card/90 p-1.5 shadow-xl backdrop-blur-xl">
+        <Panel position="bottom-center" className="mb-3 max-w-[calc(100vw-1rem)] sm:mb-3.5">
+          <div className="flex max-w-full items-center gap-1 overflow-x-auto scrollbar-none rounded-2xl border border-border/85 bg-card/90 p-1.5 shadow-xl backdrop-blur-xl">
             {onToggleCatalog && (
               <Button
                 type="button"

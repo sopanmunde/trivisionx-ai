@@ -1637,7 +1637,7 @@ export function EmailDashboard() {
 
           {/* ─── COLUMN 4: AI COPILOT DRAFT ASSISTANT DRAWER PANEL ─── */}
           {aiAssistantOpen && (
-            <div className="fixed inset-y-0 right-0 z-40 w-[320px] bg-card border-l border-border shadow-2xl flex flex-col lg:relative lg:inset-y-auto lg:right-auto lg:z-0 lg:w-[280px] xl:w-[320px] h-full lg:rounded-2xl lg:border border-border/80 lg:overflow-hidden select-none">
+            <div className="fixed inset-y-0 right-0 z-40 w-full max-w-[340px] sm:w-[320px] bg-card border-l border-border shadow-2xl flex flex-col lg:relative lg:inset-y-auto lg:right-auto lg:z-0 lg:w-[280px] xl:w-[320px] h-full lg:rounded-2xl lg:border border-border/80 lg:overflow-hidden select-none">
               {/* Copilot Header */}
               <div className="px-4 py-3.5 flex items-center justify-between border-b border-border bg-muted/30 shrink-0">
                 <div className="flex items-center gap-2">

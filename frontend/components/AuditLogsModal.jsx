@@ -108,13 +108,13 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="flex flex-col h-[85vh] w-full max-w-6xl rounded-2xl border border-border bg-card text-card-foreground shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-muted/40">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-foreground border border-border">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 sm:py-4 bg-muted/40">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground border border-border">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-foreground flex flex-wrap items-center gap-2">
                 Explainable AI Audit Logs
                 <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-wider bg-secondary text-secondary-foreground border-border">
                   Enterprise Compliance
@@ -148,20 +148,20 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
         </div>
 
         {/* Metrics Banner */}
-        <div className="grid grid-cols-4 divide-x divide-border border-b border-border bg-muted/20">
-          <div className="p-3.5 px-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border border-b border-border bg-muted/20">
+          <div className="p-3 sm:p-3.5 sm:px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Total Audited Queries</p>
             <p className="text-xl font-extrabold text-foreground mt-0.5">{totalLogs}</p>
           </div>
-          <div className="p-3.5 px-6">
+          <div className="p-3 sm:p-3.5 sm:px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Compliance Reliability Rate</p>
             <p className="text-xl font-extrabold text-foreground mt-0.5">{successRate}%</p>
           </div>
-          <div className="p-3.5 px-6">
+          <div className="p-3 sm:p-3.5 sm:px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Avg Citations Per Query</p>
             <p className="text-xl font-extrabold text-foreground mt-0.5">{avgCitations}</p>
           </div>
-          <div className="p-3.5 px-6">
+          <div className="p-3 sm:p-3.5 sm:px-6">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Audit Storage Target</p>
             <p className="text-xs font-semibold text-foreground mt-1 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
@@ -171,9 +171,9 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
         </div>
 
         {/* Main Body */}
-        <div className="flex flex-1 min-h-0">
+        <div className="flex flex-1 flex-col md:flex-row min-h-0">
           {/* Left Column: Log List */}
-          <div className="w-5/12 flex flex-col border-r border-border bg-card">
+          <div className="w-full md:w-5/12 max-h-[36vh] md:max-h-none flex flex-col border-b md:border-b-0 md:border-r border-border bg-card">
             {/* Search */}
             <div className="p-3 border-b border-border">
               <SearchInput
@@ -248,11 +248,11 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
           </div>
 
           {/* Right Column: Audit Detail Inspector */}
-          <ScrollArea className="w-7/12 flex-1 bg-muted/20 p-6">
+          <ScrollArea className="w-full md:w-7/12 flex-1 bg-muted/20 p-4 sm:p-6">
             {selectedLog ? (
               <div className="space-y-6">
                 {/* Detail Header */}
-                <div className="flex items-start justify-between border-b border-border pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs font-bold font-mono text-muted-foreground">
@@ -276,7 +276,7 @@ export default function AuditLogsModal({ isOpen, onClose, defaultSearch = "" }) 
                 </div>
 
                 {/* Metadata Cards */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Card className="border-border bg-card text-card-foreground shadow-xs">
                     <CardContent className="p-3">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Model & Provider</p>

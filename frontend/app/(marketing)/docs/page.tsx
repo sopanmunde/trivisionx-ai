@@ -45,7 +45,7 @@ export default function DocsPage() {
                 <Badge variant="secondary" className="font-mono text-[10px] shadow-sm">Official</Badge>
               </div>
               <ScrollArea className="p-4 w-full">
-                <pre className="text-xs font-mono text-foreground/90 leading-relaxed">
+                <pre className="overflow-x-auto text-xs font-mono text-foreground/90 leading-relaxed">
                   <span className="text-primary font-semibold">from</span> trivisionx <span className="text-primary font-semibold">import</span> Client{'\n\n'}
                   client = Client(api_key=<span className="text-muted-foreground">tvx_...</span>){'\n\n'}
                   <span className="text-muted-foreground"># Run a research agent</span>{'\n'}
@@ -70,7 +70,7 @@ export default function DocsPage() {
                 <Badge variant="secondary" className="font-mono text-[10px] shadow-sm">Official</Badge>
               </div>
               <ScrollArea className="p-4 w-full">
-                <pre className="text-xs font-mono text-foreground/90 leading-relaxed">
+                <pre className="overflow-x-auto text-xs font-mono text-foreground/90 leading-relaxed">
                   <span className="text-primary font-semibold">import</span> {'{'} TriVisionX {'}'} <span className="text-primary font-semibold">from</span> <span className="text-muted-foreground">@trivisionx/client</span>;{'\n\n'}
                   <span className="text-primary font-semibold">const</span> client = <span className="text-primary font-semibold">new</span> TriVisionX({'{'} apiKey: <span className="text-muted-foreground">tvx_...</span> {'}'});{'\n\n'}
                   <span className="text-muted-foreground">Run a research agent</span>{'\n'}
@@ -85,7 +85,7 @@ export default function DocsPage() {
           </TabsContent>
         </Tabs>
 
-        <div className="grid grid-cols-2 gap-4 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
           <Card className="group relative p-5 hover:border-primary/30 transition-all duration-300 cursor-pointer flex flex-col items-center justify-center text-center overflow-hidden bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5">
             <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
             <h4 className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors relative">LangChain Integration</h4>

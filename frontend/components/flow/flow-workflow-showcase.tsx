@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Play, Plus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Play, Plus, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StudioNodeBrandIcon } from "@/components/studio/node-icons";
@@ -347,6 +347,21 @@ function AnimatedWire({
 export function FlowWorkflowShowcase({ className }: { className?: string }) {
   const [presetId, setPresetId] = useState<PresetId>("claim_agent");
   const [step, setStep] = useState<number>(4);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const syncViewport = () => setIsCompactViewport(mq.matches);
+    syncViewport();
+    mq.addEventListener("change", syncViewport);
+    return () => mq.removeEventListener("change", syncViewport);
+  }, []);
 
   useEffect(() => {
     setStep(1);
@@ -379,14 +394,14 @@ export function FlowWorkflowShowcase({ className }: { className?: string }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-background/70 p-0.5">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border/70 bg-background/70 p-0.5">
             {PRESETS.map((preset) => (
               <button
                 key={preset.id}
                 type="button"
                 onClick={() => setPresetId(preset.id)}
                 className={cn(
-                  "rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer",
+                  "rounded-lg px-2 py-1 text-[11px] font-medium transition-all cursor-pointer sm:px-2.5",
                   presetId === preset.id
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
@@ -412,13 +427,188 @@ export function FlowWorkflowShowcase({ className }: { className?: string }) {
 
       {/* Dotted Canvas Viewport */}
       <div
-        className="relative overflow-x-auto bg-muted/15 px-6 py-8 dark:bg-[#111214]"
+        className="relative overflow-hidden bg-muted/15 px-3 py-5 sm:px-6 sm:py-8 dark:bg-[#111214]"
         style={{
           backgroundImage:
             "radial-gradient(circle, rgba(161,161,170,0.28) 1.2px, transparent 1.2px)",
           backgroundSize: "22px 22px",
         }}
       >
+        {isCompactViewport ? (
+          <div className="mx-auto flex max-w-md flex-col items-center gap-3 select-none">
+            {presetId === "claim_agent" && (
+              <>
+                <div className="grid w-full grid-cols-2 place-items-center gap-3 rounded-xl border border-border/60 bg-card/45 p-3">
+                  <TriggerPillNode
+                    nodeType="webhook_inbound"
+                    title="Refund requested"
+                    subtitle="Webhook POST"
+                    active={step >= 1}
+                  />
+                  <SquareTileNode
+                    nodeType="rag_knowledge_search"
+                    title="Lookup order"
+                    subtitle="Vector DB"
+                    active={step >= 2}
+                  />
+                </div>
+                <ArrowDown className={cn("size-4 transition-colors", step >= 2 ? "text-emerald-500" : "text-muted-foreground/50")} />
+                <div className="flex w-full flex-col items-center gap-4 rounded-xl border border-border/60 bg-card/45 px-3 py-4">
+                  <AgentWideNode
+                    nodeType="ai_agent_research"
+                    title="Investigate the claim"
+                    subtitle="Autonomous loop"
+                    active={step >= 2}
+                  />
+                  <div className="mt-3 grid w-full grid-cols-2 place-items-center gap-3 sm:grid-cols-4">
+                    <SubCirclePod
+                      nodeType="llm_model_anthropic"
+                      title="Claude Sonnet 4"
+                      active={step >= 2}
+                    />
+                    <SubCirclePod
+                      nodeType="notion_create_page"
+                      title="Refund policy"
+                      active={step >= 2}
+                    />
+                    <SubCirclePod
+                      nodeType="jira_create_issue"
+                      title="Check tickets"
+                      active={step >= 3}
+                    />
+                    <SubCirclePod
+                      nodeType="http_request"
+                      title="Track delivery"
+                      active={step >= 3}
+                    />
+                  </div>
+                </div>
+                <ArrowDown className={cn("size-4 transition-colors", step >= 3 ? "text-emerald-500" : "text-muted-foreground/50")} />
+                <div className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-border/60 bg-card/45 p-3 sm:flex-row">
+                  <SquareTileNode
+                    nodeType="python_transform"
+                    title="Parse verdict"
+                    subtitle="Code {}"
+                    active={step >= 3}
+                  />
+                  <WaitStadiumNode
+                    title="Ask approval on Slack"
+                    subtitle="Send and wait"
+                    active={step >= 4}
+                  />
+                </div>
+              </>
+            )}
+
+            {presetId === "parallel_fanout" && (
+              <>
+                <div className="grid w-full grid-cols-2 place-items-center gap-3 rounded-xl border border-border/60 bg-card/45 p-3">
+                  <TriggerPillNode
+                    nodeType="webhook_inbound"
+                    title="New Hire Trigger"
+                    subtitle="BambooHR Hook"
+                    active={step >= 1}
+                  />
+                  <SquareTileNode
+                    nodeType="python_transform"
+                    title="Prepare Payload"
+                    subtitle="Create User"
+                    active={step >= 2}
+                  />
+                </div>
+                <ArrowDown className={cn("size-4 transition-colors", step >= 2 ? "text-emerald-500" : "text-muted-foreground/50")} />
+                <div className="grid w-full grid-cols-3 place-items-center gap-2 rounded-xl border border-border/60 bg-card/45 p-3">
+                  <SquareTileNode
+                    nodeType="slack_webhook"
+                    title="Add To Channels"
+                    subtitle="Invite Channel"
+                    active={step >= 2}
+                  />
+                  <SquareTileNode
+                    nodeType="jira_create_issue"
+                    title="Create Jira User"
+                    subtitle="Create User"
+                    active={step >= 2}
+                  />
+                  <SquareTileNode
+                    nodeType="notion_create_page"
+                    title="Onboarding Page"
+                    subtitle="Database Page"
+                    active={step >= 2}
+                  />
+                </div>
+                <ArrowDown className={cn("size-4 transition-colors", step >= 3 ? "text-emerald-500" : "text-muted-foreground/50")} />
+                <div className="grid w-full grid-cols-2 place-items-center gap-3 rounded-xl border border-border/60 bg-card/45 p-3">
+                  <SquareTileNode
+                    nodeType="merge_branches"
+                    title="Wait All Branches"
+                    subtitle="Merge Applied"
+                    active={step >= 3}
+                  />
+                  <SquareTileNode
+                    nodeType="slack_webhook"
+                    title="Tell the Manager"
+                    subtitle="Post Message"
+                    active={step >= 4}
+                  />
+                </div>
+              </>
+            )}
+
+            {presetId === "pr_guardian" && (
+              <>
+                <TriggerPillNode
+                  nodeType="github_event"
+                  title="GitHub PR Hook"
+                  subtitle="pull_request"
+                  active={step >= 1}
+                />
+                <ArrowDown className={cn("size-4 transition-colors", step >= 2 ? "text-emerald-500" : "text-muted-foreground/50")} />
+                <div className="flex w-full flex-col items-center gap-4 rounded-xl border border-border/60 bg-card/45 px-3 py-4">
+                  <AgentWideNode
+                    nodeType="ai_agent_coding"
+                    title="AI Coding & Audit"
+                    subtitle="Security diff loop"
+                    active={step >= 2}
+                  />
+                  <div className="mt-3 flex w-full items-center justify-center gap-6">
+                    <SubCirclePod
+                      nodeType="llm_model_google"
+                      title="Gemini 2.5 Pro"
+                      active={step >= 2}
+                    />
+                    <SubCirclePod
+                      nodeType="rag_knowledge_search"
+                      title="Security Policy"
+                      active={step >= 3}
+                    />
+                  </div>
+                </div>
+                <ArrowDown className={cn("size-4 transition-colors", step >= 3 ? "text-emerald-500" : "text-muted-foreground/50")} />
+                <div className="grid w-full grid-cols-3 place-items-center gap-2 rounded-xl border border-border/60 bg-card/45 p-3">
+                  <SquareTileNode
+                    nodeType="if_condition"
+                    title="High Risk Check"
+                    subtitle="IF Gate"
+                    active={step >= 3}
+                  />
+                  <SquareTileNode
+                    nodeType="jira_create_issue"
+                    title="Escalate to Jira"
+                    subtitle="Create Ticket"
+                    active={step >= 3}
+                  />
+                  <SquareTileNode
+                    nodeType="slack_webhook"
+                    title="Notify #engineering"
+                    subtitle="Post Message"
+                    active={step >= 4}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
         <div className="relative mx-auto h-[290px] w-[860px] select-none">
           {presetId === "claim_agent" && (
             <>
@@ -724,6 +914,7 @@ export function FlowWorkflowShowcase({ className }: { className?: string }) {
             </>
           )}
         </div>
+        )}
       </div>
 
       {/* Execution Telemetry Strip */}

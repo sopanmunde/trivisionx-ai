@@ -83,7 +83,7 @@ function CollapsedSidebar({
     <aside
       data-slot="sidebar"
       data-sidebar="sidebar"
-      className="z-50 flex h-full w-[58px] shrink-0 flex-col transition-[width] duration-200"
+      className="z-50 hidden md:flex h-full w-[58px] shrink-0 flex-col transition-[width] duration-200"
     >
       <Card className="flex h-full min-h-0 w-full flex-1 flex-col gap-0 rounded-none border-y-0 border-l-0 border-r border-border py-0 shadow-xs md:rounded-xl md:border hover:border-border-strong">
         <div className="flex items-center justify-center border-b border-border/70 bg-muted/25 dark:bg-white/[0.02] px-2 py-3">
@@ -421,23 +421,21 @@ export default function Sidebar({
     { id: "tasks", label: "Tasks", icon: CheckSquare },
   ];
 
-  if (sidebarCollapsed) {
-    return (
-      <CollapsedSidebar
-        setSidebarCollapsed={setSidebarCollapsed}
-        createNewChat={createNewChat}
-        conversations={conversations}
-        selectedId={selectedId}
-        onSelect={onSelect}
-        onUserUpdate={onUserUpdate}
-        user={user}
-        userInitials={userInitials}
-      />
-    );
-  }
-
   return (
     <>
+      {sidebarCollapsed && (
+        <CollapsedSidebar
+          setSidebarCollapsed={setSidebarCollapsed}
+          createNewChat={createNewChat}
+          conversations={conversations}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onUserUpdate={onUserUpdate}
+          user={user}
+          userInitials={userInitials}
+        />
+      )}
+
       <AnimatePresence>
         {open && (
           <motion.div
@@ -459,10 +457,10 @@ export default function Sidebar({
             data-slot="sidebar"
             data-sidebar="sidebar"
             className={cls(
-              "z-50 flex h-full w-[264px] shrink-0 flex-col",
+              "z-50 flex h-full w-[264px] max-w-[85vw] shrink-0 flex-col",
               "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-              "fixed inset-y-0 left-0 md:static",
-              open ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+              sidebarCollapsed ? "fixed inset-y-0 left-0 md:hidden" : "fixed inset-y-0 left-0 md:static",
+              open ? "translate-x-0" : sidebarCollapsed ? "-translate-x-full" : "-translate-x-full md:translate-x-0"
             )}
           >
             {/* FULL SIDEBAR ADMINCN CARD */}

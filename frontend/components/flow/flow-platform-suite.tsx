@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import {
   Activity,
+  ArrowDown,
   Bot,
   CheckCircle2,
   Database,
@@ -219,7 +220,7 @@ export function FlowPlatformSuite() {
               title="LangGraph Multi-Agent Orchestrator"
               description="Inspect live node routing across every autonomous subgraph"
               badge={activeGraph.badge}
-              className="lg:col-span-7"
+              className="min-w-0 lg:col-span-7"
               contentClassName="space-y-4 p-4 sm:p-5"
             >
               {/* Subgraph Switcher Strip (with Motion layoutId indicator) */}
@@ -232,7 +233,7 @@ export function FlowPlatformSuite() {
                       type="button"
                       onClick={() => setSelectedGraph(graph.id)}
                       className={cn(
-                        "relative cursor-pointer rounded-lg px-2.5 py-1.5 text-center text-xs font-medium transition-colors",
+                        "relative flex min-w-0 cursor-pointer items-center justify-center rounded-lg px-2.5 py-1.5 text-center text-xs font-medium transition-colors",
                         isSelected
                           ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground",
@@ -279,6 +280,7 @@ export function FlowPlatformSuite() {
                     </div>
 
                     {/* Animated Connector */}
+                    <ArrowDown className="size-4 shrink-0 text-emerald-500 sm:hidden" aria-hidden="true" />
                     <div className="hidden h-px flex-1 items-center sm:flex">
                       <svg
                         viewBox="0 0 80 12"
@@ -306,8 +308,8 @@ export function FlowPlatformSuite() {
                     </div>
 
                     {/* 2. Wide AI Agent Block + Circular Sub-Pod */}
-                    <div className="relative flex flex-col items-center">
-                      <div className="relative flex w-44 items-center gap-2.5 rounded-xl border border-emerald-500 bg-card px-3.5 py-2.5 shadow-[0_0_18px_-6px_rgba(34,197,94,0.35)]">
+                    <div className="relative flex w-full max-w-[196px] flex-col items-center sm:w-auto">
+                      <div className="relative flex w-full items-center gap-2.5 rounded-xl border border-emerald-500 bg-card px-3.5 py-2.5 shadow-[0_0_18px_-6px_rgba(34,197,94,0.35)] sm:w-44">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40">
                           <Bot className="size-4 text-foreground" />
                         </div>
@@ -341,6 +343,7 @@ export function FlowPlatformSuite() {
                     </div>
 
                     {/* Animated Connector */}
+                    <ArrowDown className="size-4 shrink-0 text-emerald-500 sm:hidden" aria-hidden="true" />
                     <div className="hidden h-px flex-1 items-center sm:flex">
                       <svg
                         viewBox="0 0 80 12"
@@ -411,7 +414,7 @@ export function FlowPlatformSuite() {
             </StudioSection>
 
             {/* Right Architectural Bento Column (5 cols) */}
-            <div className="flex flex-col gap-4 lg:col-span-5">
+            <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
               {/* Top: Hybrid RAG & Persistent Memory */}
               <StudioSection
                 variant="inset"
@@ -476,7 +479,7 @@ export function FlowPlatformSuite() {
                 className="bg-background/70"
                 contentClassName="space-y-3 px-3.5 pb-3.5 pt-0"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:justify-between">
                   {MODEL_PODS.map((pod) => (
                     <motion.div
                       key={pod.nodeType}
@@ -501,7 +504,7 @@ export function FlowPlatformSuite() {
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-border/75 bg-card/85 px-3 py-2 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/75 bg-card/85 px-3 py-2 text-[11px]">
                   <span className="flex items-center gap-1.5 font-medium text-foreground">
                     <CheckCircle2 className="size-3.5 text-emerald-500" />
                     Fernet-encrypted Brain Keys

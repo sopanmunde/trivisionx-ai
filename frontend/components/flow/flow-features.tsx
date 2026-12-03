@@ -57,14 +57,14 @@ const features: {
 function VisualFrame({ children }: { children: ReactNode }) {
   return (
     <div
-      className="mb-5 flex h-44 items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-muted/20 p-3 dark:bg-[#111214]"
+      className="mb-5 flex min-h-44 items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-muted/20 p-3 py-5 dark:bg-[#111214]"
       style={{
         backgroundImage:
           "radial-gradient(circle, rgba(161,161,170,0.22) 1px, transparent 1px)",
         backgroundSize: "16px 16px",
       }}
     >
-      <div className="flex w-full items-center justify-center">{children}</div>
+      <div className="flex w-full min-w-0 items-center justify-center">{children}</div>
     </div>
   );
 }
@@ -77,7 +77,7 @@ function TriggersVisual() {
   ];
   return (
     <VisualFrame>
-      <div className="flex items-center gap-3.5">
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-3.5">
         {items.map((item) => (
           <div key={item.label} className="flex flex-col items-center">
             <div className="relative flex h-12 w-13 items-center justify-center rounded-l-full rounded-r-xl border border-border bg-card shadow-xs">
@@ -97,15 +97,15 @@ function TriggersVisual() {
 function AgentsVisual() {
   return (
     <VisualFrame>
-      <div className="flex flex-col items-center">
-        <div className="relative flex h-14 w-52 items-center gap-2.5 rounded-2xl border-[1.5px] border-emerald-500/75 bg-card px-3.5 shadow-[0_0_20px_-6px_rgba(34,197,94,0.35)]">
+      <div className="flex w-full flex-col items-center">
+        <div className="relative flex h-14 w-full max-w-[208px] items-center gap-2.5 rounded-2xl border-[1.5px] border-emerald-500/75 bg-card px-3.5 shadow-[0_0_20px_-6px_rgba(34,197,94,0.35)]">
           <span className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-emerald-500" />
-          <StudioNodeBrandIcon nodeType="ai_agent_research" className="size-6" />
+          <StudioNodeBrandIcon nodeType="ai_agent_research" className="size-6 shrink-0" />
           <div className="min-w-0 text-left">
-            <p className="text-[11px] font-semibold leading-tight text-foreground">
+            <p className="truncate text-[11px] font-semibold leading-tight text-foreground">
               Investigate claim
             </p>
-            <p className="text-[9.5px] text-muted-foreground">LangGraph Loop</p>
+            <p className="truncate text-[9.5px] text-muted-foreground">LangGraph Loop</p>
           </div>
           <span className="absolute -right-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-emerald-500" />
           {["22%", "54%", "82%"].map((left) => (
@@ -116,7 +116,7 @@ function AgentsVisual() {
             />
           ))}
         </div>
-        <div className="mt-2.5 flex w-44 justify-between text-[9px] font-medium text-muted-foreground">
+        <div className="mt-2.5 flex w-full max-w-[180px] justify-between text-[9px] font-medium text-muted-foreground">
           <span>Chat model*</span>
           <span>Memory</span>
           <span>Tool</span>
@@ -134,7 +134,7 @@ function ModelsVisual() {
   ];
   return (
     <VisualFrame>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
         {models.map((m) => (
           <div key={m.name} className="flex flex-col items-center">
             <div className="relative flex size-13 items-center justify-center rounded-full border border-border bg-card shadow-xs">
@@ -154,18 +154,18 @@ function ModelsVisual() {
 function ApprovalsVisual() {
   return (
     <VisualFrame>
-      <div className="flex items-center gap-2">
-        <div className="flex h-13 w-48 items-center gap-2.5 rounded-full border-[1.5px] border-emerald-500/80 bg-card px-4 shadow-xs">
+      <div className="flex w-full flex-wrap items-center justify-center gap-2">
+        <div className="flex h-13 w-full max-w-[192px] items-center gap-2.5 rounded-full border-[1.5px] border-emerald-500/80 bg-card px-4 shadow-xs">
           <StudioNodeBrandIcon nodeType="delay_wait" className="size-5.5 shrink-0" />
-          <div className="text-left">
-            <p className="text-[11px] font-semibold leading-tight text-foreground">
+          <div className="min-w-0 text-left">
+            <p className="truncate text-[11px] font-semibold leading-tight text-foreground">
               Finance approves
             </p>
-            <p className="text-[9.5px] text-muted-foreground">Send and wait</p>
+            <p className="truncate text-[9.5px] text-muted-foreground">Send and wait</p>
           </div>
         </div>
-        <div className="h-[1.5px] w-4 bg-emerald-500/70" />
-        <span className="flex size-6 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs">
+        <div className="hidden h-[1.5px] w-4 bg-emerald-500/70 sm:block" />
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs">
           <Plus className="size-3.5" />
         </span>
       </div>
@@ -181,7 +181,7 @@ function LogicVisual() {
   ];
   return (
     <VisualFrame>
-      <div className="flex items-center gap-3.5">
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-3.5">
         {tiles.map((t) => (
           <div key={t.label} className="flex flex-col items-center">
             <div className="flex size-13 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
@@ -200,15 +200,15 @@ function LogicVisual() {
 function TraceVisual() {
   return (
     <VisualFrame>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <div className="flex size-12 items-center justify-center rounded-l-full rounded-r-xl border-[1.5px] border-emerald-500 bg-card shadow-xs">
           <StudioNodeBrandIcon nodeType="webhook_inbound" className="size-5" />
         </div>
-        <div className="h-[2px] w-6 rounded-full bg-emerald-500" />
+        <div className="h-[2px] w-4 rounded-full bg-emerald-500 sm:w-6" />
         <div className="flex size-12 items-center justify-center rounded-2xl border-[1.5px] border-emerald-500 bg-card shadow-xs">
           <StudioNodeBrandIcon nodeType="slack_webhook" className="size-5.5" />
         </div>
-        <div className="ml-2 rounded-lg border border-emerald-500/35 bg-card px-2.5 py-1.5 font-mono text-[10px] text-emerald-500 shadow-2xs">
+        <div className="rounded-lg border border-emerald-500/35 bg-card px-2.5 py-1.5 font-mono text-[10px] text-emerald-500 shadow-2xs sm:ml-2">
           ✓ Executed
         </div>
       </div>

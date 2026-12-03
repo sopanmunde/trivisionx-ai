@@ -1307,7 +1307,7 @@ export function AutomationStudio({
   return (
     <div
       className={cn(
-        "flex h-full min-h-[600px] flex-col overflow-hidden bg-background text-foreground",
+        "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground",
         className
       )}
     >
@@ -1315,7 +1315,7 @@ export function AutomationStudio({
       <header className="flex flex-col gap-2 border-b border-border/80 bg-card/90 px-3.5 py-2.5 backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Left: Catalog Toggle + Identity + Preset Switcher */}
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
             <Button
               type="button"
               size="sm"
@@ -1342,7 +1342,7 @@ export function AutomationStudio({
               value={workflowTitle}
               onChange={(e) => setWorkflowTitle(e.target.value)}
               aria-label="Workflow title"
-              className="h-8 w-[180px] rounded-xl border-transparent bg-transparent px-2 text-xs font-semibold hover:border-border focus-visible:border-border sm:w-[210px]"
+              className="h-8 min-w-[140px] flex-1 rounded-xl border-transparent bg-transparent px-2 text-xs font-semibold hover:border-border focus-visible:border-border sm:w-[210px] sm:flex-initial"
             />
 
             <Select
@@ -1350,7 +1350,7 @@ export function AutomationStudio({
               onValueChange={(val) => void handleLoadSavedWorkflow(val)}
             >
               <SelectTrigger
-                className="h-8 w-[185px] rounded-xl bg-background/60 text-xs"
+                className="h-8 w-full rounded-xl bg-background/60 text-xs sm:w-[185px]"
                 aria-label="Switch workflow or template"
               >
                 <SelectValue placeholder="Choose workflow" />
@@ -1478,7 +1478,7 @@ export function AutomationStudio({
             </SelectContent>
           </Select>
 
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative min-w-0 w-full sm:min-w-[220px] sm:flex-1">
             <Sparkles className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={prompt}

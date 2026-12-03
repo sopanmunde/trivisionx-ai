@@ -82,7 +82,7 @@ export function StudioSection({
       {(title || description || action || badge) && (
         <CardHeader
           className={cn(
-            "flex flex-row items-center justify-between gap-2",
+            "flex flex-row flex-wrap items-center justify-between gap-2",
             isInset
               ? "px-3.5 pt-3 pb-2 border-b-0"
               : "border-b border-border/65 bg-muted/25 px-4 py-3",
@@ -181,7 +181,7 @@ export function StudioMotionTabs<T extends string>({
         options.length === 2 && "grid-cols-2",
         options.length === 3 && "grid-cols-3",
         options.length === 4 && "grid-cols-2 sm:grid-cols-4",
-        options.length >= 5 && "grid-cols-5",
+        options.length >= 5 && "grid-cols-3 sm:grid-cols-5",
         className,
       )}
     >

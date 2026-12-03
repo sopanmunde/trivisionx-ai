@@ -13,7 +13,7 @@ import Header from "./Header";
 import { INITIAL_TEMPLATES, INITIAL_FOLDERS } from "./mockData";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, FileText } from "lucide-react";
+import { Menu, FileText, ArrowLeft } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -32,7 +32,6 @@ import { SettingsDashboard } from "./SettingsDashboard";
 import { CompetitiveIntelligenceDashboard } from "./CompetitiveIntelligenceDashboard";
 import { MemoryTimeline } from "./MemoryTimeline";
 import { OnboardingWizard } from "./OnboardingWizard";
-import { FloatingVoiceAssistant } from "./FloatingVoiceAssistant";
 import IntegrationsPanel from "./IntegrationsPanel";
 import AuditLogsModal from "./AuditLogsModal";
 import WorkflowsModal from "./WorkflowsModal";
@@ -974,7 +973,7 @@ export default function AIAssistantUI({ isDemo = false }) {
 
   if (!isMounted) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
+      <div className="flex h-dvh w-full items-center justify-center bg-background text-foreground">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );
@@ -1008,8 +1007,40 @@ export default function AIAssistantUI({ isDemo = false }) {
     }
   };
 
+  const dashboardViews = new Set([
+    "docs",
+    "calendar",
+    "email",
+    "brain",
+    "tasks",
+    "notes",
+    "integrations",
+    "plugins",
+    "setting",
+    "settings",
+    "competitive",
+    "memory",
+    "workflows",
+  ]);
+  const isDashboardView = dashboardViews.has(selectedId);
+  const dashboardTitles = {
+    docs: "Document Library",
+    calendar: "Calendar",
+    email: "Mailroom",
+    brain: "Brain Vault",
+    tasks: "Task Board",
+    notes: "Notes",
+    integrations: "Integrations & Plugins",
+    plugins: "Integrations & Plugins",
+    setting: "Settings",
+    settings: "Settings",
+    competitive: "Competitive Intel",
+    memory: "Memory Timeline",
+    workflows: "Automation Studio",
+  };
+
   return (
-    <div className="relative flex flex-col h-screen w-full overflow-hidden bg-background text-foreground">
+    <div className="relative flex flex-col h-dvh w-full overflow-hidden bg-background text-foreground">
       {/* Live Demo Banner — only shown on /demo route and only when NOT logged in */}
       {isDemoMode && (!user?.email || user?.email === "demo@trivisionx.ai") && (typeof window !== "undefined" && window.location.pathname.startsWith("/demo")) && (
         <div className="bg-primary/10 border-b border-primary/20 px-4 py-2 flex items-center justify-between text-xs text-foreground shrink-0 z-50">
@@ -1079,7 +1110,7 @@ export default function AIAssistantUI({ isDemo = false }) {
           />
 
           <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:border md:border-border md:rounded-xl md:bg-card md:dark:bg-[radial-gradient(120%_110%_at_50%_0%,oklab(0.999998_0_0_/_0.045)_0%,transparent_72%)] md:shadow-xs transition-colors duration-150">
-            {!["docs", "calendar", "email", "brain", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory", "workflows"].includes(selectedId) && (
+            {!isDashboardView && (
               <Header
                 createNewChat={createNewChat}
                 sidebarCollapsed={sidebarCollapsed}
@@ -1093,13 +1124,30 @@ export default function AIAssistantUI({ isDemo = false }) {
                 onOpenWorkflows={() => setSelectedId("workflows")}
               />
             )}
-            {["docs", "calendar", "email", "brain", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory", "workflows"].includes(selectedId) && (
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden absolute top-4 left-4 z-40 p-2 bg-background/80 hover:bg-muted border border-border/80 rounded-xl text-muted-foreground hover:text-foreground shadow-md transition-colors cursor-pointer"
-              >
-                <Menu className="size-4.5" />
-              </button>
+            {isDashboardView && (
+              <div className="sticky top-0 z-30 flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-background/95 px-3 py-2 backdrop-blur-md md:hidden">
+                <div className="flex min-w-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(true)}
+                    aria-label="Open sidebar"
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/70 bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <Menu className="size-4" />
+                  </button>
+                  <span className="truncate text-xs font-semibold tracking-tight text-foreground">
+                    {dashboardTitles[selectedId] || "Workspace"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId("new")}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-border/70 bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+                >
+                  <ArrowLeft className="size-3.5" />
+                  <span>Chat</span>
+                </button>
+              </div>
             )}
             {selectedId === "docs" ? (
               <DashboardPageShell>
@@ -1198,17 +1246,6 @@ export default function AIAssistantUI({ isDemo = false }) {
                   composerRef.current?.setValue?.(promptText);
                   composerRef.current?.focus?.();
                 }, 150);
-              }}
-            />
-            <FloatingVoiceAssistant
-              onTranscribeText={(text) => {
-                composerRef.current?.setValue?.(text);
-                composerRef.current?.focus?.();
-              }}
-              onSendPrompt={(text) => {
-                if (selected) {
-                  sendMessage(selected.id, text, "agentic", null, selectedBot, {}, true);
-                }
               }}
             />
           </main>

@@ -100,7 +100,17 @@ export function AgentGraphVisualizer() {
   const [nodes, setNodes] = useState<AgentNode[]>(initialNodes);
   const [step, setStep] = useState(-1);
   const [running, setRunning] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const currentQuery = "Research: Deep-dive multi-agent coordination with LangGraph and vector memory";
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setIsCompact(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const reset = () => {
     setNodes(initialNodes.map((n) => ({ ...n, status: "idle" })));
@@ -152,16 +162,16 @@ export function AgentGraphVisualizer() {
   return (
     <div className="w-full rounded-2xl border border-border/80 bg-card/90 dark:bg-card/70 backdrop-blur-xl overflow-hidden shadow-xl shadcn-specular-rim">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/60">
-        <div className="flex items-center gap-2.5">
-          <div className="flex gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5 border-b border-border/60">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex shrink-0 gap-1.5">
             <span className="size-2.5 rounded-full bg-foreground/25" />
             <span className="size-2.5 rounded-full bg-foreground/15" />
             <span className="size-2.5 rounded-full bg-foreground/10" />
           </div>
-          <span className="text-xs font-mono text-muted-foreground">langgraph_agent_orchestrator.ts</span>
+          <span className="truncate text-xs font-mono text-muted-foreground">langgraph_agent_orchestrator.ts</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {running && (
             <Badge variant="outline" className="text-[10px] font-mono text-primary border-primary/30 gap-1">
               <span className="size-1.5 rounded-full bg-primary animate-pulse" />
@@ -188,35 +198,69 @@ export function AgentGraphVisualizer() {
       </div>
 
       {/* Graph canvas */}
-      <div className="relative bg-background/40 min-h-[380px]">
-        {/* SVG edges */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
-          {edges.map((edge) => {
-            const fromNode = nodes.find((n) => n.id === edge.from)!;
-            const toNode = nodes.find((n) => n.id === edge.to)!;
-            const isActive = fromNode.status === "done" || fromNode.status === "active";
+      {isCompact ? (
+        <div className="grid grid-cols-1 gap-2.5 bg-background/40 p-4">
+          {nodes.map((node) => {
+            const isActive = node.status === "active";
+            const isDone = node.status === "done";
             return (
-              <line
-                key={`${edge.from}-${edge.to}`}
-                x1={`${fromNode.x}%`}
-                y1={`${fromNode.y}%`}
-                x2={`${toNode.x}%`}
-                y2={`${toNode.y}%`}
-                stroke={isActive ? "var(--primary)" : "var(--border)"}
-                strokeWidth={isActive ? 2 : 1}
-                strokeDasharray={isActive ? "none" : "4 4"}
-                opacity={isActive ? 0.8 : 0.35}
-                style={{ transition: "stroke 0.4s, stroke-width 0.4s" }}
-              />
+              <div
+                key={node.id}
+                className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-all duration-300 ${
+                  isDone
+                    ? "border-border bg-secondary text-secondary-foreground shadow-xs"
+                    : isActive
+                    ? (colorMap[node.color] || "border-primary bg-primary/10") + " shadow-md"
+                    : "border-border/60 bg-card/85 text-foreground"
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-background">
+                    {isDone ? <CheckCircle className="w-4 h-4 text-primary" /> : node.icon}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block truncate text-xs font-bold">{node.label}</span>
+                    <span className="block truncate text-[10px] font-mono text-muted-foreground">{node.sublabel}</span>
+                  </div>
+                </div>
+                <Badge variant="outline" className="shrink-0 text-[10px] font-mono capitalize">
+                  {node.status}
+                </Badge>
+              </div>
             );
           })}
-        </svg>
+        </div>
+      ) : (
+        <div className="relative bg-background/40 min-h-[380px]">
+          {/* SVG edges */}
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+            {edges.map((edge) => {
+              const fromNode = nodes.find((n) => n.id === edge.from)!;
+              const toNode = nodes.find((n) => n.id === edge.to)!;
+              const isActive = fromNode.status === "done" || fromNode.status === "active";
+              return (
+                <line
+                  key={`${edge.from}-${edge.to}`}
+                  x1={`${fromNode.x}%`}
+                  y1={`${fromNode.y}%`}
+                  x2={`${toNode.x}%`}
+                  y2={`${toNode.y}%`}
+                  stroke={isActive ? "var(--primary)" : "var(--border)"}
+                  strokeWidth={isActive ? 2 : 1}
+                  strokeDasharray={isActive ? "none" : "4 4"}
+                  opacity={isActive ? 0.8 : 0.35}
+                  style={{ transition: "stroke 0.4s, stroke-width 0.4s" }}
+                />
+              );
+            })}
+          </svg>
 
-        {/* Node cards */}
-        {nodes.map((node) => (
-          <NodeCard key={node.id} node={node} />
-        ))}
-      </div>
+          {/* Node cards */}
+          {nodes.map((node) => (
+            <NodeCard key={node.id} node={node} />
+          ))}
+        </div>
+      )}
 
       {/* Progress bar */}
       <div className="px-5 py-3 border-t border-border/40">

@@ -165,17 +165,17 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
   const getSlashModeAndQuery = (text) => {
     const lastSpaceIdx = Math.max(text.lastIndexOf(" "), text.lastIndexOf("\n"));
     const wordStart = lastSpaceIdx === -1 ? 0 : lastSpaceIdx + 1;
-    
+
     // The word must start with "/" or "@"
     if (text[wordStart] !== "/" && text[wordStart] !== "@") return { mode: null, query: null };
-    
+
     const commandWord = text.slice(wordStart);
-    
+
     if (commandWord.startsWith("@")) {
       const query = commandWord.slice(1);
       return { mode: "copilot", query: query.toLowerCase() };
     }
-    
+
     // Check for prefixes with trailing slash
     const prefixes = ["/copilot/", "/skills/", "/templates/", "/tasks/", "/gallery/", "/docs/", "/email/", "/notes/", "/mcp/", "/lsp/", "/acp/"];
     for (const prefix of prefixes) {
@@ -185,7 +185,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
         return { mode: prefix.slice(1, -1), query: query.toLowerCase() };
       }
     }
-    
+
     // Otherwise, we are in root mode, query is the text after the initial slash
     const query = commandWord.slice(1);
     if (query.includes("/")) return { mode: null, query: null };
@@ -211,7 +211,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
     const fetchSubMenu = async () => {
       const token = localStorage.getItem("token");
       if (!token) return;
-      
+
       try {
         setLoadingSubMenu(true);
         if (slashMode === "tasks" && subMenuData.tasks.length === 0) {
@@ -248,7 +248,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
         setLoadingSubMenu(false);
       }
     };
-    
+
     if (["tasks", "gallery", "docs", "email", "notes", "templates"].includes(slashMode)) {
       fetchSubMenu();
     }
@@ -552,10 +552,10 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
       audioChunksRef.current = [];
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
-      
+
       let mimeType = "audio/webm";
       let extension = "webm";
-      
+
       if (typeof MediaRecorder !== "undefined") {
         if (MediaRecorder.isTypeSupported("audio/webm")) {
           mimeType = "audio/webm";
@@ -574,23 +574,23 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
           extension = "aac";
         }
       }
-      
+
       const mediaRecorder = new MediaRecorder(stream, { mimeType });
       mediaRecorderRef.current = mediaRecorder;
-      
+
       mediaRecorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
       };
-      
+
       mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
         if (audioBlob.size === 0) return;
-        
+
         const formData = new FormData();
         formData.append("file", audioBlob, `recording.${extension}`);
-        
+
         try {
           toast.info("Transcribing audio...", { id: "voice-transcribing", duration: 4000 });
           const token = localStorage.getItem("token");
@@ -601,11 +601,11 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
             },
             body: formData,
           });
-          
+
           if (!response.ok) {
             throw new Error(`Failed to transcribe: ${response.statusText}`);
           }
-          
+
           const result = await response.json();
           if (result.text) {
             setValue((prev) => (prev ? prev + " " + result.text : result.text));
@@ -619,7 +619,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
           toast.error("Audio transcription failed.", { id: "voice-transcribing" });
         }
       };
-      
+
       mediaRecorder.start();
       setIsListening(true);
     } catch (err) {
@@ -715,7 +715,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
                 <span className="text-[10px] font-mono leading-none">Loading dashboard data...</span>
               </div>
             )}
-            
+
             {!loadingSubMenu && filteredFeatures.length === 0 ? (
               <p className="text-[11px] text-zinc-500 text-center py-4">No matching items found.</p>
             ) : !loadingSubMenu && (
@@ -756,7 +756,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
                           </div>
                           {feat.isFolder ? (
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-400 shrink-0">
-                              <path d="m9 18 6-6-6-6"/>
+                              <path d="m9 18 6-6-6-6" />
                             </svg>
                           ) : feat.id && feat.id.startsWith("action:") ? (
                             <Plus className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
@@ -764,7 +764,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
                             <input
                               type="checkbox"
                               checked={isChecked}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="accent-primary h-3.5 w-3.5 rounded shrink-0 cursor-pointer"
                             />
                           )}
@@ -864,7 +864,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
         </div>
 
         {/* Toolbar */}
-        <div className="flex items-center justify-between px-2.5 pb-2 pt-1 gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center justify-between px-2.5 pb-2 pt-1 gap-1.5 sm:gap-2">
           {/* Left: + (actions) */}
           <div className="flex items-center gap-1 sm:gap-1.5">
             <Tooltip>
