@@ -1,16 +1,18 @@
 import base64
-import bcrypt
-from jose import JWTError, jwt
-from datetime import datetime, timedelta, timezone
-from fastapi import HTTPException, status, Depends
-from fastapi.security import OAuth2PasswordBearer
 import hashlib
 import logging
 import secrets
+from datetime import UTC, datetime, timedelta
+
+import bcrypt
 from cryptography.fernet import Fernet, InvalidToken
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+
 from core.config import settings
-from database.mongodb.connection import get_database
 from core.constants import COLLECTION_USERS
+from database.mongodb.connection import get_database
 from schemas.user import TokenData
 
 logger = logging.getLogger(__name__)
@@ -83,13 +85,13 @@ def _prune_attempts(now: datetime) -> None:
 
 def _get_attempt_info(email: str) -> dict:
     key = normalize_email(email)
-    return _LOGIN_ATTEMPTS.setdefault(key, {"count": 0, "locked_until": None, "updated_at": datetime.now(timezone.utc)})
+    return _LOGIN_ATTEMPTS.setdefault(key, {"count": 0, "locked_until": None, "updated_at": datetime.now(UTC)})
 
 
 def _is_locked(email: str) -> tuple[bool, int]:
     """Returns (is_locked, seconds_remaining)."""
     key = normalize_email(email)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     info = _LOGIN_ATTEMPTS.get(key)
     if not info:
         return False, 0
@@ -103,7 +105,7 @@ def _is_locked(email: str) -> tuple[bool, int]:
 
 def _record_failed_attempt(email: str) -> int:
     """Increments fail counter. Returns remaining attempts before lockout."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     _prune_attempts(now)
     info = _get_attempt_info(email)
     info["count"] += 1
@@ -154,7 +156,8 @@ async def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 async def get_user(email: str):
     import asyncio
-    from pymongo.errors import PyMongoError, NetworkTimeout, ServerSelectionTimeoutError
+
+    from pymongo.errors import NetworkTimeout, PyMongoError, ServerSelectionTimeoutError
     norm_email = normalize_email(email)
     try:
         return await _users().find_one({"email": norm_email})
@@ -169,7 +172,7 @@ async def get_user(email: str):
         )
     except PyMongoError as e:
         if type(e).__name__ == "_OperationCancelled":
-            raise asyncio.CancelledError() from e
+            raise asyncio.CancelledError from e
         logger.error(f"[Security] Database connectivity error fetching user: {e}")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -218,8 +221,8 @@ async def authenticate_user(email: str, password: str):
     return user
 
 
-def create_access_token(data: dict, expires_delta: timedelta = None):
-    now = datetime.now(timezone.utc)
+def create_access_token(data: dict, expires_delta: timedelta | None = None):
+    now = datetime.now(UTC)
     to_encode = data.copy()
     if "sub" in to_encode and isinstance(to_encode["sub"], str):
         to_encode["sub"] = normalize_email(to_encode["sub"])

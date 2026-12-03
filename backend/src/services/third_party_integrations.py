@@ -3,12 +3,13 @@ third_party_integrations.py — Slack/Teams Webhooks, Notion, Confluence, and Ji
 """
 import base64
 import html
-import json
 import re
 import urllib.parse
+from datetime import UTC, datetime
+from typing import Any
+
 import httpx
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+
 from core.logger import get_logger
 from tools.web_tools import validate_public_url
 
@@ -23,7 +24,7 @@ def _escape_and_bold(text: str) -> str:
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
 
 
-async def _validate_webhook_url(url: str, allowed_hosts_check) -> Optional[str]:
+async def _validate_webhook_url(url: str, allowed_hosts_check) -> str | None:
     parsed = urllib.parse.urlparse(url.strip())
     if parsed.scheme != "https" or not parsed.hostname:
         return "Webhook URL must use https://"
@@ -36,7 +37,7 @@ async def _validate_webhook_url(url: str, allowed_hosts_check) -> Optional[str]:
     return None
 
 
-async def _validate_atlassian_domain(domain: str) -> tuple[Optional[str], Optional[str]]:
+async def _validate_atlassian_domain(domain: str) -> tuple[str | None, str | None]:
     raw = (domain or "").strip()
     if raw.startswith("https://"):
         raw = raw[len("https://"):]
@@ -57,7 +58,7 @@ async def send_slack_webhook(
     summary: str,
     citations_count: int = 0,
     channel_name: str = "#research-reports",
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Push formatted research summary to a Slack channel via Incoming Webhook."""
     if not webhook_url:
         return {"success": False, "error": "Slack Webhook URL is not configured"}
@@ -121,17 +122,15 @@ async def send_teams_webhook(
     query: str,
     summary: str,
     citations_count: int = 0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Push formatted Adaptive Card to Microsoft Teams via Incoming Webhook."""
     if not webhook_url:
         return {"success": False, "error": "Teams Webhook URL is not configured"}
 
     err = await _validate_webhook_url(
         webhook_url,
-        lambda h: (
-            h.endswith(".webhook.office.com")
-            or h.endswith(".logic.azure.com")
-            or h.endswith(".api.powerplatform.com")
+        lambda h: h.endswith(
+            (".webhook.office.com", ".logic.azure.com", ".api.powerplatform.com")
         ),
     )
     if err:
@@ -175,9 +174,9 @@ async def publish_to_notion(
     parent_page_id: str,
     query: str,
     report_text: str,
-    citations: Optional[List[Dict[str, Any]]] = None,
-    database_id: Optional[str] = None,
-) -> Dict[str, Any]:
+    citations: list[dict[str, Any]] | None = None,
+    database_id: str | None = None,
+) -> dict[str, Any]:
     """Publish research report as a new page in Notion using Notion API."""
     if not api_key:
         return {"success": False, "error": "Notion API Key is required"}
@@ -191,7 +190,7 @@ async def publish_to_notion(
 
     # Prepare paragraph blocks
     blocks = []
-    lines = [l.strip() for l in report_text.split("\n") if l.strip()]
+    lines = [line.strip() for line in report_text.split("\n") if line.strip()]
     for line in lines[:20]: # Limit to first 20 blocks for payload limits
         if line.startswith("## "):
             blocks.append({
@@ -199,7 +198,7 @@ async def publish_to_notion(
                 "type": "heading_2",
                 "heading_2": {"rich_text": [{"type": "text", "text": {"content": line.replace("## ", "")}}]}
             })
-        elif line.startswith("- ") or line.startswith("* "):
+        elif line.startswith(("- ", "* ")):
             blocks.append({
                 "object": "block",
                 "type": "bulleted_list_item",
@@ -262,8 +261,8 @@ async def publish_to_confluence(
     space_key: str,
     query: str,
     report_text: str,
-    citations: Optional[List[Dict[str, Any]]] = None,
-) -> Dict[str, Any]:
+    citations: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Publish research report as a page in Atlassian Confluence Cloud."""
     if not domain or not email or not api_token or not space_key:
         return {"success": False, "error": "Confluence credentials (domain, email, apiToken, spaceKey) are required"}
@@ -273,18 +272,18 @@ async def publish_to_confluence(
         return {"success": False, "error": f"Invalid Confluence domain: {domain_err}"}
 
     citations = citations or []
-    auth_str = base64.b64encode(f"{email}:{api_token}".encode("utf-8")).decode("utf-8")
+    auth_str = base64.b64encode(f"{email}:{api_token}".encode()).decode("utf-8")
     headers = {
         "Authorization": f"Basic {auth_str}",
         "Content-Type": "application/json",
     }
 
     # Build Confluence XHTML Storage Format (all user/LLM text strictly escaped)
-    html_parts: List[str] = [f"<h2>Research Query: {html.escape(query, quote=True)}</h2>"]
-    lines = [l.strip() for l in report_text.split("\n") if l.strip()]
+    html_parts: list[str] = [f"<h2>Research Query: {html.escape(query, quote=True)}</h2>"]
+    lines = [line.strip() for line in report_text.split("\n") if line.strip()]
     in_list = False
     for line in lines:
-        if line.startswith("- ") or line.startswith("* "):
+        if line.startswith(("- ", "* ")):
             if not in_list:
                 html_parts.append("<ul>")
                 in_list = True
@@ -315,7 +314,7 @@ async def publish_to_confluence(
 
     payload = {
         "type": "page",
-        "title": f"AI Report: {query[:60]} ({datetime.now(timezone.utc).strftime('%Y-%m-%d')})",
+        "title": f"AI Report: {query[:60]} ({datetime.now(UTC).strftime('%Y-%m-%d')})",
         "space": {"key": space_key},
         "body": {
             "storage": {
@@ -344,7 +343,7 @@ async def create_jira_issue(
     description: str,
     issue_type: str = "Task",
     priority: str = "Medium",
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create an issue/ticket in Jira Cloud using Jira REST API v3."""
     if not domain or not email or not api_token or not project_key:
         return {"success": False, "error": "Jira settings (domain, email, apiToken, projectKey) are required"}
@@ -352,7 +351,7 @@ async def create_jira_issue(
     domain_clean, domain_err = await _validate_atlassian_domain(domain)
     if domain_err or not domain_clean:
         return {"success": False, "error": f"Invalid Jira domain: {domain_err}"}
-    auth_str = base64.b64encode(f"{email}:{api_token}".encode("utf-8")).decode("utf-8")
+    auth_str = base64.b64encode(f"{email}:{api_token}".encode()).decode("utf-8")
     headers = {
         "Authorization": f"Basic {auth_str}",
         "Content-Type": "application/json",

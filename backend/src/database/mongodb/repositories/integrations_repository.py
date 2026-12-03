@@ -1,12 +1,14 @@
 """Integrations repository — user integration configurations and plugins."""
 from copy import deepcopy
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from datetime import UTC, datetime
+from typing import Any
+
 from pymongo.errors import DuplicateKeyError
-from database.mongodb.connection import get_database
+
 from core.constants import COLLECTION_INTEGRATIONS
-from core.security import encrypt_secret, decrypt_secret, mask_secret
 from core.logger import get_logger
+from core.security import decrypt_secret, encrypt_secret, mask_secret
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
@@ -28,7 +30,7 @@ def _db():
     return get_database()
 
 
-def get_default_integrations(user_id: str) -> Dict[str, Any]:
+def get_default_integrations(user_id: str) -> dict[str, Any]:
     return {
         "user_id": user_id,
         "apps": {
@@ -121,8 +123,8 @@ def get_default_integrations(user_id: str) -> Dict[str, Any]:
             "contextLength": 4096,
             "ghostTextStyle": "italic-zinc"
         },
-        "created_at": datetime.now(timezone.utc),
-        "updated_at": datetime.now(timezone.utc)
+        "created_at": datetime.now(UTC),
+        "updated_at": datetime.now(UTC)
     }
 
 
@@ -142,7 +144,7 @@ def _is_masked_secret(val: Any) -> bool:
     return isinstance(val, str) and ("••••" in val or "***" in val)
 
 
-def _transform_doc_secrets(doc: Dict[str, Any], *, mask_for_response: bool) -> Dict[str, Any]:
+def _transform_doc_secrets(doc: dict[str, Any], *, mask_for_response: bool) -> dict[str, Any]:
     out = deepcopy(doc)
     for section, field in _SECRET_PATHS:
         sec_obj = out.get(section)
@@ -175,7 +177,7 @@ def _transform_doc_secrets(doc: Dict[str, Any], *, mask_for_response: bool) -> D
     return out
 
 
-async def _fetch_or_create_integrations_doc(user_id: str) -> Dict[str, Any]:
+async def _fetch_or_create_integrations_doc(user_id: str) -> dict[str, Any]:
     doc = await _db()[COLLECTION_INTEGRATIONS].find_one({"user_id": user_id})
     defaults = get_default_integrations(user_id)
     if not doc:
@@ -185,7 +187,7 @@ async def _fetch_or_create_integrations_doc(user_id: str) -> Dict[str, Any]:
         except DuplicateKeyError:
             doc = await _db()[COLLECTION_INTEGRATIONS].find_one({"user_id": user_id}) or doc
     else:
-        missing: Dict[str, Any] = {}
+        missing: dict[str, Any] = {}
         for key in ALLOWED_INTEGRATION_KEYS:
             if key not in doc:
                 doc[key] = defaults[key]
@@ -198,20 +200,20 @@ async def _fetch_or_create_integrations_doc(user_id: str) -> Dict[str, Any]:
     return doc
 
 
-async def get_integrations(user_id: str) -> Dict[str, Any]:
+async def get_integrations(user_id: str) -> dict[str, Any]:
     doc = await _fetch_or_create_integrations_doc(user_id)
     return _transform_doc_secrets(doc, mask_for_response=True)
 
 
-async def get_decrypted_integrations(user_id: str) -> Dict[str, Any]:
+async def get_decrypted_integrations(user_id: str) -> dict[str, Any]:
     """Internal helper returning decrypted integration credentials for publish/dispatch services."""
     doc = await _fetch_or_create_integrations_doc(user_id)
     return _transform_doc_secrets(doc, mask_for_response=False)
 
 
-async def update_integrations(user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+async def update_integrations(user_id: str, data: dict[str, Any]) -> dict[str, Any]:
     existing_doc = await _fetch_or_create_integrations_doc(user_id)
-    update_data: Dict[str, Any] = {}
+    update_data: dict[str, Any] = {}
 
     for k, v in data.items():
         if k not in ALLOWED_INTEGRATION_KEYS:
@@ -246,7 +248,7 @@ async def update_integrations(user_id: str, data: Dict[str, Any]) -> Dict[str, A
                 else:
                     plugin["token"] = ""
 
-    update_data["updated_at"] = datetime.now(timezone.utc)
+    update_data["updated_at"] = datetime.now(UTC)
 
     await _db()[COLLECTION_INTEGRATIONS].update_one(
         {"user_id": user_id},

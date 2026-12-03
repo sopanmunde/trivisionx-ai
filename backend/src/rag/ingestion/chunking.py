@@ -1,7 +1,8 @@
 """Intelligent chunking strategies for document ingestion."""
-from typing import List
+
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -9,10 +10,10 @@ logger = get_logger(__name__)
 
 
 def recursive_chunk(
-    documents: List[Document],
-    chunk_size: int = None,
-    chunk_overlap: int = None,
-) -> List[Document]:
+    documents: list[Document],
+    chunk_size: int | None = None,
+    chunk_overlap: int | None = None,
+) -> list[Document]:
     """
     Recursively split documents using character-level boundaries.
     Preserves metadata from source documents.
@@ -34,10 +35,10 @@ def recursive_chunk(
 
 
 def semantic_chunk(
-    documents: List[Document],
-    chunk_size: int = None,
-    chunk_overlap: int = None,
-) -> List[Document]:
+    documents: list[Document],
+    chunk_size: int | None = None,
+    chunk_overlap: int | None = None,
+) -> list[Document]:
     """
     Semantic-aware chunking: splits on paragraph/section boundaries first,
     then falls back to recursive splitting for large sections.

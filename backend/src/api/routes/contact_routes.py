@@ -1,9 +1,10 @@
-from fastapi import APIRouter, status, Request, HTTPException
-from schemas.contact import ContactCreate
-from database.mongodb.repositories.contact_repository import save_contact_message
-from core.limiter import limiter
+from fastapi import APIRouter, HTTPException, Request, status
+
 from core.constants import RATE_LIMIT_CONTACT
+from core.limiter import limiter
 from core.logger import get_logger
+from database.mongodb.repositories.contact_repository import save_contact_message
+from schemas.contact import ContactCreate
 
 router = APIRouter()
 logger = get_logger(__name__)

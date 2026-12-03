@@ -6,10 +6,11 @@ The selected provider reads from settings.EMBEDDING_PROVIDER and
 settings.EMBEDDING_MODEL.
 """
 from functools import lru_cache
-from typing import List, Optional
+
 from langchain_core.embeddings import Embeddings
-from core.logger import get_logger
+
 from core.config import settings
+from core.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -25,23 +26,23 @@ class FixedDimensionEmbeddings(Embeddings):
         self._inner = inner
         self._dimension = dimension
 
-    def embed_query(self, text: str) -> List[float]:
+    def embed_query(self, text: str) -> list[float]:
         vec = self._inner.embed_query(text)
         return self._trim_or_pad(vec)
 
-    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
         vecs = self._inner.embed_documents(texts)
         return [self._trim_or_pad(v) for v in vecs]
 
-    async def aembed_query(self, text: str) -> List[float]:
+    async def aembed_query(self, text: str) -> list[float]:
         vec = await self._inner.aembed_query(text)
         return self._trim_or_pad(vec)
 
-    async def aembed_documents(self, texts: List[str]) -> List[List[float]]:
+    async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
         vecs = await self._inner.aembed_documents(texts)
         return [self._trim_or_pad(v) for v in vecs]
 
-    def _trim_or_pad(self, vec: List[float]) -> List[float]:
+    def _trim_or_pad(self, vec: list[float]) -> list[float]:
         if len(vec) > self._dimension:
             return vec[:self._dimension]
         elif len(vec) < self._dimension:
@@ -81,13 +82,13 @@ def _build_google_embeddings(model_name: str, dimension: int) -> Embeddings:
         raise RuntimeError("GOOGLE_API_KEY is not set. Add it to your .env file.")
 
     class GoogleEmbeddingsAdapter(GoogleGenerativeAIEmbeddings):
-        def embed_query(self, text: str, **kwargs) -> List[float]:
+        def embed_query(self, text: str, **kwargs) -> list[float]:
             return super().embed_query(text, output_dimensionality=dimension, **kwargs)
-        def embed_documents(self, texts: List[str], **kwargs) -> List[List[float]]:
+        def embed_documents(self, texts: list[str], **kwargs) -> list[list[float]]:
             return super().embed_documents(texts, output_dimensionality=dimension, **kwargs)
-        async def aembed_query(self, text: str, **kwargs) -> List[float]:
+        async def aembed_query(self, text: str, **kwargs) -> list[float]:
             return await super().aembed_query(text, output_dimensionality=dimension, **kwargs)
-        async def aembed_documents(self, texts: List[str], **kwargs) -> List[List[float]]:
+        async def aembed_documents(self, texts: list[str], **kwargs) -> list[list[float]]:
             return await super().aembed_documents(texts, output_dimensionality=dimension, **kwargs)
 
     return GoogleEmbeddingsAdapter(

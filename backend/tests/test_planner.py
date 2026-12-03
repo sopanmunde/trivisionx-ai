@@ -4,10 +4,11 @@ backend/tests/test_planner.py — Unit tests for Planner Agent
 Tests for planner_node decision handling, structured output parsing
 (both PlannerDecision instance and dict formats), fast-path routes, and failover.
 """
-import pytest
-import sys
 import os
-from unittest.mock import AsyncMock, patch, MagicMock
+import sys
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -75,7 +76,7 @@ async def test_planner_bypasses_for_coding_and_data_analysis():
 
 @pytest.mark.asyncio
 async def test_planner_structured_output_as_pydantic_model():
-    from agents.langgraph.nodes.planner_node import planner_node, PlannerDecision
+    from agents.langgraph.nodes.planner_node import PlannerDecision, planner_node
 
     state = {
         "query": "What are the latest transformer developments in my uploaded paper?",

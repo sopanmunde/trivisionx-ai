@@ -2,11 +2,12 @@
 src/agents/langgraph/graphs/summary_graph.py
 Summary workflow (Planner → Summarizer → Reporter) - skips deep retrieval
 """
-from langgraph.graph import StateGraph, END
-from agents.langgraph.state import AgentState
+from langgraph.graph import END, StateGraph
+
 from agents.langgraph.nodes.planner_node import planner_node
-from agents.langgraph.nodes.summarizer_node import summarizer_node
 from agents.langgraph.nodes.report_node import report_node
+from agents.langgraph.nodes.summarizer_node import summarizer_node
+from agents.langgraph.state import AgentState
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -24,7 +25,7 @@ def build_summary_graph() -> StateGraph:
     workflow.add_node("reporter", report_node)
 
     workflow.set_entry_point("planner")
-    
+
     workflow.add_conditional_edges(
         "planner",
         _should_continue,

@@ -1,16 +1,17 @@
 """Brain repository — CRUD database helpers for providers, api keys, playground messages, and telemetry logs in MongoDB."""
-from datetime import datetime, timezone, timedelta
-from typing import List, Dict, Optional
+from datetime import UTC, datetime, timedelta
+
 from bson.objectid import ObjectId
 from pymongo.errors import BulkWriteError, DuplicateKeyError
-from database.mongodb.connection import get_database
+
 from core.constants import (
-    COLLECTION_PROVIDERS,
     COLLECTION_API_KEYS,
+    COLLECTION_PROVIDERS,
     COLLECTION_TELEMETRY,
 )
-from core.security import encrypt_secret, decrypt_secret, mask_secret
 from core.logger import get_logger
+from core.security import decrypt_secret, encrypt_secret, mask_secret
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
@@ -19,7 +20,7 @@ def _db():
     return get_database()
 
 
-def clean_doc(doc: Dict) -> Dict:
+def clean_doc(doc: dict) -> dict:
     if not doc:
         return doc
     if "_id" in doc:
@@ -31,7 +32,7 @@ def clean_doc(doc: Dict) -> Dict:
     return doc
 
 
-def _mask_key_doc(doc: Dict) -> Dict:
+def _mask_key_doc(doc: dict) -> dict:
     if not doc:
         return doc
     cleaned = clean_doc(doc)
@@ -43,7 +44,7 @@ def _mask_key_doc(doc: Dict) -> Dict:
     return cleaned
 
 
-def _build_id_query(user_id: str, doc_id: str) -> Dict:
+def _build_id_query(user_id: str, doc_id: str) -> dict:
     """Safely builds a query matching user_id and either ObjectId or string id."""
     query_or = [{"id": doc_id}]
     if ObjectId.is_valid(doc_id):
@@ -51,7 +52,7 @@ def _build_id_query(user_id: str, doc_id: str) -> Dict:
     return {"user_id": user_id, "$or": query_or}
 
 
-def get_seed_providers() -> List[Dict]:
+def get_seed_providers() -> list[dict]:
     return [
         # Cloud Providers
         {
@@ -118,7 +119,7 @@ def get_seed_providers() -> List[Dict]:
     ]
 
 
-async def get_user_providers(user_id: str) -> List[Dict]:
+async def get_user_providers(user_id: str) -> list[dict]:
     """Retrieves LLM providers configuration for the user. Seeds default configurations if empty."""
     count = await _db()[COLLECTION_PROVIDERS].count_documents({"user_id": user_id})
     if count == 0:
@@ -126,7 +127,7 @@ async def get_user_providers(user_id: str) -> List[Dict]:
         seeds = get_seed_providers()
         for s in seeds:
             s["user_id"] = user_id
-            s["created_at"] = datetime.now(timezone.utc)
+            s["created_at"] = datetime.now(UTC)
         try:
             await _db()[COLLECTION_PROVIDERS].insert_many(seeds, ordered=False)
         except (DuplicateKeyError, BulkWriteError):
@@ -136,7 +137,7 @@ async def get_user_providers(user_id: str) -> List[Dict]:
     return [clean_doc(d) for d in docs]
 
 
-async def update_provider_db(user_id: str, provider_id: str, updates: Dict) -> Optional[Dict]:
+async def update_provider_db(user_id: str, provider_id: str, updates: dict) -> dict | None:
     """Updates active state, endpoint, latency, throughput, status or stats for an LLM provider."""
     allowed_keys = ["isActive", "endpoint", "latency", "tokensPerSec", "status", "usageTokens", "usageCost"]
     update_payload = {k: v for k, v in updates.items() if k in allowed_keys}
@@ -153,13 +154,13 @@ async def update_provider_db(user_id: str, provider_id: str, updates: Dict) -> O
     return clean_doc(result)
 
 
-async def get_user_keys(user_id: str) -> List[Dict]:
+async def get_user_keys(user_id: str) -> list[dict]:
     """Retrieves all registered LLM API keys for the user with masked key previews."""
     docs = await _db()[COLLECTION_API_KEYS].find({"user_id": user_id}).to_list(100)
     return [_mask_key_doc(d) for d in docs]
 
 
-async def get_user_decrypted_keys(user_id: str) -> List[Dict]:
+async def get_user_decrypted_keys(user_id: str) -> list[dict]:
     """Internal helper returning decrypted LLM API keys for backend model invocation."""
     docs = await _db()[COLLECTION_API_KEYS].find({"user_id": user_id}).to_list(100)
     results = []
@@ -170,7 +171,7 @@ async def get_user_decrypted_keys(user_id: str) -> List[Dict]:
     return results
 
 
-async def create_key_db(user_id: str, key_data: Dict) -> Dict:
+async def create_key_db(user_id: str, key_data: dict) -> dict:
     """Encrypts and saves a new API key to MongoDB, returning a masked representation."""
     raw_key = str(key_data.get("key", "") or "").strip()
     encrypted = encrypt_secret(raw_key) if raw_key else ""
@@ -181,16 +182,16 @@ async def create_key_db(user_id: str, key_data: Dict) -> Dict:
         "label": key_data.get("label", "Key Name"),
         "key": encrypted,
         "keyPreview": preview,
-        "createdAt": datetime.now(timezone.utc).strftime("%b %d, %Y"),
+        "createdAt": datetime.now(UTC).strftime("%b %d, %Y"),
         "lastUsed": "Never",
         "isActive": key_data.get("isActive", True),
-        "created_at": datetime.now(timezone.utc)
+        "created_at": datetime.now(UTC)
     }
     await _db()[COLLECTION_API_KEYS].insert_one(payload)
     return _mask_key_doc(payload)
 
 
-async def update_key_db(user_id: str, key_id: str, updates: Dict) -> Optional[Dict]:
+async def update_key_db(user_id: str, key_id: str, updates: dict) -> dict | None:
     """Updates a key's label, encrypted value, or active status."""
     allowed_keys = ["label", "key", "isActive", "lastUsed"]
     update_payload = {k: v for k, v in updates.items() if k in allowed_keys}
@@ -224,7 +225,7 @@ async def delete_key_db(user_id: str, key_id: str) -> bool:
 
 
 
-async def get_active_user_key(user_id: str, provider_id: str) -> Optional[str]:
+async def get_active_user_key(user_id: str, provider_id: str) -> str | None:
     """Retrieves the decrypted active API key for a given user and provider from MongoDB."""
     doc = await _db()[COLLECTION_API_KEYS].find_one({
         "user_id": user_id,
@@ -234,12 +235,12 @@ async def get_active_user_key(user_id: str, provider_id: str) -> Optional[str]:
     return decrypt_secret(doc.get("key", "")) if doc else None
 
 
-async def log_telemetry_event_db(user_id: str, telemetry_data: Dict) -> Dict:
+async def log_telemetry_event_db(user_id: str, telemetry_data: dict) -> dict:
     """
     Saves a telemetry log entry into COLLECTION_TELEMETRY and atomically updates
     usageTokens and usageCost in COLLECTION_PROVIDERS.
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     tokens_in = max(0, int(telemetry_data.get("tokensIn", 0)))
     tokens_out = max(0, int(telemetry_data.get("tokensOut", 0)))
     total_tokens = tokens_in + tokens_out
@@ -278,20 +279,20 @@ async def log_telemetry_event_db(user_id: str, telemetry_data: Dict) -> Dict:
     return clean_doc(payload)
 
 
-async def get_telemetry_logs_db(user_id: str, limit: int = 50) -> List[Dict]:
+async def get_telemetry_logs_db(user_id: str, limit: int = 50) -> list[dict]:
     """Retrieves recent telemetry logs for the user."""
     docs = await _db()[COLLECTION_TELEMETRY].find({"user_id": user_id}).sort("created_at", -1).to_list(limit)
     return [clean_doc(d) for d in docs]
 
 
-async def get_telemetry_stats_db(user_id: str) -> Dict:
+async def get_telemetry_stats_db(user_id: str) -> dict:
     """Calculates real aggregate telemetry metrics for the user from MongoDB."""
     providers_docs = await _db()[COLLECTION_PROVIDERS].find({"user_id": user_id}).to_list(100)
     total_tokens = sum(d.get("usageTokens", 0) for d in providers_docs)
     total_cost = sum(d.get("usageCost", 0.0) for d in providers_docs)
 
     recent_logs = await get_telemetry_logs_db(user_id, limit=50)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     one_min_ago = now - timedelta(minutes=1)
     live_req_per_min = await _db()[COLLECTION_TELEMETRY].count_documents({
         "user_id": user_id,
@@ -319,7 +320,7 @@ async def get_telemetry_stats_db(user_id: str) -> Dict:
         "created_at": {"$gte": seven_days_ago},
     }).to_list(2000)
 
-    daily_buckets: Dict[str, Dict] = {}
+    daily_buckets: dict[str, dict] = {}
     for offset in range(7):
         day_dt = seven_days_ago + timedelta(days=offset)
         key = day_dt.strftime("%Y-%m-%d")
@@ -343,22 +344,22 @@ async def get_telemetry_stats_db(user_id: str) -> Dict:
     weekly_tokens = list(daily_buckets.values())
 
     if recent_logs:
-        latencies = [l.get("latency", 0) for l in recent_logs if l.get("latency", 0) > 0]
+        latencies = [log.get("latency", 0) for log in recent_logs if log.get("latency", 0) > 0]
         avg_latency = int(sum(latencies) / len(latencies)) if latencies else 0
         avg_ttft = int(avg_latency * 0.7) if avg_latency else 0
         p95_latency = sorted(latencies)[min(len(latencies) - 1, int(len(latencies) * 0.95))] if latencies else 0
-        timed_logs = [l for l in recent_logs if l.get("latency", 0) > 0 and l.get("tokensOut", 0) > 0]
+        timed_logs = [log for log in recent_logs if log.get("latency", 0) > 0 and log.get("tokensOut", 0) > 0]
         if timed_logs:
-            total_out = sum(l.get("tokensOut", 0) for l in timed_logs)
-            total_sec = sum(l.get("latency", 0) for l in timed_logs) / 1000.0
+            total_out = sum(log.get("tokensOut", 0) for log in timed_logs)
+            total_sec = sum(log.get("latency", 0) for log in timed_logs) / 1000.0
             tokens_per_sec = round(total_out / max(0.001, total_sec), 1)
         else:
             tokens_per_sec = 0.0
-        vector_latencies = [float(l.get("vectorLatency", 0.0)) for l in recent_logs if float(l.get("vectorLatency", 0.0)) > 0]
+        vector_latencies = [float(log.get("vectorLatency", 0.0)) for log in recent_logs if float(log.get("vectorLatency", 0.0)) > 0]
         avg_vector_latency = round(sum(vector_latencies) / len(vector_latencies), 1) if vector_latencies else 0.0
-        success_count = sum(1 for l in recent_logs if int(l.get("status", 200)) < 400 and not l.get("error"))
+        success_count = sum(1 for log in recent_logs if int(log.get("status", 200)) < 400 and not log.get("error"))
         success_rate = round((success_count / len(recent_logs)) * 100, 2)
-        cache_hits = sum(1 for l in recent_logs if bool(l.get("cacheHit", False)))
+        cache_hits = sum(1 for log in recent_logs if bool(log.get("cacheHit", False)))
         cache_hit_rate = round((cache_hits / len(recent_logs)) * 100, 1)
     else:
         avg_latency = 0

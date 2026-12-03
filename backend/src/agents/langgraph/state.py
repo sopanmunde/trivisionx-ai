@@ -7,10 +7,12 @@ Agent pipeline (matches image workflow):
   Research Agent → Retrieval Agent → Citation Agent → Summary Agent → Report Agent
   (planner_node) → (retriever_node) → (citation_node) → (summarizer_node) → (report_node)
 """
-from typing import List, Dict, Any, Annotated, Optional
-from typing_extensions import TypedDict
-from langgraph.graph.message import add_messages
+from typing import Annotated, Any
+
 from langchain_core.messages import BaseMessage
+from typing_extensions import TypedDict
+
+from langgraph.graph.message import add_messages
 
 
 class AgentState(TypedDict, total=False):
@@ -20,9 +22,9 @@ class AgentState(TypedDict, total=False):
     """
 
     query: str
-    conversation_id: Optional[str]
-    user_id: Optional[str]
-    filename: Optional[str]
+    conversation_id: str | None
+    user_id: str | None
+    filename: str | None
     report_mode: bool
     mode: str
     workflow_type: str
@@ -31,14 +33,14 @@ class AgentState(TypedDict, total=False):
     selected_llm_model: str
     requires_context: bool
 
-    history: List[Dict[str, str]]
-    messages: Annotated[List[BaseMessage], add_messages]
+    history: list[dict[str, str]]
+    messages: Annotated[list[BaseMessage], add_messages]
 
-    plan: List[str]
+    plan: list[str]
 
-    retrieved_docs: List[Dict[str, Any]]
+    retrieved_docs: list[dict[str, Any]]
 
-    citations: List[Dict[str, Any]]
+    citations: list[dict[str, Any]]
 
     long_term_memory: str
     summary: str
@@ -53,20 +55,20 @@ class AgentState(TypedDict, total=False):
     retry_count: int
 
     # Tool call audit log (list of {tool, input, output, timestamp})
-    tool_calls_log: List[Dict[str, Any]]
+    tool_calls_log: list[dict[str, Any]]
 
     analysis_results: str
-    visualization_data: Dict[str, Any]
+    visualization_data: dict[str, Any]
 
     final_output: str
-    quality_score: Dict[str, Any]
+    quality_score: dict[str, Any]
 
     # Supervisor agent auto-routing decision
-    supervisor_decision: Dict[str, Any]
+    supervisor_decision: dict[str, Any]
 
     terminate: bool
-    errors: List[str]
+    errors: list[str]
     current_node: str
     is_voice: bool
     vector_latency_ms: float
-    active_features: Dict[str, Any]
+    active_features: dict[str, Any]

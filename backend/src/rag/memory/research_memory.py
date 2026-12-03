@@ -1,6 +1,6 @@
 """Research memory — saves complete research sessions to MongoDB."""
-from datetime import datetime, timezone
-from typing import List, Dict, Optional
+from datetime import UTC, datetime
+
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -11,8 +11,8 @@ async def save_research_session(
     user_id: str,
     conversation_id: str,
     query: str,
-    plan: List[str],
-    citations: List[Dict],
+    plan: list[str],
+    citations: list[dict],
     summary: str,
     final_output: str,
 ) -> str:
@@ -28,7 +28,7 @@ async def save_research_session(
         "citations": citations,
         "summary": summary,
         "final_output": final_output,
-        "created_at": datetime.now(timezone.utc),
+        "created_at": datetime.now(UTC),
     }
     result = await reports_collection.insert_one(doc)
     logger.info(f"Saved research session {result.inserted_id} for user {user_id}")
@@ -39,7 +39,7 @@ async def get_research_sessions(
     reports_collection,
     user_id: str,
     limit: int = 20,
-) -> List[Dict]:
+) -> list[dict]:
     """Retrieve recent research sessions for a user."""
     docs = await reports_collection.find(
         {"user_id": user_id}

@@ -3,17 +3,18 @@ backend/tests/test_voice.py — Unit tests for the Voice features (STT, TTS, Pre
 =============================================================================================
 Run: pytest backend/tests/test_voice.py -v
 """
-import sys
 import os
+import sys
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
-from fastapi import UploadFile, HTTPException
+from fastapi import HTTPException, UploadFile
 from starlette.requests import Request
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from agents.langgraph.nodes.voice_preprocessing_node import voice_preprocessing_node
-from api.routes.audio_routes import transcribe, text_to_speech
+from api.routes.audio_routes import text_to_speech, transcribe
 
 
 def _make_request(path: str = "/api/audio/transcribe", method: str = "POST") -> Request:
@@ -32,7 +33,7 @@ async def test_voice_preprocessor_skips_when_is_voice_false(sample_agent_state):
     state = sample_agent_state.copy()
     state["is_voice"] = False
     state["query"] = "uh hello there"
-    
+
     result = await voice_preprocessing_node(state)
     assert result.get("current_node") == "voice_preprocessor"
     assert "query" not in result or result["query"] == "uh hello there"
@@ -43,18 +44,18 @@ async def test_voice_preprocessor_cleans_query_when_is_voice_true(sample_agent_s
     state = sample_agent_state.copy()
     state["is_voice"] = True
     state["query"] = "um write a python function please"
-    
+
     # Mock LLM response
     mock_response = MagicMock()
     mock_response.content = "Write a python function."
-    
+
     with patch("agents.langgraph.nodes.voice_preprocessing_node.get_llm") as mock_get_llm:
         mock_llm = MagicMock()
         mock_llm.ainvoke = AsyncMock(return_value=mock_response)
         mock_get_llm.return_value = mock_llm
-        
+
         result = await voice_preprocessing_node(state)
-        
+
         assert result.get("current_node") == "voice_preprocessor"
         assert result.get("query") == "Write a python function."
 

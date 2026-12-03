@@ -1,16 +1,17 @@
 """Security, tenant isolation, validation, and regression tests."""
 from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
+from langchain_core.documents import Document
 
 from core.config import Settings
 from core.exceptions import UploadException
 from rag.vectorstores.pinecone_store import make_chunk_ids, user_namespace
+from schemas.user import UserUpdate
 from services.email_service import _send_smtp_sync
 from services.export_service import _safe_cell, generate_pdf_report
 from services.third_party_integrations import publish_to_confluence, send_slack_webhook
 from utils.validators import validate_file
-from schemas.user import UserUpdate
-from langchain_core.documents import Document
 
 
 def test_secret_key_validation_production():

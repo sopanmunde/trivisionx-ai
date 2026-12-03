@@ -1,22 +1,23 @@
 """Event routes — REST API endpoints for calendar events management in MongoDB."""
+
 from fastapi import APIRouter, Depends, HTTPException, Request
-from typing import Dict, List
-from core.security import get_current_user
-from core.limiter import limiter
+
 from core.constants import RATE_LIMIT_DEFAULT
-from database.mongodb.repositories.event_repository import (
-    get_user_events,
-    create_event,
-    update_event,
-    delete_event_metadata,
-)
+from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
+from database.mongodb.repositories.event_repository import (
+    create_event,
+    delete_event_metadata,
+    get_user_events,
+    update_event,
+)
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
-@router.get("", response_model=List[Dict])
+@router.get("", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_events(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all calendar events for the active user."""
@@ -24,17 +25,17 @@ async def list_events(request: Request, current_user=Depends(get_current_user)):
     return await get_user_events(user_id)
 
 
-@router.post("", response_model=Dict)
+@router.post("", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def add_event(request: Request, event_data: Dict, current_user=Depends(get_current_user)):
+async def add_event(request: Request, event_data: dict, current_user=Depends(get_current_user)):
     """Create a new calendar event."""
     user_id = str(current_user["_id"])
     return await create_event(user_id, event_data)
 
 
-@router.put("/{event_id}", response_model=Dict)
+@router.put("/{event_id}", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def modify_event(request: Request, event_id: str, event_data: Dict, current_user=Depends(get_current_user)):
+async def modify_event(request: Request, event_id: str, event_data: dict, current_user=Depends(get_current_user)):
     """Update an existing calendar event."""
     user_id = str(current_user["_id"])
     updated = await update_event(user_id, event_id, event_data)

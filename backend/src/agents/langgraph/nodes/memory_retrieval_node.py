@@ -4,11 +4,10 @@ src/agents/langgraph/nodes/memory_retrieval_node.py — Memory Retrieval Node
 Retrieves past conversations from Pinecone (filtered by user_id and type="chat_memory")
 and user-specific key facts from MongoDB, injecting them into the graph state.
 """
-from typing import Dict, Any
 from agents.langgraph.state import AgentState
-from rag.vectorstores.pinecone_store import get_vector_store
-from database.mongodb.repositories.user_memory_repository import get_user_facts
 from core.logger import get_logger
+from database.mongodb.repositories.user_memory_repository import get_user_facts
+from rag.vectorstores.pinecone_store import get_vector_store
 
 logger = get_logger(__name__)
 
@@ -20,8 +19,6 @@ async def memory_retrieval_node(state: AgentState) -> dict:
     """
     query = state.get("query", "")
     user_id = state.get("user_id")
-    conversation_id = state.get("conversation_id")
-    workflow_type = state.get("workflow_type", "research")
 
     if not user_id:
         logger.info("[Memory Retrieval] No user_id in state — skipping memory retrieval")

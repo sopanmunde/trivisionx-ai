@@ -10,7 +10,7 @@ Provides endpoints for:
 """
 import asyncio
 import json
-from typing import Any, Dict
+from typing import Any
 
 from apscheduler.triggers.cron import CronTrigger
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
@@ -172,7 +172,7 @@ async def list_workflows(request: Request, current_user=Depends(get_current_user
 
 @router.post("", summary="Create a new scheduled or event-driven workflow")
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def add_workflow(request: Request, workflow_data: Dict[str, Any], current_user=Depends(get_current_user)):
+async def add_workflow(request: Request, workflow_data: dict[str, Any], current_user=Depends(get_current_user)):
     """Create a new automation workflow definition."""
     user_id = str(current_user["_id"])
     _validate_cron_expression(
@@ -199,7 +199,7 @@ async def get_workflow(request: Request, workflow_id: str, current_user=Depends(
 @router.put("/{workflow_id}", summary="Update workflow definition & schedule")
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def update_workflow(
-    request: Request, workflow_id: str, updates: Dict[str, Any], current_user=Depends(get_current_user)
+    request: Request, workflow_id: str, updates: dict[str, Any], current_user=Depends(get_current_user)
 ):
     """Update workflow settings and refresh scheduler job."""
     user_id = str(current_user["_id"])
@@ -292,7 +292,7 @@ async def stream_workflow_events(
                 try:
                     item = await asyncio.wait_for(queue.get(), timeout=15.0)
                     yield f"data: {json.dumps(item, default=str)}\n\n"
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     yield ": keepalive\n\n"
         finally:
             unsubscribe_workflow_events(workflow_id, queue)

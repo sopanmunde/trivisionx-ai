@@ -6,8 +6,10 @@ GET /api/health/  — returns service health, version, and status of all
 """
 import asyncio
 import time
+
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
+
 from core.config import settings
 from core.logger import get_logger
 

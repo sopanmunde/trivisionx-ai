@@ -4,13 +4,11 @@ src/workflows/research_workflow.py — Extended workflow registry
 Provides workflow metadata, node descriptions, and configuration
 for all supported workflow types for introspection and API docs.
 """
-from typing import Dict, Any, List
+from typing import Any
+
 from core.config import settings
-from core.constants import DEFAULT_MODEL_MAP
 
-
-
-WORKFLOW_DEFINITIONS: Dict[str, Dict[str, Any]] = {
+WORKFLOW_DEFINITIONS: dict[str, dict[str, Any]] = {
     "research": {
         "label": "Deep Research",
         "description": "Full RAG pipeline: planner → retriever (Pinecone MMR) → citation → summarizer → reporter",
@@ -57,7 +55,7 @@ WORKFLOW_DEFINITIONS: Dict[str, Dict[str, Any]] = {
 
 
 
-WORKFLOW_NODES: List[Dict[str, Any]] = [
+WORKFLOW_NODES: list[dict[str, Any]] = [
     {
         "id": "planner",
         "name": "Smart Router / Planner",
@@ -174,7 +172,7 @@ WORKFLOW_NODES: List[Dict[str, Any]] = [
 
 
 
-WORKFLOW_EDGES: List[Dict[str, Any]] = [
+WORKFLOW_EDGES: list[dict[str, Any]] = [
     {"from": "planner",    "to": "retriever",         "condition": "requires_context=True",  "workflows": ["research", "technical", "competitive"]},
     {"from": "planner",    "to": "summarizer",        "condition": "requires_context=False", "workflows": ["research", "technical", "competitive", "summary"]},
     {"from": "retriever",  "to": "citation",          "condition": None,                     "workflows": ["research", "technical", "competitive"]},
@@ -190,7 +188,7 @@ WORKFLOW_EDGES: List[Dict[str, Any]] = [
 ]
 
 
-def get_workflow_info(workflow_type: str = "research") -> Dict[str, Any]:
+def get_workflow_info(workflow_type: str = "research") -> dict[str, Any]:
     """Get metadata for a specific workflow type."""
     definition = WORKFLOW_DEFINITIONS.get(workflow_type, WORKFLOW_DEFINITIONS["research"])
     nodes = [n for n in WORKFLOW_NODES if n["id"] in definition["nodes"]]
@@ -203,13 +201,13 @@ def get_workflow_info(workflow_type: str = "research") -> Dict[str, Any]:
     }
 
 
-def get_node_names(workflow_type: str = "research") -> List[str]:
+def get_node_names(workflow_type: str = "research") -> list[str]:
     """Get ordered node names for a workflow type."""
     definition = WORKFLOW_DEFINITIONS.get(workflow_type, WORKFLOW_DEFINITIONS["research"])
     return definition["nodes"]
 
 
-def get_all_workflows() -> Dict[str, Dict[str, Any]]:
+def get_all_workflows() -> dict[str, dict[str, Any]]:
     """Get all available workflow types and their metadata."""
     return {
         wf_type: {

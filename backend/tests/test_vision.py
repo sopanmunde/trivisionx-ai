@@ -3,18 +3,18 @@ backend/tests/test_vision.py — Unit tests for the vision extraction pipeline
 =============================================================================
 Run: pytest tests/test_vision.py -v
 """
-import sys
 import os
-import pytest
+import sys
 from unittest import mock
-from langchain_core.documents import Document
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from agents.langgraph.nodes.vision_extraction_node import (
     encode_image_base64,
-    extract_vision_data,
     extract_scanned_pdf,
+    extract_vision_data,
     vision_extraction_node,
 )
 
@@ -33,7 +33,7 @@ async def test_extract_vision_data_success(mock_get_llm, mock_get_providers):
     mock_get_providers.return_value = ["google"]
     mock_response = mock.MagicMock()
     mock_response.content = "Extracted chart data JSON"
-    
+
     mock_llm_instance = mock.MagicMock()
     mock_llm_instance.ainvoke = mock.AsyncMock(return_value=mock_response)
     mock_get_llm.return_value = mock_llm_instance
@@ -62,16 +62,16 @@ async def test_extract_vision_data_success(mock_get_llm, mock_get_providers):
 async def test_extract_vision_data_failover(mock_get_llm, mock_get_providers):
     # Test fallback: google fails, openai succeeds
     mock_get_providers.return_value = ["google", "openai"]
-    
+
     # First provider fails, second succeeds
     mock_google_llm = mock.MagicMock()
     mock_google_llm.ainvoke = mock.AsyncMock(side_effect=Exception("Google API Error"))
-    
+
     mock_openai_response = mock.MagicMock()
     mock_openai_response.content = "OCR of scanned table"
     mock_openai_llm = mock.MagicMock()
     mock_openai_llm.ainvoke = mock.AsyncMock(return_value=mock_openai_response)
-    
+
     def side_effect(provider, *args, **kwargs):
         if provider == "google":
             return mock_google_llm
@@ -124,7 +124,7 @@ async def test_extract_scanned_pdf_fallback_rendering(mock_extract_vision_data):
     mock_pix = mock.MagicMock()
     mock_pix.tobytes.return_value = b"renderedpagebytes"
     mock_page.get_pixmap.return_value = mock_pix
-    
+
     mock_pdf_doc = mock.MagicMock()
     mock_pdf_doc.__len__.return_value = 2
     mock_pdf_doc.load_page.return_value = mock_page

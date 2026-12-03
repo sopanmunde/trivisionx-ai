@@ -1,19 +1,21 @@
 """Pinecone vector store — upgraded with MMR, metadata filtering, and namespaces.
 
 Uses the dynamic embeddings provider from settings.EMBEDDING_PROVIDER."""
-from functools import lru_cache
 import hashlib
-from typing import List, Optional, Dict, Any
-from langchain_pinecone import PineconeVectorStore
+from functools import lru_cache
+from typing import Any
+
 from langchain_core.documents import Document
-from rag.embeddings.google_embeddings import get_embeddings
+from langchain_pinecone import PineconeVectorStore
+
 from core.config import settings
 from core.logger import get_logger
+from rag.embeddings.google_embeddings import get_embeddings
 
 logger = get_logger(__name__)
 
 
-def user_namespace(user_id: Optional[str]) -> Optional[str]:
+def user_namespace(user_id: str | None) -> str | None:
     return f"user:{user_id}" if user_id else None
 
 
@@ -21,13 +23,13 @@ def memory_namespace(user_id: str) -> str:
     return f"memory:{user_id}"
 
 
-def make_chunk_ids(documents: List[Document], namespace_hint: str = "") -> List[str]:
-    ids: List[str] = []
+def make_chunk_ids(documents: list[Document], namespace_hint: str = "") -> list[str]:
+    ids: list[str] = []
     for idx, doc in enumerate(documents):
         meta = doc.metadata or {}
         uid = str(meta.get("user_id") or namespace_hint or "anon")
         fname = str(meta.get("filename") or meta.get("source") or "doc")
-        fhash = hashlib.sha1(fname.encode("utf-8")).hexdigest()[:10]
+        fhash = hashlib.sha1(fname.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
         cidx = meta.get("chunk_index", idx)
         ids.append(f"{uid}:{fhash}:{cidx}:{idx}")
     return ids
@@ -51,15 +53,15 @@ def get_vector_store() -> PineconeVectorStore:
 
 
 def get_semantic_retriever(
-    top_k: int = None,
-    filter: Optional[Dict] = None,
-    namespace: Optional[str] = None,
+    top_k: int | None = None,
+    filter: dict | None = None,
+    namespace: str | None = None,
 ):
     """Standard semantic similarity retriever with optional metadata filter and namespace."""
     from core.constants import DEFAULT_TOP_K
     k = top_k or DEFAULT_TOP_K
     store = get_vector_store()
-    search_kwargs: Dict[str, Any] = {"k": k}
+    search_kwargs: dict[str, Any] = {"k": k}
     if filter:
         search_kwargs["filter"] = filter
     if namespace:
@@ -68,9 +70,9 @@ def get_semantic_retriever(
 
 
 def get_mmr_retriever(
-    top_k: int = None,
-    filter: Optional[Dict] = None,
-    namespace: Optional[str] = None,
+    top_k: int | None = None,
+    filter: dict | None = None,
+    namespace: str | None = None,
 ):
     """
     MMR (Maximal Marginal Relevance) retriever — balances relevance and diversity.
@@ -79,7 +81,7 @@ def get_mmr_retriever(
     from core.constants import DEFAULT_TOP_K, MMR_LAMBDA
     k = top_k or DEFAULT_TOP_K
     store = get_vector_store()
-    search_kwargs: Dict[str, Any] = {
+    search_kwargs: dict[str, Any] = {
         "k": k,
         "fetch_k": k * 3,
         "lambda_mult": MMR_LAMBDA,
@@ -91,11 +93,11 @@ def get_mmr_retriever(
     return store.as_retriever(search_type="mmr", search_kwargs=search_kwargs)
 
 
-def add_documents(documents: List[Document], namespace: Optional[str] = None) -> None:
+def add_documents(documents: list[Document], namespace: str | None = None) -> None:
     """Index new documents into Pinecone with optional user namespace isolation."""
     store = get_vector_store()
     ids = make_chunk_ids(documents, namespace_hint=namespace or "")
-    kwargs: Dict[str, Any] = {"ids": ids}
+    kwargs: dict[str, Any] = {"ids": ids}
     if namespace:
         kwargs["namespace"] = namespace
     store.add_documents(documents, **kwargs)
@@ -119,7 +121,7 @@ def delete_by_filename(user_id: str, filename: str) -> bool:
     store = get_vector_store()
     index = store.index
     ns = user_namespace(user_id)
-    fhash = hashlib.sha1(filename.encode("utf-8")).hexdigest()[:10]
+    fhash = hashlib.sha1(filename.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
     prefix = f"{user_id}:{fhash}:"
     deleted_any = False
 
@@ -141,7 +143,7 @@ def delete_by_filename(user_id: str, filename: str) -> bool:
             except Exception:
                 pass
         try:
-            del_kwargs: Dict[str, Any] = {"filter": {"user_id": user_id, "filename": filename}}
+            del_kwargs: dict[str, Any] = {"filter": {"user_id": user_id, "filename": filename}}
             if target_ns:
                 del_kwargs["namespace"] = target_ns
             index.delete(**del_kwargs)

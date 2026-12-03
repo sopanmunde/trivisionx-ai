@@ -5,7 +5,8 @@ Provides utility functions for Server-Sent Events used by both
 Quick Mode (direct LLM) and Agent Mode (LangGraph) streaming.
 """
 import json
-from typing import AsyncGenerator, Any
+from collections.abc import AsyncGenerator
+from typing import Any
 
 
 def sse_node_event(node_name: str, status: str, output: Any = None) -> str:
@@ -26,7 +27,7 @@ def sse_citations_event(citations: list) -> str:
     return f"data: {json.dumps({'type': 'citations', 'data': citations})}\n\n"
 
 
-def sse_done_event(sources: list = None, source_heatmap: list = None) -> str:
+def sse_done_event(sources: list | None = None, source_heatmap: list | None = None) -> str:
     """Format a done event for SSE."""
     payload = {"done": True, "sources": sources or []}
     if source_heatmap is not None:

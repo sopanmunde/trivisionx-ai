@@ -5,8 +5,8 @@ Resolves `{{ $json.foo }}` and `{{ $node["NodeId"].json.bar }}` templates safely
 """
 import json
 import re
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 _EXPR_PATTERN = re.compile(r"\{\{\s*(.+?)\s*\}\}")
 _NODE_ACCESS_RE = re.compile(r'^\$node\[(?:"([^"]+)"|\'([^\']+)\')\]\.json(?:\.(.*))?$')
@@ -44,11 +44,11 @@ def _lookup_path(obj: Any, path: str) -> Any:
     return cur
 
 
-def resolve_expression_token(token: str, context: Dict[str, Any]) -> Any:
+def resolve_expression_token(token: str, context: dict[str, Any]) -> Any:
     """Resolve a single expression token like '$json.summary' or '$node[\"Web\"].json.text'."""
     expr = (token or "").strip()
     if expr == "$now":
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
     if expr == "$json":
         return context.get("$json", {})
     if expr.startswith("$json."):
@@ -70,7 +70,7 @@ def resolve_expression_token(token: str, context: Dict[str, Any]) -> Any:
     return None
 
 
-def resolve_value(value: Any, context: Dict[str, Any]) -> Any:
+def resolve_value(value: Any, context: dict[str, Any]) -> Any:
     """Recursively resolve n8n-style expressions across strings, lists, and dicts."""
     if isinstance(value, dict):
         return {k: resolve_value(v, context) for k, v in value.items()}

@@ -4,16 +4,17 @@ src/api/routes/audit_routes.py — Audit Trail API for Explainable AI
 Provides endpoints to inspect query audit trails, execution steps,
 citations confidence scores, and source heatmaps.
 """
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from typing import List, Optional
+
+from core.logger import get_logger
 from core.security import get_current_user
 from database.mongodb.repositories.audit_log_repository import (
-    get_user_audit_logs,
     count_user_audit_logs,
     get_audit_log_by_id,
     get_conversation_audit_logs,
+    get_user_audit_logs,
 )
-from core.logger import get_logger
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -23,7 +24,7 @@ logger = get_logger(__name__)
 async def list_audit_logs(
     limit: int = Query(50, ge=1, le=200),
     skip: int = Query(0, ge=0),
-    search: Optional[str] = Query(None, description="Search query text or model provider"),
+    search: str | None = Query(None, description="Search query text or model provider"),
     current_user=Depends(get_current_user),
 ):
     """

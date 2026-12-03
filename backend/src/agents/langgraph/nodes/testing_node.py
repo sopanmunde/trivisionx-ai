@@ -3,10 +3,11 @@ src/agents/langgraph/nodes/testing_node.py — Testing Node
 =========================================================
 Generates unit tests and test results for the generated code.
 """
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from agents.langgraph.nodes.utils import extract_text
 from agents.langgraph.state import AgentState
 from core.llm_factory import get_llm
-from agents.langgraph.nodes.utils import extract_text
 from core.logger import get_logger
 
 logger = get_logger(__name__)

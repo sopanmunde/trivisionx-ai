@@ -13,11 +13,12 @@ Includes:
   - Pinecone indexing
 """
 import re
-from typing import List
+
 from langchain_core.documents import Document
-from rag.ingestion.chunking import semantic_chunk, recursive_chunk
-from rag.ingestion.metadata_extractor import enrich_metadata
+
 from core.logger import get_logger
+from rag.ingestion.chunking import recursive_chunk, semantic_chunk
+from rag.ingestion.metadata_extractor import enrich_metadata
 
 logger = get_logger(__name__)
 
@@ -38,7 +39,7 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
-def clean_documents(documents: List[Document]) -> List[Document]:
+def clean_documents(documents: list[Document]) -> list[Document]:
     """Apply text cleaning to all documents in-place."""
     for doc in documents:
         doc.page_content = clean_text(doc.page_content)
@@ -53,7 +54,7 @@ def clean_documents(documents: List[Document]) -> List[Document]:
 
 
 async def run_ingestion_pipeline(
-    documents: List[Document],
+    documents: list[Document],
     user_id: str,
     filename: str,
     vector_store,

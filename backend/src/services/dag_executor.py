@@ -8,8 +8,9 @@ import asyncio
 import json
 import time
 from collections import deque
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Set
+from datetime import UTC, datetime
+from typing import Any
+
 import httpx
 
 from core.logger import get_logger
@@ -19,7 +20,7 @@ from tools.web_tools import validate_public_url
 logger = get_logger(__name__)
 
 # In-memory SSE subscribers keyed by workflow_id
-_WORKFLOW_EVENT_SUBSCRIBERS: Dict[str, List[asyncio.Queue]] = {}
+_WORKFLOW_EVENT_SUBSCRIBERS: dict[str, list[asyncio.Queue]] = {}
 
 
 def subscribe_workflow_events(workflow_id: str) -> asyncio.Queue:
@@ -38,11 +39,11 @@ def unsubscribe_workflow_events(workflow_id: str, q: asyncio.Queue) -> None:
         _WORKFLOW_EVENT_SUBSCRIBERS.pop(workflow_id, None)
 
 
-async def emit_workflow_event(workflow_id: str, event_type: str, payload: Dict[str, Any]) -> None:
+async def emit_workflow_event(workflow_id: str, event_type: str, payload: dict[str, Any]) -> None:
     subs = _WORKFLOW_EVENT_SUBSCRIBERS.get(workflow_id)
     if not subs:
         return
-    msg = {"event": event_type, "workflow_id": workflow_id, "timestamp": datetime.now(timezone.utc).isoformat(), **payload}
+    msg = {"event": event_type, "workflow_id": workflow_id, "timestamp": datetime.now(UTC).isoformat(), **payload}
     for q in list(subs):
         try:
             q.put_nowait(msg)
@@ -50,10 +51,10 @@ async def emit_workflow_event(workflow_id: str, event_type: str, payload: Dict[s
             pass
 
 
-def _build_topological_order(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _build_topological_order(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
     node_map = {n["id"]: n for n in nodes if isinstance(n, dict) and n.get("id")}
-    indeg: Dict[str, int] = {nid: 0 for nid in node_map}
-    adj: Dict[str, List[str]] = {nid: [] for nid in node_map}
+    indeg: dict[str, int] = dict.fromkeys(node_map, 0)
+    adj: dict[str, list[str]] = {nid: [] for nid in node_map}
 
     for edge in edges:
         src = edge.get("source")
@@ -63,8 +64,8 @@ def _build_topological_order(nodes: List[Dict[str, Any]], edges: List[Dict[str, 
             indeg[tgt] += 1
 
     queue = deque([nid for nid, deg in indeg.items() if deg == 0])
-    ordered: List[Dict[str, Any]] = []
-    seen: Set[str] = set()
+    ordered: list[dict[str, Any]] = []
+    seen: set[str] = set()
 
     while queue:
         cur = queue.popleft()
@@ -86,7 +87,7 @@ def _build_topological_order(nodes: List[Dict[str, Any]], edges: List[Dict[str, 
     return ordered
 
 
-def _extract_agent_output(raw_state: Dict[str, Any]) -> Dict[str, Any]:
+def _extract_agent_output(raw_state: dict[str, Any]) -> dict[str, Any]:
     summary = (
         raw_state.get("final_output")
         or raw_state.get("summary")
@@ -105,12 +106,12 @@ def _extract_agent_output(raw_state: Dict[str, Any]) -> Dict[str, Any]:
 
 async def _run_ai_agent_node(
     node_type: str,
-    cfg: Dict[str, Any],
-    input_data: Dict[str, Any],
-    user_id: Optional[str],
+    cfg: dict[str, Any],
+    input_data: dict[str, Any],
+    user_id: str | None,
     fallback_prompt: str,
     model_provider: str,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     mode_map = {
         "ai_agent_research": "research",
         "ai_agent_coding": "coding",
@@ -150,7 +151,7 @@ async def _run_ai_agent_node(
             "errors": [],
             "current_node": "",
         }
-        final_state: Dict[str, Any] = {}
+        final_state: dict[str, Any] = {}
         async for event in graph.astream_events(initial_state, version="v2"):
             if event.get("event") == "on_chain_end":
                 out = (event.get("data") or {}).get("output")
@@ -174,13 +175,13 @@ async def _run_ai_agent_node(
 
 
 async def _execute_single_node(
-    node: Dict[str, Any],
-    input_data: Dict[str, Any],
-    context: Dict[str, Any],
-    user_id: Optional[str],
-    user_integrations: Dict[str, Any],
-    workflow: Dict[str, Any],
-) -> Dict[str, Any]:
+    node: dict[str, Any],
+    input_data: dict[str, Any],
+    context: dict[str, Any],
+    user_id: str | None,
+    user_integrations: dict[str, Any],
+    workflow: dict[str, Any],
+) -> dict[str, Any]:
     ntype = str(node.get("type", ""))
     raw_cfg = node.get("config") or {}
     cfg = resolve_value(raw_cfg, context)
@@ -189,7 +190,7 @@ async def _execute_single_node(
     if ntype in ("cron_schedule", "webhook_inbound", "document_uploaded", "email_received", "github_event", "manual_trigger"):
         return {
             "trigger": ntype,
-            "triggered_at": datetime.now(timezone.utc).isoformat(),
+            "triggered_at": datetime.now(UTC).isoformat(),
             **input_data,
         }
 
@@ -222,8 +223,9 @@ async def _execute_single_node(
         provider = str(cfg.get("provider") or workflow.get("model_provider") or "google")
         text_blob = json.dumps(input_data, default=str)[:4000]
         try:
-            from core.llm_factory import get_llm
             from langchain_core.messages import HumanMessage, SystemMessage
+
+            from core.llm_factory import get_llm
             llm = get_llm(provider=provider, temperature=0.1, streaming=False)
             resp = await llm.ainvoke([
                 SystemMessage(content="Return ONLY valid JSON with keys: priority (high|medium|low), category (string), summary (string), title (string)."),
@@ -415,7 +417,7 @@ async def _execute_single_node(
 
     if ntype == "calendar_create_event" and user_id:
         from database.mongodb.repositories.event_repository import create_event
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         ev = await create_event(user_id, {
             "title": str(cfg.get("title") or workflow.get("title") or "Automated Reminder"),
             "from": str(cfg.get("from") or now_iso),
@@ -443,37 +445,41 @@ async def _execute_single_node(
 
 
 async def run_dag_workflow(
-    workflow: Dict[str, Any],
+    workflow: dict[str, Any],
     trigger_source: str = "manual",
-    payload: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """
     Executes a DAG workflow definition (nodes + edges) with topological ordering,
     branch routing, retries, and node-level input/output snapshots.
     """
     wf_id = str(workflow.get("id") or workflow.get("_id") or "")
     user_id = workflow.get("user_id")
-    nodes: List[Dict[str, Any]] = workflow.get("nodes") or []
-    edges: List[Dict[str, Any]] = workflow.get("edges") or []
+    nodes: list[dict[str, Any]] = workflow.get("nodes") or []
+    edges: list[dict[str, Any]] = workflow.get("edges") or []
     ordered_nodes = _build_topological_order(nodes, edges)
 
     # Incoming edge index for routing decisions
-    incoming_edges: Dict[str, List[Dict[str, Any]]] = {}
+    incoming_edges: dict[str, list[dict[str, Any]]] = {}
     for edge in edges:
         tgt = edge.get("target")
         if tgt:
             incoming_edges.setdefault(tgt, []).append(edge)
 
-    user_integrations: Dict[str, Any] = {}
-    keys_dict: Dict[str, str] = {}
+    user_integrations: dict[str, Any] = {}
+    keys_dict: dict[str, str] = {}
     if user_id:
         try:
-            from database.mongodb.repositories.integrations_repository import get_decrypted_integrations
+            from database.mongodb.repositories.integrations_repository import (
+                get_decrypted_integrations,
+            )
             user_integrations = await get_decrypted_integrations(user_id)
         except Exception as exc:
             logger.warning(f"[DAGExecutor] Could not load integrations: {exc}")
         try:
-            from database.mongodb.repositories.brain_repository import get_user_decrypted_keys
+            from database.mongodb.repositories.brain_repository import (
+                get_user_decrypted_keys,
+            )
             user_keys_list = await get_user_decrypted_keys(user_id)
             keys_dict = {
                 k["providerId"]: k["key"]
@@ -488,20 +494,20 @@ async def run_dag_workflow(
     uid_tok = current_user_id.set(user_id or "")
 
     start_ts = time.time()
-    trigger_payload: Dict[str, Any] = {
+    trigger_payload: dict[str, Any] = {
         "trigger_source": trigger_source,
         "prompt": workflow.get("query_prompt") or workflow.get("prompt_source") or "",
         **(payload or {}),
     }
 
-    node_outputs: Dict[str, Dict[str, Any]] = {}
-    node_snapshots: List[Dict[str, Any]] = []
-    executed_steps: List[Dict[str, Any]] = []
-    active_branches: Dict[str, str] = {}
-    skipped_nodes: Set[str] = set()
+    node_outputs: dict[str, dict[str, Any]] = {}
+    node_snapshots: list[dict[str, Any]] = []
+    executed_steps: list[dict[str, Any]] = []
+    active_branches: dict[str, str] = {}
+    skipped_nodes: set[str] = set()
     overall_status = "success"
     last_summary = ""
-    run_error: Optional[str] = None
+    run_error: str | None = None
 
     await emit_workflow_event(wf_id, "run_started", {"trigger_source": trigger_source, "node_count": len(ordered_nodes)})
 
@@ -535,7 +541,7 @@ async def run_dag_workflow(
             # Check branch activation: if node has primary incoming edges, at least one must be active & unskipped
             if primary_inc:
                 any_active_path = False
-                upstream_payloads: List[Dict[str, Any]] = []
+                upstream_payloads: list[dict[str, Any]] = []
                 for edge in primary_inc:
                     src = edge.get("source")
                     if not src or src in skipped_nodes or src not in node_outputs:
@@ -578,8 +584,8 @@ async def run_dag_workflow(
 
             retries = max(0, min(3, int(effective_node.get("retry_count") or 0)))
             node_start = time.time()
-            out_json: Optional[Dict[str, Any]] = None
-            node_err: Optional[str] = None
+            out_json: dict[str, Any] | None = None
+            node_err: str | None = None
 
             for attempt in range(retries + 1):
                 try:
@@ -665,7 +671,7 @@ async def run_dag_workflow(
         "execution_steps": executed_steps,
         "node_snapshots": node_snapshots,
         "duration_ms": total_ms,
-        "executed_at": datetime.now(timezone.utc).isoformat(),
+        "executed_at": datetime.now(UTC).isoformat(),
     }
     await emit_workflow_event(wf_id, "run_completed", {"status": overall_status, "duration_ms": total_ms, "node_snapshots": node_snapshots})
     return log_payload

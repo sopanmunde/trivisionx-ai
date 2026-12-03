@@ -7,7 +7,8 @@ aligned with TriVisionX's LangGraph agents, logic routers, and app integrations.
 import json
 import re
 from collections import deque
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
+
 from core.logger import get_logger
 from schemas.workflow import (
     CredentialRequirement,
@@ -20,7 +21,7 @@ from schemas.workflow import (
 logger = get_logger(__name__)
 
 
-NODE_CATALOG: List[Dict[str, Any]] = [
+NODE_CATALOG: list[dict[str, Any]] = [
     # ── Triggers ──
     {
         "type": "cron_schedule",
@@ -263,10 +264,10 @@ NODE_CATALOG: List[Dict[str, Any]] = [
     },
 ]
 
-CATALOG_BY_TYPE: Dict[str, Dict[str, Any]] = {item["type"]: item for item in NODE_CATALOG}
+CATALOG_BY_TYPE: dict[str, dict[str, Any]] = {item["type"]: item for item in NODE_CATALOG}
 
 
-BLUEPRINT_TEMPLATES: List[Dict[str, Any]] = [
+BLUEPRINT_TEMPLATES: list[dict[str, Any]] = [
     {
         "id": "tpl_pr_audit",
         "title": "Autonomous PR Security & Slack Guardian",
@@ -337,25 +338,25 @@ BLUEPRINT_TEMPLATES: List[Dict[str, Any]] = [
 ]
 
 
-def _layout_dag(nodes: List[WorkflowNode], edges: List[WorkflowEdge]) -> List[WorkflowNode]:
+def _layout_dag(nodes: list[WorkflowNode], edges: list[WorkflowEdge]) -> list[WorkflowNode]:
     """Compute clean non-overlapping topological (x, y) coordinates for canvas rendering."""
     if not nodes:
         return nodes
-    adj: Dict[str, List[str]] = {n.id: [] for n in nodes}
-    indeg: Dict[str, int] = {n.id: 0 for n in nodes}
+    adj: dict[str, list[str]] = {n.id: [] for n in nodes}
+    indeg: dict[str, int] = {n.id: 0 for n in nodes}
     for e in edges:
         if e.source in adj and e.target in indeg and e.source != e.target:
             adj[e.source].append(e.target)
             indeg[e.target] += 1
 
-    depth: Dict[str, int] = {}
+    depth: dict[str, int] = {}
     q = deque([nid for nid, deg in indeg.items() if deg == 0])
     if not q:
         q.append(nodes[0].id)
     for nid in q:
         depth[nid] = 0
 
-    visited: Set[str] = set()
+    visited: set[str] = set()
     while q:
         cur = q.popleft()
         if cur in visited:
@@ -370,7 +371,7 @@ def _layout_dag(nodes: List[WorkflowNode], edges: List[WorkflowEdge]) -> List[Wo
         if n.id not in depth:
             depth[n.id] = idx
 
-    lanes: Dict[int, List[WorkflowNode]] = {}
+    lanes: dict[int, list[WorkflowNode]] = {}
     for n in nodes:
         col = depth[n.id]
         lanes.setdefault(col, []).append(n)
@@ -386,9 +387,9 @@ def _layout_dag(nodes: List[WorkflowNode], edges: List[WorkflowEdge]) -> List[Wo
     return nodes
 
 
-def _build_credential_requirements(nodes: List[WorkflowNode], user_integrations: Dict[str, Any], active_providers: Set[str]) -> List[CredentialRequirement]:
-    reqs: List[CredentialRequirement] = []
-    seen: Set[str] = set()
+def _build_credential_requirements(nodes: list[WorkflowNode], user_integrations: dict[str, Any], active_providers: set[str]) -> list[CredentialRequirement]:
+    reqs: list[CredentialRequirement] = []
+    seen: set[str] = set()
 
     for n in nodes:
         ntype = n.type
@@ -421,7 +422,7 @@ def _build_credential_requirements(nodes: List[WorkflowNode], user_integrations:
     return reqs
 
 
-def _heuristic_compile(prompt: str, provider: str) -> Dict[str, Any]:
+def _heuristic_compile(prompt: str, provider: str) -> dict[str, Any]:
     """Deterministic NLP fallback compiler ensuring every prompt compiles cleanly even offline."""
     p = prompt.lower()
 
@@ -489,8 +490,8 @@ def _heuristic_compile(prompt: str, provider: str) -> Dict[str, Any]:
             "description": "Triggers on incoming email payloads.",
         }
 
-    nodes: List[Dict[str, Any]] = [trigger_node]
-    edges: List[Dict[str, Any]] = []
+    nodes: list[dict[str, Any]] = [trigger_node]
+    edges: list[dict[str, Any]] = []
     last_id = "trigger_1"
     idx = 2
 
@@ -575,7 +576,7 @@ def _heuristic_compile(prompt: str, provider: str) -> Dict[str, Any]:
         branch_parent = cond_id
 
     # 6. Action / Delivery Integrations mentioned in prompt
-    destinations: List[Tuple[str, str, Dict[str, Any]]] = []
+    destinations: list[tuple[str, str, dict[str, Any]]] = []
     if "slack" in p:
         destinations.append(("slack_webhook", "Post to Slack", {"channel": "#automation-alerts", "title": "{{ $json.title }}", "message": f"{{{{ $node[\"{ai_id}\"].json.summary }}}}"}))
     if "teams" in p:
@@ -637,7 +638,7 @@ def _heuristic_compile(prompt: str, provider: str) -> Dict[str, Any]:
     }
 
 
-def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
+def _extract_json_block(text: str) -> dict[str, Any] | None:
     raw = (text or "").strip()
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, flags=re.DOTALL)
     candidate = fence.group(1) if fence else raw
@@ -655,10 +656,10 @@ def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
 async def compile_prompt_to_workflow(
     prompt: str,
     provider: str = "google",
-    model: Optional[str] = None,
-    user_integrations: Optional[Dict[str, Any]] = None,
-    active_providers: Optional[Set[str]] = None,
-    user_keys: Optional[Dict[str, str]] = None,
+    model: str | None = None,
+    user_integrations: dict[str, Any] | None = None,
+    active_providers: set[str] | None = None,
+    user_keys: dict[str, str] | None = None,
 ) -> WorkflowCompileResponse:
     """
     Compiles one natural-language prompt into an executable TriVisionX DAG.
@@ -666,7 +667,7 @@ async def compile_prompt_to_workflow(
     """
     user_integrations = user_integrations or {}
     active_providers = active_providers or set()
-    compiled_dict: Optional[Dict[str, Any]] = None
+    compiled_dict: dict[str, Any] | None = None
     notes_suffix = ""
 
     catalog_summary = ", ".join(f"{n['type']} ({n['category']})" for n in NODE_CATALOG)
@@ -689,8 +690,9 @@ async def compile_prompt_to_workflow(
     )
 
     try:
-        from core.llm_factory import get_llm, current_user_keys
         from langchain_core.messages import HumanMessage, SystemMessage
+
+        from core.llm_factory import current_user_keys, get_llm
 
         token = current_user_keys.set(user_keys or {})
         try:
@@ -712,8 +714,8 @@ async def compile_prompt_to_workflow(
 
     # Sanitize & coerce nodes/edges into typed Pydantic models
     raw_nodes = compiled_dict.get("nodes", [])
-    clean_nodes: List[WorkflowNode] = []
-    valid_ids: Set[str] = set()
+    clean_nodes: list[WorkflowNode] = []
+    valid_ids: set[str] = set()
 
     for i, rn in enumerate(raw_nodes[:14]):
         if not isinstance(rn, dict):
@@ -735,7 +737,7 @@ async def compile_prompt_to_workflow(
         ))
 
     raw_edges = compiled_dict.get("edges", [])
-    clean_edges: List[WorkflowEdge] = []
+    clean_edges: list[WorkflowEdge] = []
     for i, re_edge in enumerate(raw_edges):
         if not isinstance(re_edge, dict):
             continue

@@ -1,18 +1,16 @@
 """Tests for brain routes, repository functions, telemetry tracking, and Pydantic validation."""
-import pytest
 from unittest.mock import AsyncMock, patch
+
+import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
-from core.security import get_current_user
 from api.routes.brain_routes import (
-    router,
-    ProviderUpdateModel,
     ApiKeyCreateModel,
-    ApiKeyUpdateModel,
+    ProviderUpdateModel,
     TelemetryLogModel,
+    router,
 )
-
+from core.security import get_current_user
 
 app = FastAPI()
 app.include_router(router, prefix="/api/brain")
@@ -66,7 +64,9 @@ async def test_telemetry_repository_logging():
         mock_collection = AsyncMock()
         mock_db.return_value = {"telemetry_logs": mock_collection, "llm_providers": mock_collection}
 
-        from database.mongodb.repositories.brain_repository import log_telemetry_event_db
+        from database.mongodb.repositories.brain_repository import (
+            log_telemetry_event_db,
+        )
 
         result = await log_telemetry_event_db(
             user_id="test_user_123",

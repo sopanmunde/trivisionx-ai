@@ -22,21 +22,21 @@ _src_dir = str(Path(__file__).resolve().parent)
 if _src_dir not in sys.path:
     sys.path.insert(0, _src_dir)
 
-print("Importing main.py... Fastapi")
-import time
 import asyncio
+import time
 from contextlib import asynccontextmanager
 from typing import Any, cast
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from starlette.types import ASGIApp, Receive, Scope, Send
-from starlette.responses import Response
-
-from middleware.fastapi_compression import CompressionMiddleware
-from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from starlette.responses import Response
+from starlette.types import ASGIApp, Receive, Scope, Send
+
 from core.limiter import limiter
+from middleware.fastapi_compression import CompressionMiddleware
 
 in_flight_requests = 0
 shutdown_started = False
@@ -51,7 +51,7 @@ class GracefulShutdownMiddleware:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         global in_flight_requests, shutdown_started
-        
+
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -74,46 +74,45 @@ async def drain_inflight_requests(timeout: float):
     """
     global shutdown_started, in_flight_requests
     shutdown_started = True
-    
+
     logger = get_logger("main.shutdown")
     logger.info(f"Draining in-flight requests. Currently active: {in_flight_requests}")
     start_time = time.time()
-    
+
     while in_flight_requests > 0:
         elapsed = time.time() - start_time
         if elapsed >= timeout:
             logger.warning(f"Timeout reached. Force-closing remaining {in_flight_requests} requests.")
             break
         await asyncio.sleep(0.1)
-        
+
     logger.info("In-flight requests successfully drained.")
 
 
+from api.conversations import router as conversations_router
+from api.routes.audio_routes import router as audio_router
+from api.routes.audit_routes import router as audit_router
+from api.routes.auth_routes import router as auth_router
+from api.routes.brain_routes import router as brain_router
+from api.routes.chat_routes import router as chat_router
+from api.routes.contact_routes import router as contact_router
+from api.routes.email_routes import router as email_router
+from api.routes.event_routes import router as event_router
+from api.routes.github_auth import router as github_auth_router
+from api.routes.google_auth import router as google_auth_router
+from api.routes.health_routes import router as health_router
+from api.routes.integrations_routes import router as integrations_router
+from api.routes.models_routes import router as models_router
+from api.routes.notes_routes import router as notes_router
+from api.routes.report_routes import router as report_router
+from api.routes.task_routes import router as task_router
+from api.routes.tools_routes import router as tools_router
+from api.routes.upload_routes import router as upload_router
+from api.routes.workflow_routes import router as workflow_router
 from core.config import settings
 from core.logger import get_logger
 from database.mongodb.indexes import create_indexes
 from middleware.request_logger import RequestLoggerMiddleware
-
-from api.routes.auth_routes import router as auth_router
-from api.routes.google_auth import router as google_auth_router
-from api.routes.github_auth import router as github_auth_router
-from api.routes.chat_routes import router as chat_router
-from api.routes.upload_routes import router as upload_router
-from api.routes.report_routes import router as report_router
-from api.routes.contact_routes import router as contact_router
-from api.routes.health_routes import router as health_router
-from api.routes.models_routes import router as models_router
-from api.conversations import router as conversations_router
-from api.routes.task_routes import router as task_router
-from api.routes.event_routes import router as event_router
-from api.routes.email_routes import router as email_router
-from api.routes.brain_routes import router as brain_router
-from api.routes.notes_routes import router as notes_router
-from api.routes.integrations_routes import router as integrations_router
-from api.routes.audio_routes import router as audio_router
-from api.routes.audit_routes import router as audit_router
-from api.routes.workflow_routes import router as workflow_router
-from api.routes.tools_routes import router as tools_router
 
 logger = get_logger(__name__)
 
@@ -157,7 +156,7 @@ async def lifespan(app: FastAPI):
         logger.warning(f"Redis check failed (non-fatal): {e}")
 
     try:
-        from services.workflow_scheduler import start_scheduler, shutdown_scheduler
+        from services.workflow_scheduler import shutdown_scheduler, start_scheduler
         await start_scheduler()
     except Exception as e:
         logger.warning(f"Workflow scheduler initialization failed (non-fatal): {e}")
@@ -184,7 +183,7 @@ async def lifespan(app: FastAPI):
         await shutdown_scheduler()
     except Exception as e:
         logger.warning(f"Failed to shutdown workflow scheduler: {e}")
-    
+
     try:
         from services.chat_service import signal_sse_shutdown
         await signal_sse_shutdown()

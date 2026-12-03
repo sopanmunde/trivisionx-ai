@@ -7,12 +7,12 @@ Generates a full markdown research report from Pinecone-retrieved context.
 Uses the 5-section report structure:
   Executive Summary → Key Findings → Detailed Analysis → Conclusions → References
 """
-from typing import List, Dict, Optional
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
+
 from agents.langgraph.nodes.utils import extract_text
-from rag.retrieval.citation_retriever import retrieve_with_citations
-from rag.pipelines.rag_pipeline import build_context_string
 from core.logger import get_logger
+from rag.pipelines.rag_pipeline import build_context_string
+from rag.retrieval.citation_retriever import retrieve_with_citations
 
 logger = get_logger(__name__)
 
@@ -26,7 +26,7 @@ Required report structure (use these exact markdown headers):
 # {query}
 
 ## Executive Summary
-(2–3 sentence high-level overview of what the documents reveal)
+(2-3 sentence high-level overview of what the documents reveal)
 
 ## Key Findings
 (Bulleted list of the most important insights, each cited with [Source: file, Page X])
@@ -57,9 +57,9 @@ async def generate_report(
     query: str,
     llm,
     top_k: int = 10,
-    user_filter: Optional[Dict] = None,
-    namespace: Optional[str] = None,
-) -> Dict:
+    user_filter: dict | None = None,
+    namespace: str | None = None,
+) -> dict:
     """
     Generate a full structured research report from Pinecone-retrieved context.
 

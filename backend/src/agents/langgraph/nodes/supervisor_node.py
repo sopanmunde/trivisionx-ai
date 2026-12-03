@@ -11,12 +11,13 @@ Output:
 
 Uses structured LLM output with fallback provider chain.
 """
-from typing import Dict, Any
-from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
-from pydantic import BaseModel, Field
 from typing import Literal
+
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from pydantic import BaseModel, Field
+
 from agents.langgraph.state import AgentState
-from core.llm_factory import get_llm, get_fallback_providers
+from core.llm_factory import get_fallback_providers, get_llm
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -107,7 +108,7 @@ async def supervisor_node(state: AgentState) -> dict:
             "tripconstraint": "greeting",
             "reasoning": "Simple greeting detected — routing to summary for a quick response.",
         }
-        logger.info(f"[Supervisor] Fast-path greeting → summary")
+        logger.info("[Supervisor] Fast-path greeting → summary")
         return {
             "workflow_type": "summary",
             "supervisor_decision": decision,

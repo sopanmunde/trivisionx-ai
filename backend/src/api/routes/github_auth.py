@@ -8,7 +8,7 @@ Flow:
 import asyncio
 import os
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, status
@@ -28,7 +28,7 @@ logger = get_logger(__name__)
 router = APIRouter()
 
 GITHUB_AUTH_URL = "https://github.com/login/oauth/authorize"
-GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
+GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"  # noqa: S105
 GITHUB_USER_URL = "https://api.github.com/user"
 GITHUB_EMAILS_URL = "https://api.github.com/user/emails"
 
@@ -91,7 +91,7 @@ async def github_login(request: Request):
         )
 
     redirect_uri = _resolve_redirect_uri(request)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     nonce = os.urandom(16).hex()
 
     await _db()[COLLECTION_OAUTH_STATES].insert_one({
@@ -252,7 +252,7 @@ async def github_callback(request: Request, payload: OAuthCallbackRequest):
     if not existing_user:
         existing_user = await _users().find_one({"email": email})
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if existing_user:
         if existing_user.get("github_id") and github_id and existing_user["github_id"] != github_id:
             raise HTTPException(

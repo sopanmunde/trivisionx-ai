@@ -13,11 +13,11 @@ Tools:
   3. list_workspace_directory — list files and folders at a path
   4. apply_git_diff          — apply a unified diff patch to a workspace file
 """
-import os
 import re
-import difflib
 from pathlib import Path
+
 from langchain_core.tools import tool
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -193,7 +193,6 @@ def _build_tree(directory: Path, lines: list, prefix: str, root: Path, depth: in
         for i, entry in enumerate(entries):
             is_last = (i == len(entries) - 1)
             connector = "└── " if is_last else "├── "
-            rel = entry.relative_to(root)
             if entry.is_dir():
                 lines.append(f"{prefix}{connector}{entry.name}/")
                 extension = "    " if is_last else "│   "
@@ -240,14 +239,7 @@ def apply_git_diff(path: str, diff: str) -> str:
     try:
         original = resolved.read_text(encoding="utf-8")
         original_lines = original.splitlines(keepends=True)
-
-        # Parse and apply simple unified diff
-        result_lines = list(original_lines)
         diff_lines = diff.splitlines()
-
-        added = 0
-        removed = 0
-        i = 0
 
         # Try Python's patch approach: find context lines and apply hunks
         patched, n_added, n_removed = _apply_unified_diff(original_lines, diff_lines)

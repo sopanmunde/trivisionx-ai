@@ -1,9 +1,11 @@
 """MongoDB connection — Motor async client singleton."""
 import urllib.parse
 from functools import lru_cache
-from typing import Any, Dict
+from typing import Any
+
 import certifi
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -63,7 +65,7 @@ def get_mongo_client() -> AsyncIOMotorClient:
     _configure_srv_dns_if_needed(uri)
     logger.info(f"Connecting to MongoDB: {_redact_mongo_uri(uri)}")
 
-    kwargs: Dict[str, Any] = {
+    kwargs: dict[str, Any] = {
         "serverSelectionTimeoutMS": 5000,
         "connectTimeoutMS": 5000,
         "socketTimeoutMS": 10000,

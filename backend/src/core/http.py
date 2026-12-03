@@ -1,9 +1,9 @@
 import asyncio
-from typing import Optional
+
 import httpx
 
-_client: Optional[httpx.AsyncClient] = None
-_client_loop: Optional[asyncio.AbstractEventLoop] = None
+_client: httpx.AsyncClient | None = None
+_client_loop: asyncio.AbstractEventLoop | None = None
 
 
 def get_http_client() -> httpx.AsyncClient:

@@ -1,27 +1,34 @@
 """Task routes — API endpoints to manage tasks in MongoDB and export to external tools."""
 import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
-from typing import Dict, List
-from core.security import get_current_user
-from core.limiter import limiter
+
 from core.constants import RATE_LIMIT_DEFAULT
-from database.mongodb.repositories.task_repository import (
-    get_user_tasks,
-    create_task,
-    update_task_db,
-    delete_task_metadata,
-)
-from database.mongodb.repositories.integrations_repository import get_decrypted_integrations
-from services.third_party_integrations import create_jira_issue
-from services.export_service import generate_xlsx_report, generate_pdf_report, generate_docx_report
+from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
+from database.mongodb.repositories.integrations_repository import (
+    get_decrypted_integrations,
+)
+from database.mongodb.repositories.task_repository import (
+    create_task,
+    delete_task_metadata,
+    get_user_tasks,
+    update_task_db,
+)
+from services.export_service import (
+    generate_docx_report,
+    generate_pdf_report,
+    generate_xlsx_report,
+)
+from services.third_party_integrations import create_jira_issue
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
-@router.get("", response_model=List[Dict])
+@router.get("", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_tasks(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all tasks for the current user."""
@@ -29,20 +36,20 @@ async def list_tasks(request: Request, current_user=Depends(get_current_user)):
     return await get_user_tasks(user_id)
 
 
-@router.post("", response_model=Dict)
+@router.post("", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def add_task(request: Request, task_data: Dict, current_user=Depends(get_current_user)):
+async def add_task(request: Request, task_data: dict, current_user=Depends(get_current_user)):
     """Create a new task in the database."""
     user_id = str(current_user["_id"])
     return await create_task(user_id, task_data)
 
 
-@router.put("/{task_id}", response_model=Dict)
+@router.put("/{task_id}", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def edit_task(
     request: Request,
     task_id: str,
-    task_update: Dict,
+    task_update: dict,
     current_user=Depends(get_current_user),
 ):
     """Update properties of an existing task."""
@@ -169,7 +176,7 @@ async def export_task_to_jira(
     """Create a Jira ticket from a task item using configured Jira integration."""
     user_id = str(current_user["_id"])
     tasks = await get_user_tasks(user_id)
-    
+
     task_item = next((t for t in tasks if t.get("id") == task_id or str(t.get("_id")) == task_id), None)
     if not task_item:
         raise HTTPException(status_code=404, detail="Task item not found")

@@ -5,24 +5,27 @@ Orchestrates scheduled cron agent pipelines and event-driven automation triggers
 """
 import asyncio
 import time
-from datetime import datetime, timezone
-from typing import Optional, Dict, Any, List
+from datetime import UTC, datetime
+from typing import Any
+
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+
+from core.logger import get_logger
 from database.mongodb.repositories.workflow_repository import (
-    get_active_scheduled_workflows,
     get_active_event_workflows,
+    get_active_scheduled_workflows,
     get_workflow_by_id,
     record_workflow_log,
 )
-from core.logger import get_logger
 
 logger = get_logger(__name__)
 
-_scheduler: Optional[AsyncIOScheduler] = None
+_scheduler: AsyncIOScheduler | None = None
+_background_tasks: set[asyncio.Task[Any]] = set()
 
 
-async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", payload: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", payload: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """
     Executes a single workflow automation pipeline.
     If the workflow contains a DAG graph (`nodes`), executes the topological DAG engine;
@@ -57,10 +60,12 @@ async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", p
 
     try:
         from agents.langgraph.graph import get_graph
-        from core.llm_factory import current_user_keys, current_user_id
-        from database.mongodb.repositories.brain_repository import get_user_decrypted_keys
+        from core.llm_factory import current_user_id, current_user_keys
+        from database.mongodb.repositories.brain_repository import (
+            get_user_decrypted_keys,
+        )
 
-        keys_dict: Dict[str, str] = {}
+        keys_dict: dict[str, str] = {}
         if user_id:
             try:
                 user_keys_list = await get_user_decrypted_keys(user_id)
@@ -167,7 +172,7 @@ async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", p
             "output_summary": output_text[:500] if output_text else "Execution completed successfully.",
             "execution_steps": node_steps,
             "duration_ms": duration_ms,
-            "executed_at": datetime.now(timezone.utc).isoformat(),
+            "executed_at": datetime.now(UTC).isoformat(),
         }
         log_id = await record_workflow_log(log_data)
         log_data["id"] = log_id
@@ -187,14 +192,14 @@ async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", p
             "error": str(e),
             "execution_steps": [],
             "duration_ms": duration_ms,
-            "executed_at": datetime.now(timezone.utc).isoformat(),
+            "executed_at": datetime.now(UTC).isoformat(),
         }
         log_id = await record_workflow_log(log_data)
         log_data["id"] = log_id
         return log_data
 
 
-async def trigger_event_workflows(event_type: str, user_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None):
+async def trigger_event_workflows(event_type: str, user_id: str | None = None, payload: dict[str, Any] | None = None):
     """
     Event Hook: Finds and triggers all active event-based workflows for a user.
     """
@@ -205,12 +210,14 @@ async def trigger_event_workflows(event_type: str, user_id: Optional[str] = None
 
         logger.info(f"[Workflow Engine] Event '{event_type}' triggered {len(workflows)} automated workflows.")
         for wf in workflows:
-            asyncio.create_task(execute_workflow_job(wf["id"], trigger_source=f"event:{event_type}", payload=payload))
+            task = asyncio.create_task(execute_workflow_job(wf["id"], trigger_source=f"event:{event_type}", payload=payload))
+            _background_tasks.add(task)
+            task.add_done_callback(_background_tasks.discard)
     except Exception as e:
         logger.error(f"[Workflow Engine] Error dispatching event workflows for {event_type}: {e}")
 
 
-def sync_schedule_workflow(workflow: Dict[str, Any]):
+def sync_schedule_workflow(workflow: dict[str, Any]):
     """
     Schedules or reschedules a single cron workflow in APScheduler.
     """

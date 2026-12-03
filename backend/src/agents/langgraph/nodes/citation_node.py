@@ -4,9 +4,10 @@ src/agents/langgraph/nodes/citation_node.py — Citation Agent
 De-duplicates citations by doc_id, applies dynamic confidence scoring,
 and ensures consistent citation structure for the frontend.
 """
-from typing import List
-from pydantic import BaseModel, Field
+
 from langchain_core.messages import SystemMessage
+from pydantic import BaseModel, Field
+
 from agents.langgraph.state import AgentState
 from core.logger import get_logger
 
@@ -14,7 +15,7 @@ logger = get_logger(__name__)
 
 
 class CitationRelevanceScorer(BaseModel):
-    relevance_scores: List[float] = Field(
+    relevance_scores: list[float] = Field(
         description="Relevance scores between 0.0 and 1.0 for each of the provided snippet chunks, in the exact same order."
     )
 
@@ -32,8 +33,8 @@ def compute_keyword_similarity(query: str, snippet: str) -> float:
 
 
 async def evaluate_citations_relevance(
-    query: str, snippets: List[str], provider: str, model_name: str
-) -> List[float]:
+    query: str, snippets: list[str], provider: str, model_name: str
+) -> list[float]:
     """Score the relevance of retrieved document snippets to the user query using the LLM or a fallback scorer."""
     if not snippets:
         return []
@@ -67,10 +68,7 @@ async def evaluate_citations_relevance(
         )
 
     # Fallback: token matching
-    scores = []
-    for snip in snippets:
-        scores.append(compute_keyword_similarity(query, snip))
-    return scores
+    return [compute_keyword_similarity(query, snip) for snip in snippets]
 
 
 async def citation_node(state: AgentState) -> dict:

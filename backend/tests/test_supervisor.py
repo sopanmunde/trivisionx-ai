@@ -4,10 +4,11 @@ backend/tests/test_supervisor.py — Unit tests for Supervisor Agent
 Tests for supervisor_node decision structure, fast-path greeting handling,
 file attachment handling, and LLM output parsing.
 """
-import pytest
-import sys
 import os
-from unittest.mock import AsyncMock, patch, MagicMock
+import sys
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -47,7 +48,10 @@ async def test_supervisor_fast_path_greeting():
 
 @pytest.mark.asyncio
 async def test_supervisor_node_classification():
-    from agents.langgraph.nodes.supervisor_node import supervisor_node, SupervisorDecision
+    from agents.langgraph.nodes.supervisor_node import (
+        SupervisorDecision,
+        supervisor_node,
+    )
 
     state = {
         "query": "Write a Python script to filter JSON data",

@@ -1,9 +1,16 @@
 import re
-from typing import Any, Optional
-from bson import ObjectId
-from pydantic import BaseModel, EmailStr, Field, GetCoreSchemaHandler, model_validator, field_validator
-from pydantic_core import core_schema
+from typing import Any
 
+from bson import ObjectId
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    GetCoreSchemaHandler,
+    field_validator,
+    model_validator,
+)
+from pydantic_core import core_schema
 
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_LENGTH = 128
@@ -31,6 +38,8 @@ def validate_password_strength(password: str) -> str:
 
 
 class PyObjectId(str):
+    __slots__ = ()
+
     @classmethod
     def __get_pydantic_core_schema__(
         cls, _source_type: Any, _handler: GetCoreSchemaHandler
@@ -91,16 +100,16 @@ _SAFE_RASTER_DATA_URI_RE = re.compile(
 
 
 class UserUpdate(BaseModel):
-    first_name: Optional[str] = Field(None, max_length=64)
-    last_name: Optional[str] = Field(None, max_length=64)
-    username: Optional[str] = Field(None, min_length=1, max_length=64)
-    bio: Optional[str] = Field(None, max_length=500)
-    timezone: Optional[str] = Field(None, max_length=64)
-    avatar_url: Optional[str] = Field(None, max_length=350_000)
+    first_name: str | None = Field(None, max_length=64)
+    last_name: str | None = Field(None, max_length=64)
+    username: str | None = Field(None, min_length=1, max_length=64)
+    bio: str | None = Field(None, max_length=500)
+    timezone: str | None = Field(None, max_length=64)
+    avatar_url: str | None = Field(None, max_length=350_000)
 
     @field_validator("avatar_url")
     @classmethod
-    def validate_avatar_url(cls, v: Optional[str]) -> Optional[str]:
+    def validate_avatar_url(cls, v: str | None) -> str | None:
         if v is None:
             return None
         cleaned = v.strip()
@@ -124,4 +133,4 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    email: Optional[str] = None
+    email: str | None = None

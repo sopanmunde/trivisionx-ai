@@ -2,15 +2,16 @@
 import asyncio
 import os
 import tempfile
-from typing import List
+
 from langchain_community.document_loaders import Docx2txtLoader
 from langchain_core.documents import Document
+
 from core.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-async def load_docx(file_bytes: bytes, filename: str) -> List[Document]:
+async def load_docx(file_bytes: bytes, filename: str) -> list[Document]:
     """
     Load and parse a DOCX file from bytes.
     Returns a list of LangChain Documents.

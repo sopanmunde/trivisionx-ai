@@ -1,10 +1,11 @@
 """Contextual retriever — uses LangChain ContextualCompressionRetriever to reduce noise."""
-from typing import List, Optional, Dict
+
 from langchain_classic.retrievers import ContextualCompressionRetriever
 from langchain_classic.retrievers.document_compressors import LLMChainExtractor
 from langchain_core.documents import Document
-from rag.vectorstores.pinecone_store import get_mmr_retriever
+
 from core.logger import get_logger
+from rag.vectorstores.pinecone_store import get_mmr_retriever
 
 logger = get_logger(__name__)
 
@@ -12,7 +13,7 @@ logger = get_logger(__name__)
 def get_contextual_retriever(
     llm,
     top_k: int = 6,
-    filter: Optional[Dict] = None,
+    filter: dict | None = None,
 ) -> ContextualCompressionRetriever:
     """
     Builds a contextual compression retriever that:
@@ -31,8 +32,8 @@ def contextual_search(
     query: str,
     llm,
     top_k: int = 6,
-    filter: Optional[Dict] = None,
-) -> List[Document]:
+    filter: dict | None = None,
+) -> list[Document]:
     """Run contextual compression retrieval for a query."""
     retriever = get_contextual_retriever(llm=llm, top_k=top_k, filter=filter)
     docs = retriever.invoke(query)

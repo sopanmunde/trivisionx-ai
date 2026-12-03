@@ -1,22 +1,23 @@
 """Email routes — REST API endpoints for emails management in MongoDB."""
+
 from fastapi import APIRouter, Depends, HTTPException, Request
-from typing import Dict, List
-from core.security import get_current_user
-from core.limiter import limiter
+
 from core.constants import RATE_LIMIT_DEFAULT
-from database.mongodb.repositories.email_repository import (
-    get_user_emails,
-    create_email,
-    update_email_db,
-    delete_email_metadata,
-)
+from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
+from database.mongodb.repositories.email_repository import (
+    create_email,
+    delete_email_metadata,
+    get_user_emails,
+    update_email_db,
+)
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
-@router.get("", response_model=List[Dict])
+@router.get("", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_emails(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all emails for the active user."""
@@ -24,9 +25,9 @@ async def list_emails(request: Request, current_user=Depends(get_current_user)):
     return await get_user_emails(user_id)
 
 
-@router.post("", response_model=Dict)
+@router.post("", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def add_email(request: Request, email_data: Dict, current_user=Depends(get_current_user)):
+async def add_email(request: Request, email_data: dict, current_user=Depends(get_current_user)):
     """Send or compose a new email."""
     user_id = str(current_user["_id"])
     folder = email_data.get("folder", "sent")
@@ -56,9 +57,9 @@ async def add_email(request: Request, email_data: Dict, current_user=Depends(get
     return result
 
 
-@router.put("/{email_id}", response_model=Dict)
+@router.put("/{email_id}", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def update_email(request: Request, email_id: str, updates: Dict, current_user=Depends(get_current_user)):
+async def update_email(request: Request, email_id: str, updates: dict, current_user=Depends(get_current_user)):
     """Update email properties (folder, favorite status, unread flag)."""
     user_id = str(current_user["_id"])
     result = await update_email_db(user_id, email_id, updates)

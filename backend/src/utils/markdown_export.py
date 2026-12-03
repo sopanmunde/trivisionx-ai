@@ -1,26 +1,24 @@
 """Markdown export utility — formats reports for download."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def build_markdown_report(
     query: str,
     report_text: str,
     citations: list,
-    generated_at: str = None,
+    generated_at: str | None = None,
 ) -> str:
     """
     Wrap a report in a full markdown document suitable for download.
     """
-    ts = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    header = f"""# AI Research Report
-
-**Query:** {query}  
-**Generated:** {ts}  
-**Platform:** TriVisionX AI
-
----
-
-"""
+    ts = generated_at or datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    header = (
+        "# AI Research Report\n\n"
+        f"**Query:** {query}  \n"
+        f"**Generated:** {ts}  \n"
+        "**Platform:** TriVisionX AI\n\n"
+        "---\n\n"
+    )
     body = report_text
 
     if citations:

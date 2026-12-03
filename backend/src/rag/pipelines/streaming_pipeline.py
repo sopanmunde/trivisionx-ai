@@ -1,11 +1,12 @@
 """Async streaming RAG pipeline — yields tokens via async generator."""
-from typing import AsyncGenerator, List, Dict, Optional
-from langchain_core.documents import Document
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from collections.abc import AsyncGenerator
+
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
 from agents.langgraph.nodes.utils import extract_text
-from rag.retrieval.citation_retriever import retrieve_with_citations
-from rag.pipelines.rag_pipeline import build_context_string, RAG_SYSTEM_PROMPT
 from core.logger import get_logger
+from rag.pipelines.rag_pipeline import RAG_SYSTEM_PROMPT, build_context_string
+from rag.retrieval.citation_retriever import retrieve_with_citations
 
 logger = get_logger(__name__)
 
@@ -14,9 +15,9 @@ async def stream_rag_response(
     query: str,
     llm,
     top_k: int = 6,
-    history: Optional[List[Dict]] = None,
-    user_filter: Optional[Dict] = None,
-) -> AsyncGenerator[Dict, None]:
+    history: list[dict] | None = None,
+    user_filter: dict | None = None,
+) -> AsyncGenerator[dict, None]:
     """
     Streaming RAG pipeline.
     Yields:

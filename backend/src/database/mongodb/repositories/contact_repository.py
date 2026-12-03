@@ -1,7 +1,9 @@
-from datetime import datetime, timezone
-from database.mongodb.connection import get_database
+from datetime import UTC, datetime
+
 from core.constants import COLLECTION_CONTACTS
+from database.mongodb.connection import get_database
 from schemas.contact import ContactCreate
+
 
 def _db():
     return get_database()
@@ -13,6 +15,6 @@ async def save_contact_message(contact: ContactCreate) -> str:
         "email": contact.email,
         "subject": contact.subject,
         "message": contact.message,
-        "created_at": datetime.now(timezone.utc),
+        "created_at": datetime.now(UTC),
     })
     return str(result.inserted_id)

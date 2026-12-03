@@ -4,13 +4,13 @@ src/agents/langgraph/nodes/retriever_node.py — Retrieval Agent
 Implements MMR-based retrieval from Pinecone vector store.
 All results are user-scoped via metadata filtering.
 """
-from typing import List, Dict
 import time
+
 from agents.langgraph.state import AgentState
-from rag.vectorstores.pinecone_store import get_mmr_retriever, user_namespace
-from rag.retrieval.citation_retriever import format_citation
 from core.constants import DEFAULT_TOP_K
 from core.logger import get_logger
+from rag.retrieval.citation_retriever import format_citation
+from rag.vectorstores.pinecone_store import get_mmr_retriever, user_namespace
 
 logger = get_logger(__name__)
 
@@ -55,8 +55,8 @@ async def retriever_node(state: AgentState) -> dict:
         if ns else None
     )
 
-    all_docs: List[Dict] = []
-    all_citations: List[Dict] = []
+    all_docs: list[dict] = []
+    all_citations: list[dict] = []
     seen_doc_ids: set = set()
 
     import asyncio
@@ -68,7 +68,7 @@ async def retriever_node(state: AgentState) -> dict:
             if not docs and legacy_retriever is not None:
                 docs = await asyncio.wait_for(legacy_retriever.ainvoke(sq), timeout=15.0)
             return docs
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning(f"[Retrieval] Timeout: '{sq[:60]}'")
             return []
         except Exception as e:
@@ -80,13 +80,13 @@ async def retriever_node(state: AgentState) -> dict:
     vector_latency_ms = round((time.monotonic() - t_ret_start) * 1000, 1)
 
     for docs in results:
-        for i, doc in enumerate(docs):
+        for doc in docs:
             raw = (
                 doc.metadata.get("filename", "")
                 + str(doc.metadata.get("chunk_index", ""))
                 + doc.page_content[:100]
             )
-            doc_id = hashlib.sha1(raw.encode()).hexdigest()[:12]
+            doc_id = hashlib.sha1(raw.encode(), usedforsecurity=False).hexdigest()[:12]
 
             if doc_id in seen_doc_ids:
                 continue

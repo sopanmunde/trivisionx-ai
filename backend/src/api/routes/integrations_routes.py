@@ -1,20 +1,22 @@
 """Integrations routes — API endpoints to manage user integration configurations."""
-from fastapi import APIRouter, Depends, HTTPException, Request
-from typing import Dict, Any
-from core.security import get_current_user
-from core.limiter import limiter
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request
+
 from core.constants import RATE_LIMIT_DEFAULT
+from core.limiter import limiter
+from core.logger import get_logger
+from core.security import get_current_user
 from database.mongodb.repositories.integrations_repository import (
     get_integrations,
     update_integrations,
 )
-from core.logger import get_logger
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
-@router.get("", response_model=Dict[str, Any])
+@router.get("", response_model=dict[str, Any])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_integrations(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all integration settings for the current user."""
@@ -22,11 +24,11 @@ async def list_integrations(request: Request, current_user=Depends(get_current_u
     return await get_integrations(user_id)
 
 
-@router.put("", response_model=Dict[str, Any])
+@router.put("", response_model=dict[str, Any])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def modify_integrations(
     request: Request,
-    data: Dict[str, Any],
+    data: dict[str, Any],
     current_user=Depends(get_current_user),
 ):
     """Update user integration settings."""

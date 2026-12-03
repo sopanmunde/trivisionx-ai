@@ -46,7 +46,7 @@ async def report_node(state: AgentState) -> dict:
         final_output += f"\n\n{analysis_results}\n"
         viz_data = state.get("visualization_data", {})
         if viz_data:
-            final_output += f"\n\n**Visualization data available.**\n"
+            final_output += "\n\n**Visualization data available.**\n"
 
     elif citations:
         final_output += "\n\n---\n\n## 📚 References\n\n"

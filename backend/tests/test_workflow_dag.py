@@ -2,12 +2,11 @@
 tests/test_workflow_dag.py — Unit tests for Expression Resolver, Compiler & DAG Executor
 =======================================================================================
 """
-import asyncio
 import pytest
 
-from services.expression_resolver import resolve_value, evaluate_condition
-from services.workflow_compiler import compile_prompt_to_workflow
 from services.dag_executor import run_dag_workflow
+from services.expression_resolver import evaluate_condition, resolve_value
+from services.workflow_compiler import compile_prompt_to_workflow
 
 
 def test_expression_resolver_basic_and_node_lookup():

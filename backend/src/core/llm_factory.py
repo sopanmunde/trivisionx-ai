@@ -4,15 +4,15 @@ src/core/llm_factory.py — Multi-LLM Provider Factory
 Returns the appropriate LangChain chat model based on provider string.
 Supports: openai, anthropic, google, groq, mistral, cohere, ollama, lmstudio, vllm, custom
 """
-from contextvars import ContextVar
-from typing import Optional
 import asyncio
 import threading
 import time
 import weakref
+from contextvars import ContextVar
 
 from langchain_core.callbacks import AsyncCallbackHandler
 from langchain_core.language_models.chat_models import BaseChatModel
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -33,7 +33,7 @@ PROVIDER_MODEL_MAP = {
     "custom":     ("", ""),
 }
 
-current_user_keys: ContextVar[dict] = ContextVar("current_user_keys", default={})
+current_user_keys: ContextVar[dict | None] = ContextVar("current_user_keys", default=None)
 current_user_id: ContextVar[str] = ContextVar("current_user_id", default="")
 
 
@@ -93,7 +93,7 @@ def get_llm(
     model_name: str = "",
     temperature: float = 0.2,
     streaming: bool = True,
-    api_key: Optional[str] = None,
+    api_key: str | None = None,
 ) -> BaseChatModel:
     """
     Factory: returns a LangChain chat model for the given provider.
@@ -117,7 +117,7 @@ def get_llm(
     provider = _resolve_provider(raw_provider, model)
 
     if not api_key:
-        keys_dict = current_user_keys.get()
+        keys_dict = current_user_keys.get() or {}
         if keys_dict and provider in keys_dict:
             api_key = keys_dict[provider]
 
@@ -173,7 +173,7 @@ def _resolve_provider(provider: str, model: str) -> str:
     return settings.DEFAULT_LLM_PROVIDER
 
 
-def _require_api_key(env_var: str, provider_name: str, api_key: Optional[str] = None) -> str:
+def _require_api_key(env_var: str, provider_name: str, api_key: str | None = None) -> str:
     if api_key:
         return api_key
     key = getattr(settings, env_var, "") or ""
@@ -185,7 +185,7 @@ def _require_api_key(env_var: str, provider_name: str, api_key: Optional[str] = 
     return key
 
 
-def _build_openai(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_openai(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_openai import ChatOpenAI
     key = _require_api_key("OPENAI_API_KEY", "OpenAI", api_key)
     return ChatOpenAI(
@@ -196,7 +196,7 @@ def _build_openai(model: str, temperature: float, streaming: bool, api_key: Opti
     )
 
 
-def _build_anthropic(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_anthropic(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_anthropic import ChatAnthropic
     key = _require_api_key("ANTHROPIC_API_KEY", "Anthropic", api_key)
     return ChatAnthropic(
@@ -207,7 +207,7 @@ def _build_anthropic(model: str, temperature: float, streaming: bool, api_key: O
     )
 
 
-def _build_google(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_google(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_google_genai import ChatGoogleGenerativeAI
     key = _require_api_key("GOOGLE_API_KEY", "Google Gemini", api_key)
     return ChatGoogleGenerativeAI(
@@ -220,7 +220,7 @@ def _build_google(model: str, temperature: float, streaming: bool, api_key: Opti
     )
 
 
-def _build_groq(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_groq(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_groq import ChatGroq
     key = _require_api_key("GROQ_API_KEY", "Groq", api_key)
     return ChatGroq(
@@ -231,7 +231,7 @@ def _build_groq(model: str, temperature: float, streaming: bool, api_key: Option
     )
 
 
-def _build_mistral(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_mistral(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_mistralai import ChatMistralAI
     key = _require_api_key("MISTRAL_API_KEY", "Mistral", api_key)
     return ChatMistralAI(
@@ -242,7 +242,7 @@ def _build_mistral(model: str, temperature: float, streaming: bool, api_key: Opt
     )
 
 
-def _build_cohere(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_cohere(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_cohere import ChatCohere
     key = _require_api_key("COHERE_API_KEY", "Cohere", api_key)
     return ChatCohere(
@@ -260,7 +260,7 @@ def _require_endpoint(env_var: str, provider_name: str) -> str:
     return endpoint
 
 
-def _build_ollama(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_ollama(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_openai import ChatOpenAI
     base_url = _require_endpoint("OLLAMA_ENDPOINT", "Ollama")
     if not base_url.endswith("/v1"):
@@ -274,7 +274,7 @@ def _build_ollama(model: str, temperature: float, streaming: bool, api_key: Opti
     )
 
 
-def _build_lmstudio(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_lmstudio(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_openai import ChatOpenAI
     base_url = _require_endpoint("LMSTUDIO_ENDPOINT", "LM Studio")
     return ChatOpenAI(
@@ -286,7 +286,7 @@ def _build_lmstudio(model: str, temperature: float, streaming: bool, api_key: Op
     )
 
 
-def _build_vllm(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_vllm(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_openai import ChatOpenAI
     base_url = _require_endpoint("VLLM_ENDPOINT", "vLLM")
     return ChatOpenAI(
@@ -298,7 +298,7 @@ def _build_vllm(model: str, temperature: float, streaming: bool, api_key: Option
     )
 
 
-def _build_custom(model: str, temperature: float, streaming: bool, api_key: Optional[str] = None) -> BaseChatModel:
+def _build_custom(model: str, temperature: float, streaming: bool, api_key: str | None = None) -> BaseChatModel:
     from langchain_openai import ChatOpenAI
     base_url = _require_endpoint("CUSTOM_ENDPOINT", "Custom Endpoint")
     return ChatOpenAI(

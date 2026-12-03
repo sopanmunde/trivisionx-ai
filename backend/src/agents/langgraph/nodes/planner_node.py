@@ -9,12 +9,12 @@ Analyzes the user query and decides:
 
 Uses the dynamically selected LLM from the factory.
 """
-from typing import Dict, Any, Type
-from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
+
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
-from typing import List
-from agents.langgraph.state import AgentState
+
 from agents.langgraph.nodes.utils import safe_dispatch_custom_event
+from agents.langgraph.state import AgentState
 from core.llm_factory import get_llm
 from core.logger import get_logger
 
@@ -26,7 +26,7 @@ class PlannerDecision(BaseModel):
         description="True if answering requires external documents/context from the vector DB. "
                     "False for general reasoning, greetings, or questions answerable from LLM knowledge."
     )
-    queries: List[str] = Field(
+    queries: list[str] = Field(
         description="2-4 targeted search queries for the vector store if requires_context=True. "
                     "Empty list otherwise."
     )
@@ -152,7 +152,7 @@ async def planner_node(state: AgentState) -> dict:
             messages.append(HumanMessage(content=content))
         elif role == "assistant":
             messages.append(AIMessage(content=content))
-    
+
     user_content = query
     if filename:
         user_content = f"{query}\n\n[Note: User has attached document '{filename}' to this query. It should be used to retrieve context.]"

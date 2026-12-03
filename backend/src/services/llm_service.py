@@ -1,7 +1,8 @@
 """LLM Service — backward-compatible wrapper around the multi-LLM factory."""
 from langchain_core.language_models.chat_models import BaseChatModel
-from core.llm_factory import get_llm
+
 from core.config import settings
+from core.llm_factory import get_llm
 from core.logger import get_logger
 
 logger = get_logger(__name__)

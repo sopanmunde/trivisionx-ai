@@ -3,24 +3,32 @@ import asyncio
 import json
 import os
 import re
-from fastapi import APIRouter, Depends, UploadFile, File, Request, HTTPException
-from fastapi.responses import StreamingResponse, Response
-from core.security import get_current_user
-from core.limiter import limiter
-from core.constants import RATE_LIMIT_UPLOAD, MAX_FILE_SIZE_BYTES
-from core.exceptions import UploadException
+from typing import Any
+
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi.responses import Response, StreamingResponse
+
 from core.config import settings
-from utils.validators import validate_file
-from rag.ingestion.pdf_loader import load_pdf
-from rag.ingestion.docx_loader import load_docx
-from rag.ingestion.text_loader import load_text
-from rag.ingestion.embedding_pipeline import run_ingestion_pipeline
-from rag.vectorstores.pinecone_store import get_vector_store, add_documents, user_namespace
-from database.mongodb.repositories.document_repository import save_document_metadata
+from core.constants import MAX_FILE_SIZE_BYTES, RATE_LIMIT_UPLOAD
+from core.exceptions import UploadException
+from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
+from database.mongodb.repositories.document_repository import save_document_metadata
+from rag.ingestion.docx_loader import load_docx
+from rag.ingestion.embedding_pipeline import run_ingestion_pipeline
+from rag.ingestion.pdf_loader import load_pdf
+from rag.ingestion.text_loader import load_text
+from rag.vectorstores.pinecone_store import (
+    add_documents,
+    get_vector_store,
+    user_namespace,
+)
+from utils.validators import validate_file
 
 router = APIRouter()
 logger = get_logger(__name__)
+_background_tasks: set[asyncio.Task[Any]] = set()
 
 _IMAGE_EXTS = {"png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff", "svg"}
 _SHEET_EXTS = {"xlsx", "xls"}
@@ -64,7 +72,9 @@ async def _parse_uploaded_documents(
             logger.info(
                 f"PDF '{filename}' appears to be scanned (extracted text length: {len(total_text)}). Running vision extraction..."
             )
-            from agents.langgraph.nodes.vision_extraction_node import extract_scanned_pdf
+            from agents.langgraph.nodes.vision_extraction_node import (
+                extract_scanned_pdf,
+            )
             docs = await extract_scanned_pdf(content, filename)
         return docs
 
@@ -72,9 +82,11 @@ async def _parse_uploaded_documents(
         return await load_docx(content, filename)
 
     if ext in _IMAGE_EXTS:
-        from agents.langgraph.nodes.vision_extraction_node import extract_vision_data
-        from langchain_core.documents import Document
         import base64
+
+        from langchain_core.documents import Document
+
+        from agents.langgraph.nodes.vision_extraction_node import extract_vision_data
 
         extracted_content = await extract_vision_data(
             content=content,
@@ -90,6 +102,7 @@ async def _parse_uploaded_documents(
     if ext in _SHEET_EXTS:
         try:
             import io
+
             import openpyxl
 
             def _read_xlsx():
@@ -109,6 +122,7 @@ async def _parse_uploaded_documents(
     if ext in _PRES_EXTS:
         try:
             import io
+
             from pptx import Presentation as PptxPresentation
 
             def _read_pptx():
@@ -160,13 +174,15 @@ async def upload_document(
 
     try:
         from services.workflow_scheduler import trigger_event_workflows
-        asyncio.create_task(
+        task = asyncio.create_task(
             trigger_event_workflows(
                 event_type="document_uploaded",
                 user_id=user_id,
                 payload={"filename": filename, "file_type": ext, "chunks": chunk_count},
             )
         )
+        _background_tasks.add(task)
+        task.add_done_callback(_background_tasks.discard)
     except Exception as e:
         logger.warning(f"Failed to trigger event workflow for upload: {e}")
 
@@ -195,7 +211,11 @@ async def upload_document_stream(
             docs = await _parse_uploaded_documents(content, filename, ext, include_image_data_uri=False)
 
             yield f"data: {json.dumps({'stage': 'chunking', 'progress': 30})}\n\n"
-            from rag.ingestion.embedding_pipeline import clean_documents, semantic_chunk, enrich_metadata
+            from rag.ingestion.embedding_pipeline import (
+                clean_documents,
+                enrich_metadata,
+                semantic_chunk,
+            )
 
             docs = clean_documents(docs)
             chunks = semantic_chunk(docs)
@@ -239,8 +259,9 @@ async def list_documents(current_user=Depends(get_current_user)):
 @router.get("/{document_id}/download")
 async def download_document(document_id: str, current_user=Depends(get_current_user)):
     from bson.objectid import ObjectId
-    from database.mongodb.connection import get_database
+
     from core.constants import COLLECTION_DOCUMENTS
+    from database.mongodb.connection import get_database
 
     if not ObjectId.is_valid(document_id):
         raise HTTPException(status_code=400, detail="Invalid document ID")
@@ -290,9 +311,12 @@ async def download_document(document_id: str, current_user=Depends(get_current_u
 @router.delete("/{document_id}")
 async def delete_document(document_id: str, current_user=Depends(get_current_user)):
     from bson.objectid import ObjectId
-    from database.mongodb.connection import get_database
+
     from core.constants import COLLECTION_DOCUMENTS
-    from database.mongodb.repositories.document_repository import delete_document_metadata
+    from database.mongodb.connection import get_database
+    from database.mongodb.repositories.document_repository import (
+        delete_document_metadata,
+    )
     from rag.vectorstores.pinecone_store import delete_by_filename
 
     if not ObjectId.is_valid(document_id):

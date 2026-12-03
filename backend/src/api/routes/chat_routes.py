@@ -13,17 +13,22 @@ and multiple workflow types (research, coding, data_analysis, etc.)
 """
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
-from core.security import get_current_user
-from schemas.chat import QueryRequest
-from database.mongodb.connection import get_database
-from database.mongodb.repositories.chat_repository import insert_message
-from services.chat_service import stream_chat_response
-from core.constants import COLLECTION_MESSAGES, COLLECTION_CONVERSATIONS, RATE_LIMIT_CHAT
-from middleware.prompt_injection_guard import scan_text, sanitize
+
+from core.constants import (
+    COLLECTION_CONVERSATIONS,
+    COLLECTION_MESSAGES,
+    RATE_LIMIT_CHAT,
+)
 from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
+from database.mongodb.connection import get_database
+from database.mongodb.repositories.chat_repository import insert_message
+from middleware.prompt_injection_guard import sanitize, scan_text
+from schemas.chat import QueryRequest
+from services.chat_service import stream_chat_response
 
 router = APIRouter()
 logger = get_logger(__name__)

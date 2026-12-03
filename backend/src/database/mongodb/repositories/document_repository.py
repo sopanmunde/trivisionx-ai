@@ -1,9 +1,9 @@
 """Document repository — stores metadata of indexed documents."""
-from datetime import datetime, timezone
-from typing import List, Dict, Optional
-from database.mongodb.connection import get_database
+from datetime import UTC, datetime
+
 from core.constants import COLLECTION_DOCUMENTS
 from core.logger import get_logger
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
@@ -17,8 +17,8 @@ async def save_document_metadata(
     filename: str,
     file_type: str,
     chunk_count: int,
-    file_bytes: bytes = None,
-    extra: Dict = None,
+    file_bytes: bytes | None = None,
+    extra: dict | None = None,
 ) -> str:
     from bson.binary import Binary
     payload = {
@@ -26,7 +26,7 @@ async def save_document_metadata(
         "filename": filename,
         "file_type": file_type,
         "chunk_count": chunk_count,
-        "uploaded_at": datetime.now(timezone.utc),
+        "uploaded_at": datetime.now(UTC),
     }
     if file_bytes is not None:
         payload["file_bytes"] = Binary(file_bytes)
@@ -39,7 +39,7 @@ async def save_document_metadata(
     return str(result.inserted_id)
 
 
-async def get_user_documents(user_id: str, limit: int = 50) -> List[Dict]:
+async def get_user_documents(user_id: str, limit: int = 50) -> list[dict]:
     # Use aggregation to calculate the file_size dynamically if not explicitly stored
     # without retrieving the massive binary payload (file_bytes)
     pipeline = [

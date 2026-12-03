@@ -9,9 +9,10 @@ import asyncio
 import ipaddress
 import socket
 import urllib.parse
+
 import httpx
-from typing import Optional
 from langchain_core.tools import tool
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -206,7 +207,7 @@ async def fetch_webpage_content(url: str) -> str:
     return f"Failed to fetch content from: {url}"
 
 
-async def _fetch_via_firecrawl(url: str, api_key: str) -> Optional[str]:
+async def _fetch_via_firecrawl(url: str, api_key: str) -> str | None:
     try:
         async with httpx.AsyncClient(timeout=20.0) as client:
             res = await client.post(
@@ -222,7 +223,7 @@ async def _fetch_via_firecrawl(url: str, api_key: str) -> Optional[str]:
     return None
 
 
-async def _fetch_via_jina(url: str) -> Optional[str]:
+async def _fetch_via_jina(url: str) -> str | None:
     """Uses Jina Reader API — free, no key required."""
     jina_url = f"https://r.jina.ai/{url}"
     headers = {"Accept": "text/plain"}
@@ -239,7 +240,7 @@ async def _fetch_via_jina(url: str) -> Optional[str]:
     return None
 
 
-async def _fetch_raw(url: str) -> Optional[str]:
+async def _fetch_raw(url: str) -> str | None:
     """Raw HTTP fallback — returns plain HTML stripped to text."""
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:

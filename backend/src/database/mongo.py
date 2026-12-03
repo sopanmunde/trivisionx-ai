@@ -5,14 +5,14 @@ Exposes the same collection names that old modules (conversations.py, etc.)
 import, but delegates to the new Motor connection from connection.py.
 This eliminates the dual-client problem.
 """
-from database.mongodb.connection import get_database
 from core.constants import (
-    COLLECTION_USERS,
     COLLECTION_CONVERSATIONS,
-    COLLECTION_MESSAGES,
     COLLECTION_DOCUMENTS,
+    COLLECTION_MESSAGES,
     COLLECTION_REPORTS,
+    COLLECTION_USERS,
 )
+from database.mongodb.connection import get_database
 
 
 def _db():

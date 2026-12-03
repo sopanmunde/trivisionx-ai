@@ -4,18 +4,29 @@ src/api/routes/audio_routes.py — Audio processing routes (transcribe & TTS)
 Accepts audio recording uploads and returns transcribed text using Google Gemini LLM.
 Synthesizes and streams text-to-speech outputs using Google Cloud TTS.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Query, Request
-from fastapi.responses import StreamingResponse
-import httpx
 import base64
 import io
 import re
 import urllib.parse
-from core.security import get_current_user
-from core.limiter import limiter
-from core.constants import RATE_LIMIT_DEFAULT
+
+import httpx
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
+from fastapi.responses import StreamingResponse
+
 from core.config import settings
+from core.constants import RATE_LIMIT_DEFAULT
+from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
 from database.mongodb.repositories.brain_repository import get_active_user_key
 
 router = APIRouter()
@@ -133,7 +144,7 @@ async def transcribe(
         raise
     except Exception as e:
         logger.error(f"[Audio] Transcription failed: {e}", exc_info=True)
-        detail = f"Transcription failed: {str(e)}" if settings.DEBUG else "Audio transcription failed."
+        detail = f"Transcription failed: {e!s}" if settings.DEBUG else "Audio transcription failed."
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=detail

@@ -9,14 +9,16 @@ State reads:  generated_code, retry_count
 State writes: execution_output, execution_errors, retry_count, current_node
 """
 import asyncio
+import os
 import re
 import sys
 import tempfile
-import os
+
 from agents.langgraph.state import AgentState
-from tools.code_tools import _is_safe_code as _is_code_safe, _safe_subprocess_env
 from core.config import settings
 from core.logger import get_logger
+from tools.code_tools import _is_safe_code as _is_code_safe
+from tools.code_tools import _safe_subprocess_env
 
 logger = get_logger(__name__)
 
@@ -97,13 +99,13 @@ async def execution_node(state: AgentState) -> dict:
             stdout_output = raw_out.decode("utf-8", errors="replace").strip()
             stderr_output = raw_err.decode("utf-8", errors="replace").strip()
             exit_code = proc.returncode or 0
-        except asyncio.TimeoutError:
+        except TimeoutError:
             proc.kill()
             await proc.communicate()
             stderr_output = f"TimeoutError: Code execution exceeded {timeout} seconds limit."
             exit_code = -1
     except Exception as e:
-        stderr_output = f"ExecutionError: {str(e)}"
+        stderr_output = f"ExecutionError: {e!s}"
         exit_code = -1
     finally:
         try:

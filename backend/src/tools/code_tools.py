@@ -13,11 +13,12 @@ Safety:
 """
 import ast
 import asyncio
+import os
 import sys
 import tempfile
-import os
-from typing import Optional
+
 from langchain_core.tools import tool
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -138,14 +139,14 @@ async def python_code_executor(code: str, timeout: int = 30) -> str:
             stdout_output = raw_stdout.decode("utf-8", errors="replace").strip()
             stderr_output = raw_stderr.decode("utf-8", errors="replace").strip()
             exit_code = proc.returncode or 0
-        except asyncio.TimeoutError:
+        except TimeoutError:
             proc.kill()
             await proc.communicate()
             stderr_output = f"TimeoutError: Code execution exceeded {timeout} seconds."
             exit_code = -1
 
     except Exception as e:
-        stderr_output = f"ExecutionError: {str(e)}"
+        stderr_output = f"ExecutionError: {e!s}"
         exit_code = -1
     finally:
         try:
@@ -224,7 +225,7 @@ async def _format_python(code: str) -> str:
         )
         await asyncio.wait_for(proc.communicate(), timeout=10.0)
 
-        with open(tmp_path, "r", encoding="utf-8") as f:
+        with open(tmp_path, encoding="utf-8") as f:
             formatted = f.read()
         return formatted
     except FileNotFoundError:

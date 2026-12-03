@@ -5,16 +5,16 @@ Extracts structured layout-preserved OCR, JSON charts, Markdown tables, or medic
 from images and scanned PDFs using Google Gemini / GPT-4 Vision models.
 """
 import base64
-from typing import List, Dict, Any, Optional
-from langchain_core.messages import HumanMessage
-from langchain_core.documents import Document
 
-from agents.langgraph.state import AgentState
-from core.llm_factory import get_llm, get_fallback_providers
+from langchain_core.documents import Document
+from langchain_core.messages import HumanMessage
+
 from agents.langgraph.nodes.utils import extract_text
+from agents.langgraph.state import AgentState
+from core.constants import COLLECTION_DOCUMENTS
+from core.llm_factory import get_fallback_providers, get_llm
 from core.logger import get_logger
 from database.mongodb.connection import get_database
-from core.constants import COLLECTION_DOCUMENTS
 
 logger = get_logger(__name__)
 
@@ -64,8 +64,8 @@ async def extract_vision_data(
     filename: str,
     file_type: str,
     extraction_type: str = "auto",
-    provider: str = None,
-    model_name: str = None
+    provider: str | None = None,
+    model_name: str | None = None
 ) -> str:
     """
     Orchestrates the multi-modal vision call to extract structured information.
@@ -166,9 +166,9 @@ async def extract_vision_data(
 async def extract_scanned_pdf(
     pdf_bytes: bytes,
     filename: str,
-    provider: str = None,
-    model_name: str = None
-) -> List[Document]:
+    provider: str | None = None,
+    model_name: str | None = None
+) -> list[Document]:
     """
     Extracts structured layout-preserved text from scanned PDFs.
     Uses native Google Gemini PDF support when using the Google provider.
@@ -192,17 +192,17 @@ async def extract_scanned_pdf(
                     }
                 ]
             )
-            
+
             llm = get_llm(
                 provider="google",
                 model_name=model_name or "gemini-2.5-flash",
                 temperature=0.1,
                 streaming=False
             )
-            
+
             response = await llm.ainvoke([message])
             extracted_text = extract_text(response.content).strip()
-            
+
             if extracted_text:
                 logger.info(f"[Vision Extraction] Successfully extracted scanned PDF '{filename}' using native Gemini support.")
                 return [Document(
@@ -232,7 +232,7 @@ async def extract_scanned_pdf(
         from rag.ingestion.pdf_loader import load_pdf
         return await load_pdf(pdf_bytes, filename)
 
-    documents: List[Document] = []
+    documents: list[Document] = []
     try:
         with fitz.open(stream=pdf_bytes, filetype="pdf") as pdf_doc:
             num_pages = min(len(pdf_doc), 25)
@@ -303,7 +303,7 @@ async def vision_extraction_node(state: AgentState) -> dict:
         logger.warning(f"[Vision Node] File '{filename}' not found or missing bytes in DB")
         return {
             "current_node": "vision_extractor",
-            "errors": state.get("errors", []) + [f"File '{filename}' could not be retrieved from database."]
+            "errors": [*state.get("errors", []), f"File '{filename}' could not be retrieved from database."]
         }
 
     file_bytes = bytes(doc["file_bytes"])
@@ -347,5 +347,5 @@ async def vision_extraction_node(state: AgentState) -> dict:
         logger.error(f"[Vision Node] Failed to extract '{filename}': {e}", exc_info=True)
         return {
             "current_node": "vision_extractor",
-            "errors": state.get("errors", []) + [f"Vision extraction failed for {filename}: {str(e)}"]
+            "errors": [*state.get("errors", []), f"Vision extraction failed for {filename}: {e!s}"]
         }

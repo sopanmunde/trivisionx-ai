@@ -16,36 +16,38 @@ SSE event protocol:
 import asyncio
 import json
 import time
-from typing import AsyncGenerator, Optional, Set
+from collections.abc import AsyncGenerator
+from datetime import UTC, datetime
+
 from fastapi import Request
-from datetime import datetime, timezone
 from langgraph.graph import StateGraph
+
 from agents.langgraph.graph import get_graph
-from core.llm_factory import get_llm, current_user_keys, current_user_id
-from agents.langgraph.nodes.utils import extract_text
 from agents.langgraph.nodes.supervisor_node import supervisor_node
-from rag.memory.conversation_memory import get_conversation_history
+from agents.langgraph.nodes.utils import extract_text
+from core.config import settings
+from core.llm_factory import current_user_id, current_user_keys, get_llm
+from core.logger import get_logger
 from database.mongodb.repositories.chat_repository import (
     insert_message,
     touch_conversation,
 )
-from core.config import settings
-from core.logger import get_logger
+from rag.memory.conversation_memory import get_conversation_history
 from streaming import (
-    sse_node_event,
-    sse_token_event,
     sse_citations_event,
     sse_done_event,
     sse_error_event,
-    sse_quality_score_event,
+    sse_node_event,
     sse_provider_switch_event,
+    sse_quality_score_event,
     sse_supervisor_decision_event,
+    sse_token_event,
 )
 
 logger = get_logger(__name__)
 
-active_queues: Set[asyncio.Queue] = set()
-_background_tasks: Set[asyncio.Task] = set()
+active_queues: set[asyncio.Queue] = set()
+_background_tasks: set[asyncio.Task] = set()
 shutdown_event = asyncio.Event()
 
 
@@ -85,13 +87,13 @@ def get_node_summary(name: str, output: dict) -> str:
     elif name == "retriever":
         docs = output.get("retrieved_docs", [])
         if docs:
-            sources = list(set([d.get("metadata", {}).get("filename", d.get("metadata", {}).get("source", "Unknown")) for d in docs]))
+            sources = list({d.get("metadata", {}).get("filename", d.get("metadata", {}).get("source", "Unknown")) for d in docs})
             return f"Semantic search completed. Retrieved {len(docs)} relevant text chunks from source(s): {', '.join(sources)}."
         return "Semantic search completed. No relevant document chunks found."
     elif name == "web_researcher":
         docs = output.get("retrieved_docs", [])
         if docs:
-            web_sources = list(set([d.get("metadata", {}).get("filename", d.get("metadata", {}).get("source", "Unknown")) for d in docs]))
+            web_sources = list({d.get("metadata", {}).get("filename", d.get("metadata", {}).get("source", "Unknown")) for d in docs})
             return f"Web search complete. Found {len(docs)} resources from the web: {', '.join(web_sources)}."
         return "Web search completed with no relevant documents found."
     elif name == "citation":
@@ -157,7 +159,9 @@ async def record_token_usage(
         completion_cost = (completion_tokens / 1_000_000) * rates[1]
         total_cost = prompt_cost + completion_cost
 
-        from database.mongodb.repositories.brain_repository import log_telemetry_event_db
+        from database.mongodb.repositories.brain_repository import (
+            log_telemetry_event_db,
+        )
 
         await log_telemetry_event_db(user_id, {
             "model": model_name or prov_clean,
@@ -177,15 +181,15 @@ async def record_token_usage(
 async def _stream_chat_response_impl(
     query: str,
     user_id: str,
-    conversation_id: Optional[str],
+    conversation_id: str | None,
     messages_collection,
     conversations_collection,
     mode: str = "agent",
     workflow_type: str = "research",
-    model_provider: Optional[str] = None,
-    model_name: Optional[str] = None,
-    filename: Optional[str] = None,
-    active_features: Optional[dict] = None,
+    model_provider: str | None = None,
+    model_name: str | None = None,
+    filename: str | None = None,
+    active_features: dict | None = None,
     is_voice: bool = False,
 ) -> AsyncGenerator[str, None]:
     """
@@ -239,7 +243,13 @@ async def _stream_chat_response_impl(
 
         if mode == "quick":
             try:
-                from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
+                from langchain_core.messages import (
+                    AIMessage,
+                    BaseMessage,
+                    HumanMessage,
+                    SystemMessage,
+                )
+
                 from core.llm_factory import get_fallback_providers, is_quota_error
                 from core.logger import get_logger as _get_logger
 
@@ -268,7 +278,7 @@ async def _stream_chat_response_impl(
                     "direct_llm": {
                         "node": "direct_llm",
                         "status": "running",
-                        "started_at": datetime.now(timezone.utc).isoformat(),
+                        "started_at": datetime.now(UTC).isoformat(),
                         "output": "Running direct fast LLM query."
                     }
                 }
@@ -326,11 +336,13 @@ async def _stream_chat_response_impl(
 
                 if had_provider_error:
                     run_steps["direct_llm"]["status"] = "failed"
-                    run_steps["direct_llm"]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                    run_steps["direct_llm"]["completed_at"] = datetime.now(UTC).isoformat()
                     run_steps["direct_llm"]["error"] = err_msg
                     yield sse_error_event(err_msg)
                     try:
-                        from database.mongodb.repositories.audit_log_repository import insert_audit_log
+                        from database.mongodb.repositories.audit_log_repository import (
+                            insert_audit_log,
+                        )
                         await insert_audit_log({
                             "user_id": user_id,
                             "conversation_id": conversation_id,
@@ -345,14 +357,14 @@ async def _stream_chat_response_impl(
                             "response_length": 0,
                             "status": "failed",
                             "error": err_msg,
-                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "timestamp": datetime.now(UTC).isoformat(),
                         })
                     except Exception as audit_err:
                         logger.error(f"Failed to write failed quick mode audit log: {audit_err}")
                     return
 
                 run_steps["direct_llm"]["status"] = "completed"
-                run_steps["direct_llm"]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                run_steps["direct_llm"]["completed_at"] = datetime.now(UTC).isoformat()
                 run_steps["direct_llm"]["output"] = "Generated response from quick mode model."
 
                 yield sse_node_event("direct_llm", "completed", output="Generated response from quick mode model.")
@@ -395,7 +407,9 @@ async def _stream_chat_response_impl(
                         logger.error(f"Failed to persist assistant message: {e}")
 
                 try:
-                    from database.mongodb.repositories.audit_log_repository import insert_audit_log
+                    from database.mongodb.repositories.audit_log_repository import (
+                        insert_audit_log,
+                    )
                     audit_data = {
                         "user_id": user_id,
                         "conversation_id": conversation_id,
@@ -409,7 +423,7 @@ async def _stream_chat_response_impl(
                         "source_heatmap": [],
                         "response_length": len(streamed_text),
                         "status": "success",
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "timestamp": datetime.now(UTC).isoformat(),
                     }
                     await insert_audit_log(audit_data)
                 except Exception as audit_err:
@@ -421,10 +435,12 @@ async def _stream_chat_response_impl(
                 logger.error(f"Quick mode fatal error: {e}", exc_info=True)
                 yield sse_error_event(str(e))
                 try:
-                    from database.mongodb.repositories.audit_log_repository import insert_audit_log
+                    from database.mongodb.repositories.audit_log_repository import (
+                        insert_audit_log,
+                    )
                     if "direct_llm" in run_steps:
                         run_steps["direct_llm"]["status"] = "failed"
-                        run_steps["direct_llm"]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                        run_steps["direct_llm"]["completed_at"] = datetime.now(UTC).isoformat()
                         run_steps["direct_llm"]["error"] = str(e)
 
                     audit_data = {
@@ -441,7 +457,7 @@ async def _stream_chat_response_impl(
                         "response_length": 0,
                         "status": "failed",
                         "error": str(e),
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "timestamp": datetime.now(UTC).isoformat(),
                     }
                     await insert_audit_log(audit_data)
                 except Exception as audit_err:
@@ -458,7 +474,7 @@ async def _stream_chat_response_impl(
                 run_steps["supervisor"] = {
                     "node": "supervisor",
                     "status": "running",
-                    "started_at": datetime.now(timezone.utc).isoformat(),
+                    "started_at": datetime.now(UTC).isoformat(),
                     "output": None,
                 }
 
@@ -476,7 +492,7 @@ async def _stream_chat_response_impl(
 
                 summary = get_node_summary("supervisor", supervisor_result)
                 run_steps["supervisor"]["status"] = "completed"
-                run_steps["supervisor"]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                run_steps["supervisor"]["completed_at"] = datetime.now(UTC).isoformat()
                 run_steps["supervisor"]["output"] = summary
 
                 yield sse_node_event("supervisor", "completed", output=summary)
@@ -498,7 +514,7 @@ async def _stream_chat_response_impl(
                 }
                 if "supervisor" in run_steps:
                     run_steps["supervisor"]["status"] = "completed"
-                    run_steps["supervisor"]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                    run_steps["supervisor"]["completed_at"] = datetime.now(UTC).isoformat()
                     run_steps["supervisor"]["output"] = "Supervisor failed — defaulting to research."
                 yield sse_node_event("supervisor", "completed", output="Supervisor failed — defaulting to research.")
                 yield sse_supervisor_decision_event(supervisor_decision_data)
@@ -555,7 +571,7 @@ async def _stream_chat_response_impl(
                     run_steps[name] = {
                         "node": name,
                         "status": "running",
-                        "started_at": datetime.now(timezone.utc).isoformat(),
+                        "started_at": datetime.now(UTC).isoformat(),
                         "output": None,
                     }
                     yield sse_node_event(name, "running")
@@ -566,14 +582,14 @@ async def _stream_chat_response_impl(
 
                     if name in run_steps:
                         run_steps[name]["status"] = "completed"
-                        run_steps[name]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                        run_steps[name]["completed_at"] = datetime.now(UTC).isoformat()
                         run_steps[name]["output"] = summary
                     else:
                         run_steps[name] = {
                             "node": name,
                             "status": "completed",
-                            "started_at": datetime.now(timezone.utc).isoformat(),
-                            "completed_at": datetime.now(timezone.utc).isoformat(),
+                            "started_at": datetime.now(UTC).isoformat(),
+                            "completed_at": datetime.now(UTC).isoformat(),
                             "output": summary
                         }
 
@@ -591,13 +607,7 @@ async def _stream_chat_response_impl(
                             final_citations = cits
                             yield sse_citations_event(cits)
 
-                    elif name == "web_researcher":
-                        cits = output.get("citations", [])
-                        if cits:
-                            final_citations = cits
-                            yield sse_citations_event(cits)
-
-                    elif name == "citation":
+                    elif name in ("web_researcher", "citation"):
                         cits = output.get("citations", [])
                         if cits:
                             final_citations = cits
@@ -634,13 +644,12 @@ async def _stream_chat_response_impl(
                         streamed_text += token
                         yield sse_token_event(token)
 
-                elif kind == "on_custom_event":
-                    if name == "provider_switch":
-                        yield sse_provider_switch_event(
-                            str(data.get("from", "")),
-                            str(data.get("to", "")),
-                            str(data.get("reason", "")),
-                        )
+                elif kind == "on_custom_event" and name == "provider_switch":
+                    yield sse_provider_switch_event(
+                        str(data.get("from", "")),
+                        str(data.get("to", "")),
+                        str(data.get("reason", "")),
+                    )
 
             source_counts = {}
             for cit in final_citations:
@@ -689,7 +698,9 @@ async def _stream_chat_response_impl(
                     logger.error(f"Failed to persist assistant message: {e}")
 
             try:
-                from database.mongodb.repositories.audit_log_repository import insert_audit_log
+                from database.mongodb.repositories.audit_log_repository import (
+                    insert_audit_log,
+                )
                 audit_data = {
                     "user_id": user_id,
                     "conversation_id": conversation_id,
@@ -703,7 +714,7 @@ async def _stream_chat_response_impl(
                     "source_heatmap": source_heatmap,
                     "response_length": len(persist_text),
                     "status": "success",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                 }
                 await insert_audit_log(audit_data)
             except Exception as audit_err:
@@ -715,12 +726,14 @@ async def _stream_chat_response_impl(
             if active_node and active_node in run_steps:
                 run_steps[active_node]["status"] = "failed"
                 run_steps[active_node]["error"] = str(e)
-                run_steps[active_node]["completed_at"] = datetime.now(timezone.utc).isoformat()
+                run_steps[active_node]["completed_at"] = datetime.now(UTC).isoformat()
 
             yield sse_error_event(str(e))
 
             try:
-                from database.mongodb.repositories.audit_log_repository import insert_audit_log
+                from database.mongodb.repositories.audit_log_repository import (
+                    insert_audit_log,
+                )
                 source_counts = {}
                 for cit in final_citations:
                     src = cit.get("filename", cit.get("source", "Unknown"))
@@ -741,7 +754,7 @@ async def _stream_chat_response_impl(
                     "response_length": 0,
                     "status": "failed",
                     "error": str(e),
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                 }
                 await insert_audit_log(audit_data)
             except Exception as audit_err:
@@ -756,16 +769,16 @@ async def _stream_chat_response_impl(
 async def stream_chat_response(
     query: str,
     user_id: str,
-    conversation_id: Optional[str],
+    conversation_id: str | None,
     messages_collection,
     conversations_collection,
     mode: str = "agent",
     workflow_type: str = "research",
-    model_provider: Optional[str] = None,
-    model_name: Optional[str] = None,
-    http_request: Optional[Request] = None,
-    filename: Optional[str] = None,
-    active_features: Optional[dict] = None,
+    model_provider: str | None = None,
+    model_name: str | None = None,
+    http_request: Request | None = None,
+    filename: str | None = None,
+    active_features: dict | None = None,
     is_voice: bool = False,
 ) -> AsyncGenerator[str, None]:
     """
@@ -809,7 +822,7 @@ async def stream_chat_response(
 
             try:
                 item = await asyncio.wait_for(queue.get(), timeout=0.5)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 continue
 
             if item is None:
@@ -835,8 +848,8 @@ async def save_turn_to_long_term_memory(
     conversation_id: str,
     user_query: str,
     ai_response: str,
-    provider: Optional[str] = None,
-    model_name: Optional[str] = None,
+    provider: str | None = None,
+    model_name: str | None = None,
 ) -> None:
     """
     Background Task:
@@ -845,6 +858,7 @@ async def save_turn_to_long_term_memory(
     """
     try:
         from langchain_core.documents import Document
+
         from rag.vectorstores.pinecone_store import get_vector_store, memory_namespace
 
         logger.info(f"[Long-term Memory] Archiving exchange for user={user_id}")
@@ -856,7 +870,7 @@ async def save_turn_to_long_term_memory(
                 "conversation_id": conversation_id,
                 "type": "chat_memory",
                 "filename": "chat_memory",
-                "uploaded_at": datetime.now(timezone.utc).isoformat()
+                "uploaded_at": datetime.now(UTC).isoformat()
             }
         )
 
@@ -880,8 +894,8 @@ async def extract_and_save_user_facts(
     user_id: str,
     query: str,
     response: str,
-    provider: Optional[str] = None,
-    model_name: Optional[str] = None,
+    provider: str | None = None,
+    model_name: str | None = None,
 ) -> None:
     """
     Extracts persistent user profile facts or preferences from a Q&A turn using an LLM.
@@ -889,6 +903,7 @@ async def extract_and_save_user_facts(
     """
     try:
         from langchain_core.messages import HumanMessage
+
         from database.mongodb.repositories.user_memory_repository import save_user_fact
 
         FACT_EXTRACTION_PROMPT = """You are a Memory Extractor Agent inside a research platform.

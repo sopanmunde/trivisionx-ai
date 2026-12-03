@@ -1,12 +1,13 @@
 """Plain text document loader."""
-from typing import List
+
 from langchain_core.documents import Document
+
 from core.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-async def load_text(file_bytes: bytes, filename: str) -> List[Document]:
+async def load_text(file_bytes: bytes, filename: str) -> list[Document]:
     """
     Load a plain text file from bytes.
     Returns a single LangChain Document.

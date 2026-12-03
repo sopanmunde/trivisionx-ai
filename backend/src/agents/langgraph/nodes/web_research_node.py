@@ -6,8 +6,10 @@ Deduplicates search results by URL and appends to retrieved_docs and citations.
 """
 import asyncio
 import hashlib
-from typing import Dict, List, Any
+from typing import Any
+
 import httpx
+
 from agents.langgraph.state import AgentState
 from core.config import settings
 from core.llm_factory import current_user_keys
@@ -16,7 +18,7 @@ from core.logger import get_logger
 logger = get_logger(__name__)
 
 
-async def search_tavily(query: str, api_key: str, max_results: int = 5) -> List[Dict[str, Any]]:
+async def search_tavily(query: str, api_key: str, max_results: int = 5) -> list[dict[str, Any]]:
     url = "https://api.tavily.com/search"
     payload = {
         "api_key": api_key,
@@ -45,7 +47,7 @@ async def search_tavily(query: str, api_key: str, max_results: int = 5) -> List[
     return []
 
 
-async def search_serpapi(query: str, api_key: str, max_results: int = 5) -> List[Dict[str, Any]]:
+async def search_serpapi(query: str, api_key: str, max_results: int = 5) -> list[dict[str, Any]]:
     url = "https://serpapi.com/search"
     params = {
         "q": query,
@@ -73,7 +75,7 @@ async def search_serpapi(query: str, api_key: str, max_results: int = 5) -> List
     return []
 
 
-async def search_brave(query: str, api_key: str, max_results: int = 5) -> List[Dict[str, Any]]:
+async def search_brave(query: str, api_key: str, max_results: int = 5) -> list[dict[str, Any]]:
     url = "https://api.search.brave.com/res/v1/web/search"
     headers = {
         "Accept": "application/json",
@@ -111,7 +113,7 @@ async def web_research_node(state: AgentState) -> dict:
     Appends results to retrieved_docs and citations in state.
     """
     logger.info("[Web Research] Starting web research node")
-    
+
     # Check if context is required. If not, skip web research.
     if not state.get("requires_context", True):
         logger.info("[Web Research] requires_context=False — skipping web research")
@@ -125,7 +127,7 @@ async def web_research_node(state: AgentState) -> dict:
         keys_dict = current_user_keys.get() or {}
     except Exception as e:
         logger.debug(f"[Web Research] Could not get current_user_keys context: {e}")
-        
+
     tavily_key = keys_dict.get("tavily") or getattr(settings, "TAVILY_API_KEY", "")
     serpapi_key = keys_dict.get("serpapi") or getattr(settings, "SERPAPI_API_KEY", "")
     brave_key = keys_dict.get("brave") or getattr(settings, "BRAVE_API_KEY", "")
@@ -167,12 +169,12 @@ async def web_research_node(state: AgentState) -> dict:
     # Accumulate results
     all_web_results = []
     seen_urls = set()
-    
+
     # Track existing doc sources to avoid duplicate retrieval if any overlap exists
     existing_docs = state.get("retrieved_docs", []) or []
     for doc in existing_docs:
         meta = doc.get("metadata", {})
-        if "url" in meta and meta["url"]:
+        if meta.get("url"):
             seen_urls.add(meta["url"])
 
     for res_list in search_results_lists:
@@ -192,17 +194,17 @@ async def web_research_node(state: AgentState) -> dict:
     # Format web search results as documents and citations
     updated_docs = list(state.get("retrieved_docs", []) or [])
     updated_citations = list(state.get("citations", []) or [])
-    
+
     start_index = len(updated_citations)
 
     for i, res in enumerate(all_web_results):
         title = res.get("title", "Web Result")
         url = res.get("url", "")
         content = res.get("content", "")
-        
+
         # Calculate a short deterministic hash for doc_id
-        doc_id = hashlib.sha1((url + content[:100]).encode()).hexdigest()[:12]
-        
+        doc_id = hashlib.sha1((url + content[:100]).encode(), usedforsecurity=False).hexdigest()[:12]
+
         doc_item = {
             "page_content": content,
             "metadata": {
@@ -216,9 +218,9 @@ async def web_research_node(state: AgentState) -> dict:
             },
             "doc_id": doc_id,
         }
-        
+
         confidence = round(max(0.95 - (start_index + i) * 0.05, 0.50), 2)
-        
+
         citation_item = {
             "index": start_index + i + 1,
             "rank": start_index + i + 1,
@@ -233,7 +235,7 @@ async def web_research_node(state: AgentState) -> dict:
             "snippet": content[:200].strip(),
             "confidence": confidence,
         }
-        
+
         updated_docs.append(doc_item)
         updated_citations.append(citation_item)
 

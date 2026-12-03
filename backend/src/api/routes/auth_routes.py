@@ -1,38 +1,40 @@
 """Auth routes — register, login, profile management."""
-from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException, status, Depends, Request
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pymongo.errors import DuplicateKeyError
-from core.security import (
-    authenticate_user,
-    create_access_token,
-    get_password_hash,
-    get_current_user,
-    normalize_email,
-)
-from schemas.user import UserCreate, UserLogin, UserUpdate, Token
-from database.mongodb.connection import get_database
+
 from core.constants import (
-    COLLECTION_USERS,
-    COLLECTION_CONVERSATIONS,
-    COLLECTION_MESSAGES,
-    COLLECTION_DOCUMENTS,
-    COLLECTION_TASKS,
-    COLLECTION_EVENTS,
-    COLLECTION_EMAILS,
-    COLLECTION_NOTES,
     COLLECTION_API_KEYS,
-    COLLECTION_PROVIDERS,
-    COLLECTION_TELEMETRY,
-    COLLECTION_INTEGRATIONS,
-    COLLECTION_WORKFLOWS,
-    COLLECTION_WORKFLOW_LOGS,
     COLLECTION_AUDIT_LOGS,
-    COLLECTION_USER_MEMORY,
-    COLLECTION_REPORTS,
     COLLECTION_COMPETITIVE_REPORTS,
+    COLLECTION_CONVERSATIONS,
+    COLLECTION_DOCUMENTS,
+    COLLECTION_EMAILS,
+    COLLECTION_EVENTS,
+    COLLECTION_INTEGRATIONS,
+    COLLECTION_MESSAGES,
+    COLLECTION_NOTES,
+    COLLECTION_PROVIDERS,
+    COLLECTION_REPORTS,
+    COLLECTION_TASKS,
+    COLLECTION_TELEMETRY,
+    COLLECTION_USER_MEMORY,
+    COLLECTION_USERS,
+    COLLECTION_WORKFLOW_LOGS,
+    COLLECTION_WORKFLOWS,
 )
 from core.limiter import limiter
 from core.logger import get_logger
+from core.security import (
+    authenticate_user,
+    create_access_token,
+    get_current_user,
+    get_password_hash,
+    normalize_email,
+)
+from database.mongodb.connection import get_database
+from schemas.user import Token, UserCreate, UserLogin, UserUpdate
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -56,7 +58,7 @@ async def register(request: Request, user: UserCreate):
     user_dict["email_verified"] = False
     user_dict["auth_provider"] = "password"
     user_dict["hashed_password"] = await get_password_hash(user.password)
-    user_dict["created_at"] = datetime.now(timezone.utc)
+    user_dict["created_at"] = datetime.now(UTC)
 
     try:
         await _users().insert_one(user_dict)
@@ -103,7 +105,7 @@ async def update_me(user_update: UserUpdate, current_user=Depends(get_current_us
         update_data["email"] = normalize_email(update_data["email"])
     if not update_data:
         return {"message": "Nothing to update"}
-    update_data["updated_at"] = datetime.now(timezone.utc)
+    update_data["updated_at"] = datetime.now(UTC)
     try:
         result = await _users().update_one(
             {"_id": current_user["_id"]},
@@ -150,6 +152,7 @@ async def delete_me(current_user=Depends(get_current_user)):
 
     try:
         import asyncio
+
         from rag.vectorstores.pinecone_store import delete_namespace
         for ns in (f"user:{user_id}", f"memory:{user_id}"):
             try:

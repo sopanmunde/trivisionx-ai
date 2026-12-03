@@ -1,23 +1,24 @@
 """Notes routes — REST API endpoints for user notes dashboard."""
+
 from fastapi import APIRouter, Depends, HTTPException, Request
-from typing import Dict, List
-from core.security import get_current_user
-from core.limiter import limiter
+
 from core.constants import RATE_LIMIT_DEFAULT
+from core.limiter import limiter
+from core.logger import get_logger
+from core.security import get_current_user
 from database.mongodb.repositories.notes_repository import (
-    get_user_notes,
     create_note_db,
-    update_note_db,
     delete_note_db,
     get_note_by_id_db,
+    get_user_notes,
+    update_note_db,
 )
-from core.logger import get_logger
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
-@router.get("", response_model=List[Dict])
+@router.get("", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_notes(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all user notes."""
@@ -25,17 +26,17 @@ async def list_notes(request: Request, current_user=Depends(get_current_user)):
     return await get_user_notes(user_id)
 
 
-@router.post("", response_model=Dict)
+@router.post("", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def create_note(request: Request, note_data: Dict, current_user=Depends(get_current_user)):
+async def create_note(request: Request, note_data: dict, current_user=Depends(get_current_user)):
     """Create a new note."""
     user_id = str(current_user["_id"])
     return await create_note_db(user_id, note_data)
 
 
-@router.put("/{note_id}", response_model=Dict)
+@router.put("/{note_id}", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def update_note(request: Request, note_id: str, updates: Dict, current_user=Depends(get_current_user)):
+async def update_note(request: Request, note_id: str, updates: dict, current_user=Depends(get_current_user)):
     """Update note parameters (title, content, category, favorite)."""
     user_id = str(current_user["_id"])
     result = await update_note_db(user_id, note_id, updates)
@@ -57,7 +58,7 @@ async def delete_note(request: Request, note_id: str, current_user=Depends(get_c
 
 @router.post("/{note_id}/ai-action")
 @limiter.limit(RATE_LIMIT_DEFAULT)
-async def note_ai_action(request: Request, note_id: str, payload: Dict, current_user=Depends(get_current_user)):
+async def note_ai_action(request: Request, note_id: str, payload: dict, current_user=Depends(get_current_user)):
     """AI copilot for notes: summarize, extract action items, or polish into markdown."""
     user_id = str(current_user["_id"])
     note = await get_note_by_id_db(user_id, note_id)
@@ -99,10 +100,12 @@ async def note_ai_action(request: Request, note_id: str, payload: Dict, current_
         prompt = f"{custom_prompt}\n\nTitle: {title}\nContent:\n{content}"
 
     try:
-        from core.config import settings
-        from core.llm_factory import get_llm, current_user_keys, current_user_id
         from agents.langgraph.nodes.utils import extract_text
-        from database.mongodb.repositories.brain_repository import get_user_decrypted_keys
+        from core.config import settings
+        from core.llm_factory import current_user_id, current_user_keys, get_llm
+        from database.mongodb.repositories.brain_repository import (
+            get_user_decrypted_keys,
+        )
 
         user_keys_list = await get_user_decrypted_keys(user_id)
         keys_dict = {k["providerId"]: k["key"] for k in user_keys_list if k.get("isActive") and k.get("key")}

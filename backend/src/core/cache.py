@@ -15,18 +15,19 @@ Usage:
     await cache_set(key, result, ttl=3600)
 """
 import asyncio
-import json
 import hashlib
+import json
 import time
 import urllib.parse
-from typing import Any, Optional
+from typing import Any
+
 from core.logger import get_logger
 
 logger = get_logger(__name__)
 
 _redis_client = None
-_client_lock: Optional[asyncio.Lock] = None
-_client_lock_loop: Optional[asyncio.AbstractEventLoop] = None
+_client_lock: asyncio.Lock | None = None
+_client_lock_loop: asyncio.AbstractEventLoop | None = None
 _last_failure_ts: float = 0.0
 _RETRY_COOLDOWN_SECONDS = 60.0
 
@@ -72,7 +73,7 @@ async def _get_client():
             return None
 
         try:
-            import redis.asyncio as aioredis  # type: ignore
+            import redis.asyncio as aioredis  # type: ignore[import-not-found]
             client = aioredis.from_url(
                 settings.REDIS_URL,
                 encoding="utf-8",
@@ -109,7 +110,7 @@ def make_cache_key(prefix: str, *parts: str) -> str:
     return f"{prefix}{digest}"
 
 
-async def cache_get(key: str) -> Optional[Any]:
+async def cache_get(key: str) -> Any | None:
     """
     Retrieve a cached value by key.
     Returns the deserialized Python object, or None on miss/error.

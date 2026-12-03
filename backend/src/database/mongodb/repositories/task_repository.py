@@ -1,10 +1,11 @@
 """Task repository — CRUD operations for task boards stored in MongoDB."""
-from datetime import datetime, timezone
-from typing import List, Dict, Optional
+from datetime import UTC, datetime
+
 from bson.objectid import ObjectId
-from database.mongodb.connection import get_database
+
 from core.constants import COLLECTION_TASKS
 from core.logger import get_logger
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
@@ -13,7 +14,7 @@ def _db():
     return get_database()
 
 
-def clean_task(task: Dict) -> Dict:
+def clean_task(task: dict) -> dict:
     if not task:
         return task
     if "_id" in task:
@@ -110,13 +111,13 @@ SEED_TASKS = [
 ]
 
 
-async def get_user_tasks(user_id: str) -> List[Dict]:
+async def get_user_tasks(user_id: str) -> list[dict]:
     """Retrieves all tasks for the user from MongoDB."""
     docs = await _db()[COLLECTION_TASKS].find({"user_id": user_id}).sort("created_at", -1).to_list(1000)
     return [clean_task(d) for d in docs]
 
 
-async def create_task(user_id: str, task_data: Dict) -> Dict:
+async def create_task(user_id: str, task_data: dict) -> dict:
     """Creates a new task in the database."""
     payload = {
         "user_id": user_id,
@@ -132,13 +133,13 @@ async def create_task(user_id: str, task_data: Dict) -> Dict:
         "progress": task_data.get("progress", 0),
         "subtasks": task_data.get("subtasks", []),
         "history": task_data.get("history", [{"timestamp": "Just now", "action": "Task created"}]),
-        "created_at": datetime.now(timezone.utc)
+        "created_at": datetime.now(UTC)
     }
-    result = await _db()[COLLECTION_TASKS].insert_one(payload)
+    await _db()[COLLECTION_TASKS].insert_one(payload)
     return clean_task(payload)
 
 
-async def update_task_db(user_id: str, task_id: str, task_update: Dict) -> Optional[Dict]:
+async def update_task_db(user_id: str, task_id: str, task_update: dict) -> dict | None:
     """Updates an existing task in MongoDB."""
     try:
         allowed_fields = {
@@ -148,7 +149,7 @@ async def update_task_db(user_id: str, task_id: str, task_update: Dict) -> Optio
         filtered_update = {k: v for k, v in task_update.items() if k in allowed_fields}
         if not filtered_update:
             return None
-        filtered_update["updated_at"] = datetime.now(timezone.utc)
+        filtered_update["updated_at"] = datetime.now(UTC)
 
         result = await _db()[COLLECTION_TASKS].find_one_and_update(
             {"_id": ObjectId(task_id), "user_id": user_id},

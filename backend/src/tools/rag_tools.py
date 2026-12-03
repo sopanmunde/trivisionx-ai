@@ -9,8 +9,9 @@ Tools:
   2. query_user_workspace   — MongoDB collection queries (tasks, notes, documents)
 """
 import asyncio
-from typing import Optional
+
 from langchain_core.tools import tool
+
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -60,7 +61,7 @@ async def search_knowledge_base(query: str, user_id: str = "", top_k: int = 6) -
             if not docs and ns:
                 legacy_retriever = get_mmr_retriever(top_k=top_k, filter=filter_dict)
                 docs = await asyncio.wait_for(legacy_retriever.ainvoke(query), timeout=15.0)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("[search_knowledge_base] Pinecone retrieval timed out")
             return "Knowledge base search timed out. Please try again."
 
@@ -93,7 +94,7 @@ async def query_user_workspace(
     user_id: str,
     collection: str = "tasks",
     limit: int = 20,
-    filter_status: Optional[str] = None,
+    filter_status: str | None = None,
 ) -> str:
     """
     Query the user's workspace data from MongoDB — tasks, notes, or documents.

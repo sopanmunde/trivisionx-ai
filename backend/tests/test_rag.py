@@ -10,9 +10,10 @@ Coverage:
   - report node output assembly
   - health endpoint response shape
 """
-import pytest
-import sys
 import os
+import sys
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -22,8 +23,9 @@ class TestChunking:
     """Validate the recursive and semantic chunking strategies."""
 
     def test_recursive_chunk_returns_list(self):
-        from rag.ingestion.chunking import recursive_chunk
         from langchain_core.documents import Document
+
+        from rag.ingestion.chunking import recursive_chunk
 
         docs = [Document(page_content="This is a test document. " * 100)]
         chunks = recursive_chunk(docs, chunk_size=200, chunk_overlap=20)
@@ -31,8 +33,9 @@ class TestChunking:
         assert len(chunks) > 1, "Large document should produce multiple chunks"
 
     def test_semantic_chunk_returns_list(self):
-        from rag.ingestion.chunking import semantic_chunk
         from langchain_core.documents import Document
+
+        from rag.ingestion.chunking import semantic_chunk
 
         docs = [Document(page_content="Paragraph one.\n\nParagraph two.\n\nParagraph three. " * 30)]
         chunks = semantic_chunk(docs, chunk_size=200, chunk_overlap=20)
@@ -40,8 +43,9 @@ class TestChunking:
         assert len(chunks) > 0
 
     def test_chunk_metadata_preserved(self):
-        from rag.ingestion.chunking import recursive_chunk
         from langchain_core.documents import Document
+
+        from rag.ingestion.chunking import recursive_chunk
 
         meta = {"filename": "test.pdf", "source": "test.pdf", "user_id": "user_123"}
         docs = [Document(page_content="Content " * 200, metadata=meta.copy())]
@@ -68,8 +72,9 @@ class TestTextCleaning:
         assert "\n\n\n" not in result
 
     def test_clean_documents_drops_short(self):
-        from rag.ingestion.embedding_pipeline import clean_documents
         from langchain_core.documents import Document
+
+        from rag.ingestion.embedding_pipeline import clean_documents
         docs = [
             Document(page_content="Short"),
             Document(page_content="This is a substantial content piece. " * 5),
@@ -85,6 +90,7 @@ class TestCitationNode:
     @pytest.mark.asyncio
     async def test_citation_node_deduplicates(self):
         from unittest.mock import AsyncMock, patch
+
         from agents.langgraph.nodes.citation_node import citation_node
 
         citations = [
@@ -104,6 +110,7 @@ class TestCitationNode:
     @pytest.mark.asyncio
     async def test_citation_confidence_decays(self):
         from unittest.mock import AsyncMock, patch
+
         from agents.langgraph.nodes.citation_node import citation_node
 
         citations = [

@@ -9,9 +9,10 @@ Provides LangChain @tool functions for interacting with GitHub:
 Requires GITHUB_TOKEN in .env (Personal Access Token with repo scope).
 """
 import re
+
 import httpx
-from typing import Optional
 from langchain_core.tools import tool
+
 from core.config import settings
 from core.logger import get_logger
 
@@ -21,13 +22,13 @@ GITHUB_API = "https://api.github.com"
 _GITHUB_SLUG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$")
 
 
-def _validate_github_slug(owner: str, repo: str) -> Optional[str]:
+def _validate_github_slug(owner: str, repo: str) -> str | None:
     if not _GITHUB_SLUG_RE.match(owner or "") or not _GITHUB_SLUG_RE.match(repo or ""):
         return f"Error: Invalid GitHub repository identifier '{owner}/{repo}'."
     return None
 
 
-def _get_token() -> Optional[str]:
+def _get_token() -> str | None:
     return getattr(settings, "GITHUB_TOKEN", "") or None
 
 
@@ -113,7 +114,7 @@ async def get_repo_context(owner: str, repo: str, include_tree: bool = True) -> 
                     for entry in tree[:50]:  # Limit to 50 top-level entries
                         icon = "📁" if entry.get("type") == "tree" else "📄"
                         file_lines.append(f"  {icon} {entry.get('path', '')}")
-                    sections.append(f"\n--- File Tree (root) ---\n" + "\n".join(file_lines))
+                    sections.append("\n--- File Tree (root) ---\n" + "\n".join(file_lines))
             except Exception as e:
                 logger.warning(f"[get_repo_context] Tree error: {e}")
 
@@ -129,7 +130,7 @@ async def get_repo_context(owner: str, repo: str, include_tree: bool = True) -> 
                     msg = (c.get("commit", {}).get("message", "")[:80] or "").split("\n")[0]
                     author = c.get("commit", {}).get("author", {}).get("name", "Unknown")
                     commit_lines.append(f"  [{sha}] {msg} — {author}")
-                sections.append(f"\n--- Recent Commits ---\n" + "\n".join(commit_lines))
+                sections.append("\n--- Recent Commits ---\n" + "\n".join(commit_lines))
         except Exception as e:
             logger.warning(f"[get_repo_context] Commits error: {e}")
 
@@ -178,7 +179,7 @@ async def create_github_issue(
 
     payload: dict = {"title": title[:256], "body": body[:65536]}
     if labels:
-        payload["labels"] = [l.strip() for l in labels.split(",") if l.strip()]
+        payload["labels"] = [label.strip() for label in labels.split(",") if label.strip()]
 
     async with httpx.AsyncClient(timeout=15.0, headers=headers) as client:
         try:

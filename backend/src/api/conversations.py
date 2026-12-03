@@ -6,13 +6,15 @@ CRUD operations for user conversations and their message history.
 Migrated from legacy database/mongo.py shim to direct get_database() calls
 using the same pattern as all other v3 routes. No behaviour changes.
 """
-from fastapi import APIRouter, HTTPException, Depends
+from datetime import UTC, datetime
+
 from bson import ObjectId
 from bson.errors import InvalidId
-from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException
+
+from core.constants import COLLECTION_CONVERSATIONS, COLLECTION_MESSAGES
 from core.security import get_current_user
 from database.mongodb.connection import get_database
-from core.constants import COLLECTION_CONVERSATIONS, COLLECTION_MESSAGES
 from schemas.conversation import ConversationCreate, ConversationUpdate
 
 router = APIRouter()
@@ -84,7 +86,7 @@ async def create_conversation(
     current_user=Depends(get_current_user),
 ):
     user_id = str(current_user["_id"])
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     doc = {
         **conv.model_dump(),
         "user_id": user_id,
@@ -110,7 +112,7 @@ async def update_conversation(
     if not update_data:
         return {"message": "Nothing to update"}
 
-    update_data["updated_at"] = datetime.now(timezone.utc)
+    update_data["updated_at"] = datetime.now(UTC)
     result = await _convs().update_one(
         {"_id": obj_id, "user_id": user_id},
         {"$set": update_data},

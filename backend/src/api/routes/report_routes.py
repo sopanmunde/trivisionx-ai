@@ -1,45 +1,46 @@
 """Report routes — generate, retrieve, export, and publish research reports."""
 import asyncio
-from fastapi import APIRouter, Depends, Request, HTTPException
+from typing import Any
+
+from bson import ObjectId
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
-from typing import Optional, Dict, Any
-from bson import ObjectId
 
+from core.constants import COLLECTION_REPORTS, RATE_LIMIT_DEFAULT, RATE_LIMIT_REPORT
 from core.limiter import limiter
-from core.constants import RATE_LIMIT_DEFAULT, RATE_LIMIT_REPORT, COLLECTION_REPORTS
 from core.security import get_current_user
 from database.mongodb.connection import get_database
-from services.report_service import create_report
+from database.mongodb.repositories.integrations_repository import (
+    get_decrypted_integrations,
+    get_integrations,
+)
 from rag.memory.research_memory import get_research_sessions
-from utils.markdown_export import build_markdown_report
 from services.export_service import (
-    generate_pdf_report,
     generate_docx_report,
+    generate_pdf_report,
     generate_xlsx_report,
 )
+from services.report_service import create_report
 from services.third_party_integrations import (
+    create_jira_issue,
+    publish_to_confluence,
+    publish_to_notion,
     send_slack_webhook,
     send_teams_webhook,
-    publish_to_notion,
-    publish_to_confluence,
-    create_jira_issue,
 )
-from database.mongodb.repositories.integrations_repository import (
-    get_integrations,
-    get_decrypted_integrations,
-)
+from utils.markdown_export import build_markdown_report
 
 router = APIRouter()
 
 
 class ReportRequest(BaseModel):
     query: str
-    conversation_id: Optional[str] = None
+    conversation_id: str | None = None
     top_k: int = 10
 
 
-async def _get_report_or_404(report_id: str, user_id: str) -> Dict[str, Any]:
+async def _get_report_or_404(report_id: str, user_id: str) -> dict[str, Any]:
     db = get_database()
     try:
         obj_id = ObjectId(report_id)

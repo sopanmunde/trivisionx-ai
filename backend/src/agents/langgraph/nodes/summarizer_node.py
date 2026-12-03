@@ -5,10 +5,11 @@ Synthesizes retrieved document chunks (or LLM knowledge) into a clear,
 well-cited markdown answer using the dynamically selected LLM.
 Supports automatic provider failover on quota errors.
 """
-from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
-from agents.langgraph.state import AgentState
-from core.llm_factory import get_llm, get_fallback_providers
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+
 from agents.langgraph.nodes.utils import extract_text, safe_dispatch_custom_event
+from agents.langgraph.state import AgentState
+from core.llm_factory import get_fallback_providers, get_llm
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -153,11 +154,7 @@ async def summarizer_node(state: AgentState) -> dict:
 
             attempt_model = model_name if attempt_idx == 0 else ""
 
-            if workflow_type == "coding":
-                llm = get_llm(provider=attempt_provider, model_name=attempt_model, temperature=0.2)
-            elif workflow_type == "data_analysis":
-                llm = get_llm(provider=attempt_provider, model_name=attempt_model, temperature=0.2)
-            elif requires_context and docs:
+            if workflow_type in ("coding", "data_analysis") or (requires_context and docs):
                 llm = get_llm(provider=attempt_provider, model_name=attempt_model, temperature=0.2)
             else:
                 llm = get_llm(provider=attempt_provider, model_name=attempt_model, temperature=0.3)

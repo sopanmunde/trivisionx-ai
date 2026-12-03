@@ -1,29 +1,29 @@
 """Brain routes — REST API endpoints for LLM configurations, api keys, and telemetry logs in MongoDB."""
+
 from fastapi import APIRouter, Depends, HTTPException, Request
-from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
-from core.security import get_current_user
-from core.limiter import limiter
 from core.constants import RATE_LIMIT_DEFAULT
+from core.limiter import limiter
+from core.logger import get_logger
+from core.security import get_current_user
 from database.mongodb.repositories.brain_repository import (
-    get_user_providers,
-    update_provider_db,
-    get_user_keys,
-    get_user_decrypted_keys,
     create_key_db,
-    update_key_db,
     delete_key_db,
-    log_telemetry_event_db,
     get_telemetry_logs_db,
     get_telemetry_stats_db,
+    get_user_decrypted_keys,
+    get_user_keys,
+    get_user_providers,
+    log_telemetry_event_db,
+    update_key_db,
+    update_provider_db,
 )
 from database.mongodb.repositories.user_memory_repository import (
+    delete_user_fact,
     get_user_facts,
     save_user_fact,
-    delete_user_fact,
 )
-from core.logger import get_logger
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -32,42 +32,42 @@ logger = get_logger(__name__)
 # ─── Pydantic Request Models for Strict Validation ───
 
 class ProviderUpdateModel(BaseModel):
-    isActive: Optional[bool] = None
-    endpoint: Optional[str] = None
-    latency: Optional[int] = Field(None, ge=0)
-    tokensPerSec: Optional[int] = Field(None, ge=0)
-    status: Optional[str] = None
-    usageTokens: Optional[int] = Field(None, ge=0)
-    usageCost: Optional[float] = Field(None, ge=0.0)
+    isActive: bool | None = None
+    endpoint: str | None = None
+    latency: int | None = Field(None, ge=0)
+    tokensPerSec: int | None = Field(None, ge=0)
+    status: str | None = None
+    usageTokens: int | None = Field(None, ge=0)
+    usageCost: float | None = Field(None, ge=0.0)
 
 class ApiKeyCreateModel(BaseModel):
     providerId: str = Field(..., min_length=1, max_length=100)
     label: str = Field(..., min_length=1, max_length=100)
     key: str = Field(..., min_length=1, max_length=500)
-    isActive: Optional[bool] = True
+    isActive: bool | None = True
 
 class ApiKeyUpdateModel(BaseModel):
-    label: Optional[str] = Field(None, min_length=1, max_length=100)
-    key: Optional[str] = Field(None, min_length=1, max_length=500)
-    isActive: Optional[bool] = None
-    lastUsed: Optional[str] = None
+    label: str | None = Field(None, min_length=1, max_length=100)
+    key: str | None = Field(None, min_length=1, max_length=500)
+    isActive: bool | None = None
+    lastUsed: str | None = None
 
 class TelemetryLogModel(BaseModel):
     model: str
-    provider: Optional[str] = "openai"
+    provider: str | None = "openai"
     tokensIn: int = Field(0, ge=0)
     tokensOut: int = Field(0, ge=0)
     latency: int = Field(0, ge=0)
     status: int = Field(200, ge=100, le=599)
-    traceId: Optional[str] = None
+    traceId: str | None = None
     cost: float = Field(0.0, ge=0.0)
     cacheHit: bool = False
-    error: Optional[str] = None
+    error: str | None = None
 
 
 # ─── Providers Endpoints ───
 
-@router.get("/providers", response_model=List[Dict])
+@router.get("/providers", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_providers(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all LLM providers configurations for the active user."""
@@ -75,7 +75,7 @@ async def list_providers(request: Request, current_user=Depends(get_current_user
     return await get_user_providers(user_id)
 
 
-@router.put("/providers/{provider_id}", response_model=Dict)
+@router.put("/providers/{provider_id}", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def update_provider(
     request: Request,
@@ -94,7 +94,7 @@ async def update_provider(
 
 # ─── API Keys Endpoints ───
 
-@router.get("/keys", response_model=List[Dict])
+@router.get("/keys", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def list_keys(request: Request, current_user=Depends(get_current_user)):
     """Retrieve all registered API keys for the active user."""
@@ -102,7 +102,7 @@ async def list_keys(request: Request, current_user=Depends(get_current_user)):
     return await get_user_keys(user_id)
 
 
-@router.post("/keys", response_model=Dict)
+@router.post("/keys", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def add_key(
     request: Request,
@@ -114,7 +114,7 @@ async def add_key(
     return await create_key_db(user_id, key_data.model_dump())
 
 
-@router.put("/keys/{key_id}", response_model=Dict)
+@router.put("/keys/{key_id}", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def update_key(
     request: Request,
@@ -144,7 +144,7 @@ async def remove_key(request: Request, key_id: str, current_user=Depends(get_cur
 
 # ─── Telemetry Data Tracking Endpoints ───
 
-@router.get("/telemetry", response_model=List[Dict])
+@router.get("/telemetry", response_model=list[dict])
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def get_telemetry_logs(
     request: Request,
@@ -156,7 +156,7 @@ async def get_telemetry_logs(
     return await get_telemetry_logs_db(user_id, limit=min(100, max(1, limit)))
 
 
-@router.post("/telemetry", response_model=Dict)
+@router.post("/telemetry", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def log_telemetry_event(
     request: Request,
@@ -168,7 +168,7 @@ async def log_telemetry_event(
     return await log_telemetry_event_db(user_id, log_data.model_dump())
 
 
-@router.get("/telemetry/stats", response_model=Dict)
+@router.get("/telemetry/stats", response_model=dict)
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def get_telemetry_stats(
     request: Request,
@@ -189,7 +189,8 @@ async def ping_provider(
     """Real connection ping. Instantiates the LLM, runs a probe, and logs telemetry."""
     import asyncio
     import time
-    from core.llm_factory import get_llm, current_user_keys, current_user_id
+
+    from core.llm_factory import current_user_id, current_user_keys, get_llm
 
     user_id = str(current_user["_id"])
     user_keys_list = await get_user_decrypted_keys(user_id)
@@ -259,8 +260,9 @@ async def benchmark_provider(
     """Runs a real latency and throughput speed test using a sample prompt."""
     import asyncio
     import time
+
     from agents.langgraph.nodes.utils import extract_text
-    from core.llm_factory import get_llm, current_user_keys, current_user_id
+    from core.llm_factory import current_user_id, current_user_keys, get_llm
     from database.mongodb.repositories.brain_repository import update_provider_db
 
     user_id = str(current_user["_id"])

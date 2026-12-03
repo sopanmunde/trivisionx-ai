@@ -7,12 +7,14 @@ Used by the report pipeline and any direct RAG calls outside LangGraph.
 Pipeline steps (matching image workflow):
   Retrieve (Semantic MMR rerank) → Build context → Generate (GPT-4o + citations)
 """
-from typing import List, Dict, Any, Optional
+from typing import Any
+
 from langchain_core.documents import Document
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
 from agents.langgraph.nodes.utils import extract_text
-from rag.retrieval.citation_retriever import retrieve_with_citations
 from core.logger import get_logger
+from rag.retrieval.citation_retriever import retrieve_with_citations
 
 logger = get_logger(__name__)
 
@@ -32,7 +34,7 @@ Context:
 {context}"""
 
 
-def build_context_string(docs: List[Document]) -> str:
+def build_context_string(docs: list[Document]) -> str:
     """
     Format retrieved LangChain Documents into a numbered context block.
     Used by both the chat and report pipelines.
@@ -55,10 +57,10 @@ async def run_rag_pipeline(
     query: str,
     llm,
     top_k: int = 6,
-    history: Optional[List[Dict]] = None,
-    user_filter: Optional[Dict] = None,
-    namespace: Optional[str] = None,
-) -> Dict[str, Any]:
+    history: list[dict] | None = None,
+    user_filter: dict | None = None,
+    namespace: str | None = None,
+) -> dict[str, Any]:
     """
     Direct RAG pipeline (bypasses LangGraph agents):
       1. Retrieve with MMR citations from Pinecone

@@ -1,19 +1,21 @@
 import re
-from datetime import datetime, timezone
-from typing import List, Optional, Dict, Any
+from datetime import UTC, datetime
+from typing import Any
+
 from bson import ObjectId
 from bson.errors import InvalidId
 from pymongo.errors import PyMongoError
-from database.mongodb.connection import get_database
+
 from core.constants import COLLECTION_AUDIT_LOGS
 from core.logger import get_logger
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
 def _db():
     return get_database()
 
-def _serialize_doc(doc: Dict[str, Any]) -> Dict[str, Any]:
+def _serialize_doc(doc: dict[str, Any]) -> dict[str, Any]:
     if not doc:
         return doc
     doc["id"] = str(doc["_id"])
@@ -29,7 +31,7 @@ async def insert_audit_log(log_data: dict) -> str:
     try:
         doc = {
             **log_data,
-            "created_at": datetime.now(timezone.utc),
+            "created_at": datetime.now(UTC),
         }
         result = await _db()[COLLECTION_AUDIT_LOGS].insert_one(doc)
         return str(result.inserted_id)
@@ -37,8 +39,8 @@ async def insert_audit_log(log_data: dict) -> str:
         logger.error(f"Failed to write audit log to MongoDB: {e}")
         return ""
 
-def _build_audit_query(user_id: str, search: Optional[str] = None) -> Dict[str, Any]:
-    query: Dict[str, Any] = {"user_id": user_id}
+def _build_audit_query(user_id: str, search: str | None = None) -> dict[str, Any]:
+    query: dict[str, Any] = {"user_id": user_id}
     if search:
         escaped_search = re.escape(search)
         query["$or"] = [
@@ -51,8 +53,8 @@ def _build_audit_query(user_id: str, search: Optional[str] = None) -> Dict[str, 
 
 
 async def get_user_audit_logs(
-    user_id: str, limit: int = 50, skip: int = 0, search: Optional[str] = None
-) -> List[Dict[str, Any]]:
+    user_id: str, limit: int = 50, skip: int = 0, search: str | None = None
+) -> list[dict[str, Any]]:
     """
     Retrieves audit logs for a specific user with pagination and optional search filter.
     """
@@ -72,7 +74,7 @@ async def get_user_audit_logs(
         return []
 
 
-async def count_user_audit_logs(user_id: str, search: Optional[str] = None) -> int:
+async def count_user_audit_logs(user_id: str, search: str | None = None) -> int:
     """Counts total audit logs matching the user and search filter."""
     try:
         return await _db()[COLLECTION_AUDIT_LOGS].count_documents(_build_audit_query(user_id, search))
@@ -80,7 +82,7 @@ async def count_user_audit_logs(user_id: str, search: Optional[str] = None) -> i
         logger.error(f"Failed to count user audit logs: {e}")
         return 0
 
-async def get_audit_log_by_id(log_id: str, user_id: str) -> Optional[Dict[str, Any]]:
+async def get_audit_log_by_id(log_id: str, user_id: str) -> dict[str, Any] | None:
     """
     Retrieves a single audit log by ObjectId string for a user.
     """
@@ -97,7 +99,7 @@ async def get_audit_log_by_id(log_id: str, user_id: str) -> Optional[Dict[str, A
 
 async def get_conversation_audit_logs(
     conversation_id: str, user_id: str
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Retrieves all audit logs for a specific conversation.
     """

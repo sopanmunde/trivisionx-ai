@@ -4,10 +4,11 @@ src/agents/langgraph/nodes/data_analysis_node.py — Data Analysis Node
 Analyzes data, generates insights, and produces visualization-ready output.
 Uses the dynamically selected LLM.
 """
-from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+
+from agents.langgraph.nodes.utils import extract_text
 from agents.langgraph.state import AgentState
 from core.llm_factory import get_llm
-from agents.langgraph.nodes.utils import extract_text
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -61,8 +62,8 @@ async def data_analysis_node(state: AgentState) -> dict:
     user_id = state.get("user_id")
     if filename and user_id:
         try:
-            from database.mongodb.connection import get_database
             from core.constants import COLLECTION_DOCUMENTS
+            from database.mongodb.connection import get_database
             doc = await get_database()[COLLECTION_DOCUMENTS].find_one({
                 "user_id": user_id,
                 "filename": filename,

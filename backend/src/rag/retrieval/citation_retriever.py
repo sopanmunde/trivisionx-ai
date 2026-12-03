@@ -5,10 +5,12 @@ Wraps semantic_search (MMR) and attaches structured citation metadata
 to each retrieved chunk for display in the frontend citation panel.
 """
 import hashlib
-from typing import List, Dict, Any, Optional, Tuple
+from typing import Any
+
 from langchain_core.documents import Document
-from rag.retrieval.semantic_search import semantic_search
+
 from core.logger import get_logger
+from rag.retrieval.semantic_search import semantic_search
 
 logger = get_logger(__name__)
 
@@ -23,10 +25,10 @@ def _make_doc_id(doc: Document) -> str:
         + str(doc.metadata.get("chunk_index", ""))
         + doc.page_content[:100]
     )
-    return hashlib.sha1(raw.encode()).hexdigest()[:12]
+    return hashlib.sha1(raw.encode(), usedforsecurity=False).hexdigest()[:12]
 
 
-def format_citation(doc: Document, index: int) -> Dict[str, Any]:
+def format_citation(doc: Document, index: int) -> dict[str, Any]:
     """
     Extract and format structured citation metadata from a document chunk.
 
@@ -39,7 +41,7 @@ def format_citation(doc: Document, index: int) -> Dict[str, Any]:
         chunk_index  — chunk position within the original document
         uploaded_at  — ISO timestamp of when the doc was ingested
         snippet      — first 200 chars of the chunk content
-        confidence   — rank-based confidence score (0.50–0.95)
+        confidence   — rank-based confidence score (0.50-0.95)
     """
     meta = doc.metadata
     confidence = round(max(0.95 - index * 0.05, 0.50), 2)
@@ -60,9 +62,9 @@ def format_citation(doc: Document, index: int) -> Dict[str, Any]:
 async def retrieve_with_citations(
     query: str,
     top_k: int = 6,
-    filter: Optional[Dict] = None,
-    namespace: Optional[str] = None,
-) -> Tuple[List[Document], List[Dict]]:
+    filter: dict | None = None,
+    namespace: str | None = None,
+) -> tuple[list[Document], list[dict]]:
     """
     Retrieve documents via MMR and generate citation metadata for each.
 

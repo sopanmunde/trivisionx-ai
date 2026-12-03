@@ -2,17 +2,18 @@
 src/agents/langgraph/graphs/competitive_graph.py
 Competitive workflow for comparative analysis.
 """
-from langgraph.graph import StateGraph, END
-from agents.langgraph.state import AgentState
-from agents.langgraph.nodes.planner_node import planner_node
-from agents.langgraph.nodes.voice_preprocessing_node import voice_preprocessing_node
-from agents.langgraph.nodes.memory_retrieval_node import memory_retrieval_node
-from agents.langgraph.nodes.vision_extraction_node import vision_extraction_node
-from agents.langgraph.nodes.retriever_node import retriever_node
-from agents.langgraph.nodes.web_research_node import web_research_node
+from langgraph.graph import END, StateGraph
+
 from agents.langgraph.nodes.citation_node import citation_node
-from agents.langgraph.nodes.summarizer_node import summarizer_node
+from agents.langgraph.nodes.memory_retrieval_node import memory_retrieval_node
+from agents.langgraph.nodes.planner_node import planner_node
 from agents.langgraph.nodes.report_node import report_node
+from agents.langgraph.nodes.retriever_node import retriever_node
+from agents.langgraph.nodes.summarizer_node import summarizer_node
+from agents.langgraph.nodes.vision_extraction_node import vision_extraction_node
+from agents.langgraph.nodes.voice_preprocessing_node import voice_preprocessing_node
+from agents.langgraph.nodes.web_research_node import web_research_node
+from agents.langgraph.state import AgentState
 from core.logger import get_logger
 
 logger = get_logger(__name__)

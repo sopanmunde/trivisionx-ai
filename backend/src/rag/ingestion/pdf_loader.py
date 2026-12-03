@@ -2,15 +2,16 @@
 import asyncio
 import os
 import tempfile
-from typing import List
+
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
+
 from core.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-async def load_pdf(file_bytes: bytes, filename: str) -> List[Document]:
+async def load_pdf(file_bytes: bytes, filename: str) -> list[Document]:
     """
     Load and parse a PDF file from bytes.
     Returns a list of LangChain Documents, one per page.

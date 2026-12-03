@@ -1,6 +1,7 @@
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+
 class CompressionMiddleware:
     """
     Middleware that compresses HTTP responses using gzip if Accept-Encoding is present,
@@ -10,7 +11,7 @@ class CompressionMiddleware:
         self,
         app: ASGIApp,
         minimum_size: int = 1000,
-        exclude_paths: list[str] = None
+        exclude_paths: list[str] | None = None
     ) -> None:
         self.app = app
         self.minimum_size = minimum_size
@@ -32,4 +33,3 @@ class CompressionMiddleware:
 
         await self.gzip_middleware(scope, receive, send)
 
-        

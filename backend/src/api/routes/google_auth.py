@@ -9,7 +9,7 @@ import os
 import threading
 import time
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, status
@@ -63,7 +63,7 @@ class CachedGoogleRequest(google_requests.Request):
 cached_google_request = CachedGoogleRequest()
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105
 
 
 def _db():
@@ -119,7 +119,7 @@ async def google_login(request: Request):
         )
 
     redirect_uri = _resolve_redirect_uri(request)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     nonce = os.urandom(16).hex()
 
     await _db()[COLLECTION_OAUTH_STATES].insert_one({
@@ -260,7 +260,7 @@ async def google_callback(request: Request, payload: OAuthCallbackRequest):
     if not existing_user:
         existing_user = await _users().find_one({"email": email})
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if existing_user:
         if existing_user.get("google_id") and google_id and existing_user["google_id"] != google_id:
             raise HTTPException(

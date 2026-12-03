@@ -5,12 +5,13 @@ Periodically checks stored calendar events for upcoming email notification trigg
 (2d, 1d, 5h, 1h, 30m, 5m, start) and dispatches email notifications.
 """
 import asyncio
-from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Optional
+from datetime import UTC, datetime, timedelta
+
 from bson import ObjectId
-from database.mongodb.connection import get_database
-from core.constants import COLLECTION_EVENTS, COLLECTION_EMAILS, COLLECTION_USERS
+
+from core.constants import COLLECTION_EMAILS, COLLECTION_EVENTS, COLLECTION_USERS
 from core.logger import get_logger
+from database.mongodb.connection import get_database
 from services.email_service import send_real_email
 
 logger = get_logger(__name__)
@@ -35,7 +36,7 @@ OFFSET_LABELS = {
     "start": "Starting now",
 }
 
-_scheduler_task: Optional[asyncio.Task] = None
+_scheduler_task: asyncio.Task | None = None
 
 
 async def check_and_dispatch_event_notifications():
@@ -44,8 +45,8 @@ async def check_and_dispatch_event_notifications():
     if db is None:
         return
 
-    now = datetime.now(timezone.utc)
-    user_email_cache: Dict[str, Optional[str]] = {}
+    now = datetime.now(UTC)
+    user_email_cache: dict[str, str | None] = {}
     try:
         events = await db[COLLECTION_EVENTS].find({
             "emailNotifications": {"$exists": True, "$not": {"$size": 0}}
@@ -59,8 +60,9 @@ async def check_and_dispatch_event_notifications():
             try:
                 event_start = datetime.fromisoformat(event_from_str.replace("Z", "+00:00"))
                 if event_start.tzinfo is None:
-                    event_start = event_start.replace(tzinfo=timezone.utc)
-            except Exception:
+                    event_start = event_start.replace(tzinfo=UTC)
+            except Exception as e:
+                logger.warning(f"[Event Scheduler] Skipping event with invalid start date '{event_from_str}': {e}")
                 continue
 
             email_notifications = event.get("emailNotifications", [])

@@ -3,14 +3,15 @@ src/agents/langgraph/graphs/factory.py
 Factory for loading the correct LangGraph workflow based on workflow_type.
 """
 from langgraph.graph import StateGraph
+
 from core.logger import get_logger
 
+from .coding_graph import build_coding_graph
+from .competitive_graph import build_competitive_graph
+from .data_analysis_graph import build_data_analysis_graph
 from .research_graph import build_research_graph
 from .summary_graph import build_summary_graph
 from .technical_graph import build_technical_graph
-from .competitive_graph import build_competitive_graph
-from .coding_graph import build_coding_graph
-from .data_analysis_graph import build_data_analysis_graph
 
 logger = get_logger(__name__)
 

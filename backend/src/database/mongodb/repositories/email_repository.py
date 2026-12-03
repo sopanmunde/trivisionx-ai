@@ -1,10 +1,11 @@
 """Email repository — CRUD database helpers for emails in MongoDB."""
-from datetime import datetime, timezone
-from typing import List, Dict, Optional
+from datetime import UTC, datetime
+
 from bson.objectid import ObjectId
-from database.mongodb.connection import get_database
+
 from core.constants import COLLECTION_EMAILS
 from core.logger import get_logger
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
@@ -13,7 +14,7 @@ def _db():
     return get_database()
 
 
-def clean_email(email: Dict) -> Dict:
+def clean_email(email: dict) -> dict:
     if not email:
         return email
     if "_id" in email:
@@ -21,7 +22,7 @@ def clean_email(email: Dict) -> Dict:
     return email
 
 
-def get_seed_emails() -> List[Dict]:
+def get_seed_emails() -> list[dict]:
     return [
         {
             "name": "William Hayes",
@@ -152,13 +153,13 @@ def get_seed_emails() -> List[Dict]:
     ]
 
 
-async def get_user_emails(user_id: str) -> List[Dict]:
+async def get_user_emails(user_id: str) -> list[dict]:
     """Retrieves all real persisted emails for the user from MongoDB."""
     docs = await _db()[COLLECTION_EMAILS].find({"user_id": user_id}).sort("created_at", -1).to_list(1000)
     return [clean_email(d) for d in docs]
 
 
-async def create_email(user_id: str, email_data: Dict) -> Dict:
+async def create_email(user_id: str, email_data: dict) -> dict:
     """Creates a new email in MongoDB."""
     payload = {
         "user_id": user_id,
@@ -166,7 +167,7 @@ async def create_email(user_id: str, email_data: Dict) -> Dict:
         "email": email_data.get("email", ""),
         "subject": email_data.get("subject", "(No Subject)"),
         "date": "Just now",
-        "fullDate": datetime.now(timezone.utc).strftime("%b %d, %Y, %I:%M:%S %p"),
+        "fullDate": datetime.now(UTC).strftime("%b %d, %Y, %I:%M:%S %p"),
         "snippet": email_data.get("snippet", ""),
         "body": email_data.get("body", ""),
         "tags": email_data.get("tags", ["work"]),
@@ -174,13 +175,13 @@ async def create_email(user_id: str, email_data: Dict) -> Dict:
         "favorite": email_data.get("favorite", False),
         "folder": email_data.get("folder", "sent"),
         "category": email_data.get("category", "updates"),
-        "created_at": datetime.now(timezone.utc)
+        "created_at": datetime.now(UTC)
     }
-    result = await _db()[COLLECTION_EMAILS].insert_one(payload)
+    await _db()[COLLECTION_EMAILS].insert_one(payload)
     return clean_email(payload)
 
 
-async def update_email_db(user_id: str, email_id: str, updates: Dict) -> Optional[Dict]:
+async def update_email_db(user_id: str, email_id: str, updates: dict) -> dict | None:
     """Updates an email's properties (folder, favorite, unread, draft content, etc.)."""
     allowed_keys = ["folder", "favorite", "unread", "category", "tags", "subject", "body", "snippet", "name", "email"]
     query = {
@@ -194,7 +195,7 @@ async def update_email_db(user_id: str, email_id: str, updates: Dict) -> Optiona
     update_payload = {k: v for k, v in updates.items() if k in allowed_keys}
     if not update_payload:
         return None
-    update_payload["updated_at"] = datetime.now(timezone.utc)
+    update_payload["updated_at"] = datetime.now(UTC)
 
     result = await _db()[COLLECTION_EMAILS].find_one_and_update(
         query,

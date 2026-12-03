@@ -11,10 +11,11 @@ Upgraded features:
   - Tool binding: When CODING_TOOLS are available, uses llm.bind_tools() for
     function-calling capable models.
 """
-from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+
+from agents.langgraph.nodes.utils import extract_text
 from agents.langgraph.state import AgentState
 from core.llm_factory import get_llm
-from agents.langgraph.nodes.utils import extract_text
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -123,8 +124,8 @@ async def code_generation_node(state: AgentState) -> dict:
         user_id = state.get("user_id")
         if filename and user_id:
             try:
-                from database.mongodb.connection import get_database
                 from core.constants import COLLECTION_DOCUMENTS
+                from database.mongodb.connection import get_database
                 doc = await get_database()[COLLECTION_DOCUMENTS].find_one({
                     "user_id": user_id,
                     "filename": filename,

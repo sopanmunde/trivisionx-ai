@@ -16,24 +16,20 @@ Agent mapping (image label → node name):
   Summary agent   → summarizer_node (LLM synthesis with history)
   Report agent    → report_node    (final markdown assembly)
 """
-from langgraph.graph import StateGraph, END
-from langgraph.graph.state import CompiledStateGraph
-from agents.langgraph.state import AgentState
-from agents.langgraph.nodes.planner_node import planner_node
-from agents.langgraph.nodes.voice_preprocessing_node import voice_preprocessing_node
-from agents.langgraph.nodes.retriever_node import retriever_node
-from agents.langgraph.nodes.web_research_node import web_research_node
-from agents.langgraph.nodes.summarizer_node import summarizer_node
-from agents.langgraph.nodes.citation_node import citation_node
-from agents.langgraph.nodes.report_node import report_node
-from agents.langgraph.nodes.vision_extraction_node import vision_extraction_node
-from agents.langgraph.nodes.memory_retrieval_node import memory_retrieval_node
-from agents.langgraph.nodes.code_generation_node import code_generation_node
-from agents.langgraph.nodes.code_review_node import code_review_node
-from agents.langgraph.nodes.testing_node import testing_node
-from agents.langgraph.nodes.data_analysis_node import data_analysis_node
 from agents.langgraph.graphs.factory import get_workflow_for_mode
+from agents.langgraph.nodes.citation_node import citation_node
+from agents.langgraph.nodes.memory_retrieval_node import memory_retrieval_node
+from agents.langgraph.nodes.planner_node import planner_node
+from agents.langgraph.nodes.report_node import report_node
+from agents.langgraph.nodes.retriever_node import retriever_node
+from agents.langgraph.nodes.summarizer_node import summarizer_node
+from agents.langgraph.nodes.vision_extraction_node import vision_extraction_node
+from agents.langgraph.nodes.voice_preprocessing_node import voice_preprocessing_node
+from agents.langgraph.nodes.web_research_node import web_research_node
+from agents.langgraph.state import AgentState
 from core.logger import get_logger
+from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 logger = get_logger(__name__)
 
@@ -47,16 +43,16 @@ def _should_retrieve(state: AgentState) -> str:
     """
     if state.get("terminate"):
         return "end"
-        
+
     filename = state.get("filename", "") or ""
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     IMAGE_EXTS = {"png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff", "svg"}
-    
+
     # If the active file is an image, route to the vision extractor node first
     if ext in IMAGE_EXTS:
-        logger.debug(f"[Graph] Routing after planner/memory_retriever → vision_extractor")
+        logger.debug("[Graph] Routing after planner/memory_retriever → vision_extractor")
         return "vision_extractor"
-        
+
     requires_context = state.get("requires_context", False)
     route = "retriever" if requires_context else "summarizer"
     logger.debug(f"[Graph] Routing after planner/memory_retriever → {route}")

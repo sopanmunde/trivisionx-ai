@@ -10,14 +10,15 @@ Exposes REST endpoints so the frontend can:
 
 All endpoints require a valid JWT token (current_user dependency).
 """
-from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field, field_validator
-from typing import Optional
 import os
 import re
-from core.security import get_current_user
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field, field_validator
+
 from core.limiter import limiter
 from core.logger import get_logger
+from core.security import get_current_user
 
 logger = get_logger(__name__)
 
@@ -51,7 +52,7 @@ class FetchUrlResponse(BaseModel):
     url: str
     content: str
     success: bool
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class WebSearchRequest(BaseModel):
@@ -158,7 +159,7 @@ async def execute_code(
             stdout_output = raw_out.decode("utf-8", errors="replace").strip()
             stderr_output = raw_err.decode("utf-8", errors="replace").strip()
             exit_code = proc.returncode or 0
-        except asyncio.TimeoutError:
+        except TimeoutError:
             proc.kill()
             await proc.communicate()
             stderr_output = f"TimeoutError: Execution exceeded {timeout}s"

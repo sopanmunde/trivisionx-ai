@@ -3,10 +3,11 @@ src/services/email_service.py — Service to send real emails via SMTP
 ===================================================================
 Uses standard smtplib inside asyncio.to_thread to send emails without blocking.
 """
-import smtplib
 import asyncio
-from email.mime.text import MIMEText
+import smtplib
 from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+
 from core.config import settings
 from core.logger import get_logger
 

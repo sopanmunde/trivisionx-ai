@@ -3,11 +3,12 @@ src/agents/langgraph/graphs/data_analysis_graph.py
 Data Analysis workflow:
   planner → data_analysis → reporter
 """
-from langgraph.graph import StateGraph, END
-from agents.langgraph.state import AgentState
-from agents.langgraph.nodes.planner_node import planner_node
+from langgraph.graph import END, StateGraph
+
 from agents.langgraph.nodes.data_analysis_node import data_analysis_node
+from agents.langgraph.nodes.planner_node import planner_node
 from agents.langgraph.nodes.report_node import report_node
+from agents.langgraph.state import AgentState
 from core.logger import get_logger
 
 logger = get_logger(__name__)
