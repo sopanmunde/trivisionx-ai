@@ -1254,7 +1254,7 @@ function DocumentDataTable({
     <>
       <div className="flex flex-col gap-4">
         {/* Table Toolbar Container */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card text-card-foreground p-3.5 rounded-xl border border-border shadow-xs transition-colors">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card dark:bg-[radial-gradient(120%_110%_at_50%_0%,oklab(0.999998_0_0_/_0.045)_0%,transparent_72%)] text-card-foreground p-3.5 rounded-xl border border-border hover:border-border-strong shadow-xs transition-colors">
           <SearchInput
             placeholder="Search documents by name..."
             value={(table.getColumn("filename")?.getFilterValue() as string) ?? ""}
@@ -1290,10 +1290,10 @@ function DocumentDataTable({
                   <div
                     key={doc.id}
                     className={cn(
-                      "group/card relative flex flex-col justify-between h-[225px] p-3.5 rounded-xl border bg-card text-card-foreground border-border transition-colors shadow-xs hover:border-foreground/30 hover:shadow-sm overflow-hidden cursor-pointer select-none",
+                      "group/card relative flex flex-col justify-between h-[225px] p-3.5 rounded-xl border bg-card dark:bg-[radial-gradient(120%_110%_at_50%_0%,oklab(0.999998_0_0_/_0.045)_0%,transparent_72%)] text-card-foreground border-border transition-colors duration-150 shadow-xs hover:border-border-strong hover:shadow-sm overflow-hidden cursor-pointer select-none",
                       isSelected
                         ? "border-foreground/50 ring-2 ring-foreground/20 bg-muted/30"
-                        : "border-border/80 hover:border-foreground/40"
+                        : "border-border hover:border-border-strong"
                     )}
                     onClick={() => openViewer(doc)}
                   >

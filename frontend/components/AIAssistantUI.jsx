@@ -36,6 +36,7 @@ import { FloatingVoiceAssistant } from "./FloatingVoiceAssistant";
 import IntegrationsPanel from "./IntegrationsPanel";
 import AuditLogsModal from "./AuditLogsModal";
 import WorkflowsModal from "./WorkflowsModal";
+import { AutomationStudio } from "./AutomationStudio";
 
 export default function AIAssistantUI({ isDemo = false }) {
   const router = useRouter();
@@ -148,6 +149,10 @@ export default function AIAssistantUI({ isDemo = false }) {
           setSelectedId("setting");
           return;
         }
+        if (tab === "workflows" || tab === "automation" || tab === "automations") {
+          setSelectedId("workflows");
+          return;
+        }
       }
       const saved = localStorage.getItem("dashboard-selected-id");
       if (saved) {
@@ -195,6 +200,7 @@ export default function AIAssistantUI({ isDemo = false }) {
   const [isIntegrationsOpen, setIsIntegrationsOpen] = useState(false);
   const [isAuditLogsOpen, setIsAuditLogsOpen] = useState(false);
   const [isWorkflowsOpen, setIsWorkflowsOpen] = useState(false);
+  const [workflowPrompt, setWorkflowPrompt] = useState("");
 
   const DEMO_CONVERSATIONS = useMemo(() => [
     {
@@ -368,7 +374,7 @@ export default function AIAssistantUI({ isDemo = false }) {
 
   useEffect(() => {
     if (isConversationsLoaded) {
-      const specialIds = ["new", "email", "docs", "brain", "calendar", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory"];
+      const specialIds = ["new", "email", "docs", "brain", "calendar", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory", "workflows"];
       if (!selectedId) {
         setSelectedId("new");
       } else if (!specialIds.includes(selectedId)) {
@@ -1072,8 +1078,8 @@ export default function AIAssistantUI({ isDemo = false }) {
             onUserUpdate={fetchUser}
           />
 
-          <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:border md:border-border md:rounded-xl md:bg-card md:shadow-sm transition-colors duration-200">
-            {!["docs", "calendar", "email", "brain", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory"].includes(selectedId) && (
+          <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background md:border md:border-border md:rounded-xl md:bg-card md:dark:bg-[radial-gradient(120%_110%_at_50%_0%,oklab(0.999998_0_0_/_0.045)_0%,transparent_72%)] md:shadow-xs transition-colors duration-150">
+            {!["docs", "calendar", "email", "brain", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory", "workflows"].includes(selectedId) && (
               <Header
                 createNewChat={createNewChat}
                 sidebarCollapsed={sidebarCollapsed}
@@ -1084,10 +1090,10 @@ export default function AIAssistantUI({ isDemo = false }) {
                 setSelectedBot={setSelectedBot}
                 onToggleIntegrations={() => setSelectedId(selectedId === "integrations" || selectedId === "plugins" ? null : "integrations")}
                 onOpenAuditLogs={() => setIsAuditLogsOpen(true)}
-                onOpenWorkflows={() => setIsWorkflowsOpen(true)}
+                onOpenWorkflows={() => setSelectedId("workflows")}
               />
             )}
-            {["docs", "calendar", "email", "brain", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory"].includes(selectedId) && (
+            {["docs", "calendar", "email", "brain", "tasks", "notes", "integrations", "plugins", "setting", "settings", "competitive", "memory", "workflows"].includes(selectedId) && (
               <button
                 onClick={() => setSidebarOpen(true)}
                 className="lg:hidden absolute top-4 left-4 z-40 p-2 bg-background/80 hover:bg-muted border border-border/80 rounded-xl text-muted-foreground hover:text-foreground shadow-md transition-colors cursor-pointer"
@@ -1133,6 +1139,13 @@ export default function AIAssistantUI({ isDemo = false }) {
               <CompetitiveIntelligenceDashboard />
             ) : selectedId === "memory" ? (
               <MemoryTimeline />
+            ) : selectedId === "workflows" ? (
+              <AutomationStudio
+                key={workflowPrompt || "blank"}
+                initialPrompt={workflowPrompt}
+                onPromptConsumed={() => setWorkflowPrompt("")}
+                className="m-0 h-full border-0 shadow-none md:rounded-xl"
+              />
             ) : (
               <ChatPane
                 ref={composerRef}
@@ -1155,7 +1168,12 @@ export default function AIAssistantUI({ isDemo = false }) {
                 onDismissProviderSwitch={() => setProviderSwitchEvent(null)}
                 supervisorDecision={supervisorDecision}
                 selectedBot={selectedBot}
-                onNavigateTo={(id) => setSelectedId(id)}
+                onNavigateTo={(id, payload) => {
+                  if (id === "workflows") {
+                    setWorkflowPrompt(typeof payload === "string" ? payload : "");
+                  }
+                  setSelectedId(id);
+                }}
                 onAddNewSkill={() => setSelectedId("integrations")}
               />
             )}

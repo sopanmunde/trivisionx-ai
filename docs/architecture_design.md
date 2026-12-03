@@ -1,195 +1,126 @@
-# TriVisionX AI System Architecture & Data Flow
+# TriVisionX AI — System Architecture & Data Flow
 
-This document provides a comprehensive end-to-end architectural map of the **TriVisionX Platform**, detailing the request pipelines, data models, multi-agent orchestration, and vector retrieval mechanics.
-
----
-
-## 1. System Topology Overview
-
-TriVisionX is built on a decoupled, production-grade Client-Server architecture utilizing:
-- **Client Tier**: Next.js 15 (App Router, React 19, TailwindCSS, Framer Motion, Bun).
-- **Application Gateway**: FastAPI (Python 3.11, Uvicorn, Asynchronous Lifespan, Pydantic v2).
-- **Agent Orchestrator**: LangGraph (Multi-Agent StateGraph with cyclic and conditional routing).
-- **Persistent Storage**: MongoDB Atlas (async Motor client) for sessions, tasks, notes, calendar events, and email inbox data.
-- **Semantic Vector Index**: Pinecone DB storing document chunks and metadata references embedded via Google GenAI.
-- **Cache Layer**: Redis Cache for API result caching.
-- **Workflow Automation**: n8n workflows for offline, scheduled, and Slack-integrated tasks.
-
-Below is the visual end-to-end architecture diagram:
-
-![TriVisionX End-to-End System Architecture](file:///C:/Users/sopan/.gemini/antigravity-ide/brain/ba1dc8a9-c2ac-4edf-a812-649327d847f7/trivisionx_architecture_1783789894675.png)
+This document describes the end-to-end architecture of **TriVisionX AI**, covering client-server topology, ingress security middleware, LangGraph multi-agent orchestration, the built-in Visual Automation Studio DAG engine, Pinecone multimodal RAG retrieval, and Brain Key credential isolation.
 
 ---
 
-## 2. Ingress Pipeline & Request Lifecycle
+## 1. Three-Layer System Topology
 
-When a client initiates a request, it traverses several middleware layers before hitting the application logic.
+TriVisionX separates concerns cleanly across three cooperating layers:
 
-### Ingress Flow
+- **Workspace & Studio Client (`Next.js 16` · `React 19` · `Tailwind CSS v4` · `shadcn/ui`)**:
+  - Minimalist streaming chat panel (`ChatPane.jsx`, `Composer.jsx`), integrated workspace productivity dashboards (Email, Calendar, Kanban Tasks, Notes, Document Library, Competitive Intel, Memory Timeline, Brain Vault), and an interactive visual workflow canvas powered by `@xyflow/react` v13 (`AutomationStudio.tsx`).
+- **Application Gateway & Orchestrator (`FastAPI` · `LangGraph` · `Pydantic v2`)**:
+  - Async request routing, JWT + Google/GitHub OAuth2 verification, SlowAPI rate limiting, prompt-injection sanitization, Server-Sent Events (SSE) streaming, LangGraph Supervisor + subgraph orchestration, and DAG compilation/execution.
+- **Persistence, Vector Index & AI Backends (`MongoDB Motor` · `Pinecone` · `Redis`)**:
+  - Async MongoDB repositories for users, sessions, messages, workflows, execution logs, notes, tasks, events, and emails; Pinecone vector index storing document embeddings (`models/gemini-embedding-001`); optional Redis caching; and cloud/self-hosted LLM providers (Google Gemini, Anthropic Claude, OpenAI, Groq, Mistral, Cohere, Ollama, LM Studio, VLLM).
+
+---
+
+## 2. Ingress Pipeline & Middleware Stack
 
 ```mermaid
 sequenceDiagram
     autonumber
-    Client (Next.js) ->> FastAPI Gateway: HTTP Request (JWT Auth Header)
-    FastAPI Gateway ->> Ingress Middleware: Intercept Request
-    Note over Ingress Middleware: 1. Rate Limiter (SlowAPI / Redis)<br/>2. Security Scan (Prompt Injection Guard)<br/>3. Graceful Shutdown Check
-    Ingress Middleware ->> Routes: Execute Route Controller
-    critical Database Operations
-        Routes ->> MongoDB / Redis: Read/Write Auth & History
-    option LangGraph Agent Mode
-        Routes ->> LangGraph Coordinator: Compile Workflow State
-        LangGraph Coordinator ->> Pinecone: Vector Query (Google Embeddings)
-        Pinecone -->> LangGraph Coordinator: Chunks & Metadata
-        LangGraph Coordinator ->> LLM Provider: Inference Queries
-        LLM Provider -->> LangGraph Coordinator: Node Outputs
-        LangGraph Coordinator -->> FastAPI Gateway: Stream Tokens
+    Client->>FastAPI Gateway: HTTPS / SSE Request (Bearer JWT)
+    FastAPI Gateway->>Middleware: TrustedHost + RequestLogger + CORS
+    Middleware->>Middleware: SlowAPI Rate Limiter & Prompt Injection Guard
+    alt Shutdown Active
+        Middleware-->>Client: 503 Service Unavailable
+    else Active Request
+        Middleware->>Route Controller: Dispatch Route
+        Route Controller->>MongoDB / Redis: Async Read/Write State
+        opt LangGraph Chat Stream
+            Route Controller->>LangGraph Engine: Supervisor Intent Routing
+            LangGraph Engine->>Pinecone: MMR Vector Query (Google Embeddings)
+            Pinecone-->>LangGraph Engine: Chunks + Metadata
+            LangGraph Engine->>LLM Provider: Streaming Inference
+            LLM Provider-->>Client: Progress & Token SSE Frames
+        end
+        opt Automation Studio Execution
+            Route Controller->>DAG Executor: Topological Graph Walk + Sub-Pods
+            DAG Executor-->>Client: Node Trace SSE Stream
+        end
     end
-    FastAPI Gateway -->> Client (Next.js): SSE / HTTP Stream Response
 ```
 
-### Request Lifecycle Middleware
-1. **Graceful Shutdown Middleware**: Tracks in-flight requests. When a termination signal (`SIGINT`/`SIGTERM`) is intercepted, it stops accepting new requests (returning `503 Service Unavailable`) and drains active connections (up to an 8-second timeout) before shutting down MongoDB/Redis clients.
-2. **Rate Limiting**: Integrated via `slowapi` on endpoints (e.g., chat limits) to mitigate DDoS and token exploitation.
-3. **Prompt Injection Guard**: Uses input scanning (`scan_text` and `sanitize`) to block malicious patterns.
-4. **Compression Middleware**: Minimizes size of payload responses, excluding Server-Sent Events (`/api/chat/`) to prevent chunk buffering.
-5. **CORS Middleware**: Safely configures client origins (Localhost, Vercel).
+### Runtime Safeguards
+1. **Graceful Shutdown (`GracefulShutdownMiddleware`)**: Rejects new traffic with `503` on shutdown while notifying active SSE streams and draining in-flight requests cleanly up to an 8-second window.
+2. **SSE-Safe Compression (`CompressionMiddleware`)**: Compresses standard JSON payloads while excluding streaming routes (`/api/chat/`, `/api/documents/upload/stream`, workflow SSE).
+3. **Input & URL Guards**: Scans incoming prompts (`scan_text` / `sanitize`) for injection patterns and validates outbound workflow/tool URLs via `validate_public_url` to block SSRF access to internal metadata IPs.
+4. **Fernet Brain Key Vault**: Third-party provider keys are encrypted with Fernet at rest and decrypted in-memory only when compiling or executing authenticated agent/workflow requests.
 
 ---
 
 ## 3. LangGraph Multi-Agent Orchestrator
 
-The core reasoning logic of TriVisionX is orchestrated using **LangGraph**. The system runs on a shared, stateful memory representation (`AgentState`), coordinating a suite of specialized agents.
+A **Supervisor router** classifies requests and dispatches them into six specialized cyclic `StateGraph` pipelines backed by shared typed state (`query`, `conversation_id`, `user_id`, `selected_llm_provider`, `selected_llm_model`, `retrieved_docs`, `citations`, `summary`, `generated_code`, `code_review`, `test_results`, `analysis_results`, `final_output`):
 
-### Shared State Schema (`AgentState`)
-Every node in the Graph modifies a subset of the shared dictionary:
-- `query` / `conversation_id` / `user_id` / `filename`: Client-supplied metadata.
-- `selected_llm_provider` / `selected_llm_model`: Runtime routing parameters.
-- `requires_context` (bool): Indicates if the query requires external document RAG.
-- `history` / `messages`: Conversation context and thread history.
-- `retrieved_docs` (list): Ingested document chunks from Pinecone.
-- `citations` (list): Evaluated document source nodes with deduplicated citations.
-- `summary` / `generated_code` / `code_review` / `test_results` / `analysis_results`: Node-specific outputs.
-- `final_output` (str): Assembled final markdown sent to the client.
-- `terminate` (bool) / `errors` (list): Graph flow controllers.
+```mermaid
+flowchart TD
+    Sup[Supervisor Router] --> Planner[Planner Node]
+    Planner -->|Research| Retriever[Pinecone MMR Retriever]
+    Planner -->|Coding| CodeGen[Code Generator]
+    Planner -->|Data| DataAnalyst[Data Analyst]
+    Planner -->|Competitive| WebComp[Web + RAG Competitive]
+    Planner -->|Summary / Tech| Summarizer[Summarizer]
+
+    Retriever --> Citation[Citation Validator]
+    Citation --> Summarizer
+    CodeGen --> CodeReview[Code Review] --> Testing[Test Runner] --> Reporter[Reporter Output]
+    WebComp --> Summarizer
+    DataAnalyst --> Summarizer
+    Summarizer --> Reporter
+```
+
+- **Research Workflow**: Executes MMR vector retrieval against Pinecone, verifies chunk relevance, deduplicates source citations, and streams Markdown with reference heatmaps.
+- **Coding Workflow**: Synthesizes typed implementations, audits edge cases/complexity, drafts tests, and packages outputs cleanly.
+- **Competitive Intelligence Workflow**: Blends live web crawls (Jina Reader, Firecrawl, Tavily, Brave, SerpAPI) with workspace documents into comparison matrices.
+- **Data Analysis Workflow**: Parses tabular spreadsheets/CSV structures to produce statistical breakdowns.
 
 ---
 
-## 4. Multi-Agent Workflows & State Diagrams
+## 4. Built-In Visual Automation Studio & DAG Engine
 
-TriVisionX implements 6 core graphs loaded via a central factory:
+TriVisionX includes an end-to-end node-based automation engine (`workflow_compiler.py`, `dag_executor.py`, `workflow_routes.py`, `workflow_scheduler.py`):
 
-````carousel
 ```mermaid
-graph TD
-    %% Research Workflow
-    subgraph Research Workflow
-        Planner[Planner Node] --> Router{Requires Context?}
-        Router -- Yes --> Retriever[Retriever Node]
-        Router -- No --> Summarizer[Summarizer Node]
-        Retriever --> Citation[Citation Node]
-        Citation --> Summarizer
-        Summarizer --> Reporter[Reporter Node]
-        Reporter --> END
-    end
+flowchart LR
+    Prompt["Natural Language Prompt"] -->|POST /api/workflows/compile| Compiler["Workflow Compiler"]
+    Compiler --> Canvas["Interactive Studio Canvas (trigger_d · agent_wide · sub_circle · wait_stadium · tiles)"]
+    Webhook["HMAC Signed Webhook / Cron Job"] --> Executor["Topological DAG Executor"]
+    Canvas -->|Save & Run| Executor
+    Executor -->|Bind target_handle: model/memory/tools| Agent["AI Agent Sub-Pods (Claude · Gemini · GPT-4o · RAG)"]
+    Executor -->|GET /api/workflows/:id/stream| Trace["Live Emerald Canvas Trace & JSON Snapshots"]
 ```
-<!-- slide -->
-```mermaid
-graph TD
-    %% Coding Workflow
-    subgraph Coding Workflow
-        Planner_C[Planner Node] --> CodeGen[Code Generation Node]
-        CodeGen --> CodeReview[Code Review Node]
-        CodeReview --> Testing[Testing Node]
-        Testing --> Reporter_C[Reporter Node]
-        Reporter_C --> END_C((END))
-    end
-```
-<!-- slide -->
-```mermaid
-graph TD
-    %% Data Analysis Workflow
-    subgraph Data Analysis Workflow
-        Planner_DA[Planner Node] --> DataAnalyst[Data Analyst Node]
-        DataAnalyst --> Summarizer_DA[Summarizer Node]
-        Summarizer_DA --> Reporter_DA[Reporter Node]
-        Reporter_DA --> END_DA((END))
-    end
-```
-````
 
-### Detailed Workflow Walkthroughs
-
-### 1. Research Workflow
-- **Planner Node**: Examines the user query and sets `requires_context` to `True` if references are needed.
-- **Retriever Node**: Executes a Maximum Marginal Relevance (MMR) search in the Pinecone vector index using Google GenAI embeddings (`models/embedding-001`). This provides high diversity in the retrieved context chunks.
-- **Citation Node**: Correlates retrieved chunks with original files, deduplicates source markers, and computes a relevance-to-query confidence score.
-- **Summarizer Node**: Synthesizes the deduplicated source chunks into a coherent research response, keeping track of conversation history.
-- **Reporter Node**: Formats the final text, appends verified citations, and structures the markdown blocks for client-side streaming.
-
-### 2. Coding Workflow
-- **Planner Node**: Dispatches the query directly to code workflows.
-- **Code Generation Node**: Generates production-ready, typed implementations based on the query.
-- **Code Review Node**: Reviews the code for algorithmic complexity, memory management, and anti-patterns.
-- **Testing Node**: Drafts unit test blocks to guarantee coverage.
-- **Reporter Node**: Packages code, review critiques, and unit tests into segmented markdown tabs.
-
-### 3. Data Analysis Workflow
-- **Planner Node**: Parses tabular dataset requirements.
-- **Data Analyst Node**: Runs statistical calculations and parses data structures.
-- **Summarizer Node**: Digests raw calculations into high-level summaries.
-- **Reporter Node**: Assembles final statistical logs and charts.
+### Node Semantics & Execution
+- **D-Pill Triggers (`trigger_d`)**: `webhook_inbound`, `cron_schedule`, `github_event`, `email_received`, `document_uploaded`, `manual_trigger`.
+- **AI Agent Hubs (`agent_wide`) & Sub-Pods (`sub_circle`)**: Edges targeting `model`, `memory`, or `tools` attach LLM providers (`llm_model_google`, `llm_model_anthropic`, `llm_model_openai`, `llm_model_groq`, `llm_model_ollama`), vector RAG searches, or HTTP/app integrations directly onto the connected AI Agent runtime.
+- **Human-in-the-Loop Wait Capsules (`wait_stadium`)**: Support pause/approval workflows (`delay_wait`) before downstream dispatches.
+- **Control Flow & Sandbox (`action_tile`, `branch_tile`, `switch_tile`, `merge_tile`)**: Supports `if_condition` true/false routing, `switch_router`, `merge_branches` fan-in synchronization, and AST-safe `python_transform` sandbox execution.
 
 ---
 
-## 5. Storage & Vector Retrieval Data Flow
+## 5. Multimodal RAG & Storage Flow
 
 ```mermaid
-graph LR
-    subgraph File Ingestion Flow
-        Doc[PDF / DOCX / TXT] --> Upload[API: Upload Document]
-        Upload --> Parser[Document Parser & Chunker]
-        Parser --> Embedder[Google GenAI Embeddings]
-        Embedder --> VectorDB[(Pinecone Index)]
-    end
-
-    subgraph Workspace Operations
-        Client[Next.js Client] --> Gateway[FastAPI Gateway]
-        Gateway --> Mongo[(MongoDB Atlas)]
-        Mongo --> Sessions[JWT Auth & Users]
-        Mongo --> Workspace[Tasks, Notes, Events, Emails]
-        Gateway -.-> Cache[(Redis Cache)]
-    end
+flowchart LR
+    Doc["PDF / DOCX / XLSX / PPTX / Code / Image"] -->|POST /api/documents/upload| Parser["Universal Parser + Gemini Vision OCR"]
+    Parser --> Chunker["Window Chunker"]
+    Chunker --> Embedder["Google GenAI Embeddings (gemini-embedding-001)"]
+    Embedder --> Pinecone[(Pinecone Index - User & Filename Filtered)]
+    Client["Next.js Client"] --> Gateway["FastAPI Gateway"] --> Mongo[(MongoDB Atlas Async Repositories)]
+    Mongo --> Entities["Users · Sessions · Messages · Workflows · Logs · Tasks · Events · Notes · Emails · Memories"]
 ```
 
-### Ingestion & Vector Retrieval Data Flow
-1. **Document Upload**: Users upload documents (`PDF`, `DOCX`, `TXT`) to `/api/documents/upload`.
-2. **Chunking & Embedding**: Documents are chunked into structured windows, embedded via Google AI Studio's embedding models, and upserted to Pinecone.
-3. **Retrieval**: During research agent sessions, queries are embedded and routed to Pinecone via MMR retrieval.
-4. **Metadata Filtering**: Results are filtered using `user_id` and `filename` tags to isolate target research pools.
+1. **Multimodal Ingestion**: PDFs automatically fall back to Gemini Vision OCR for scanned pages; Word, Excel, PowerPoint, source code, and image files extract structured text blocks.
+2. **Vector Isolation**: Every Pinecone chunk stores user and filename metadata so retrieval stays scoped strictly to the authenticated owner.
+3. **Long-Term Memory**: Key facts persist in `/api/brain/memories` and power the **Memory Timeline** view across conversations.
 
 ---
 
-## 6. Offline n8n Automation Workflows
+## 6. Deployment Topology
 
-TriVisionX handles asynchronous, non-blocking integrations via an external n8n engine:
-- **Slack Research Bot**: Polls workspace Slack channels, executes query pipelines against the FastAPI Gateway, and posts answers back as threads.
-- **Scheduled Report Generator**: Automatically runs periodic research workflows (daily/weekly) and pushes summaries directly to the email client inbox.
-- **Research Alert Pipeline**: Monitors external sources (RSS Feeds, news APIs), runs retrieval comparisons, and logs warnings for anomalous market indicators.
-
----
-
-## 7. Development & Deployment Topology
-
-### Container Structure
-The codebase uses a multi-stage Docker build process:
-- **Backend (Python 3.11-slim)**:
-  - `builder` stage installs wheels and development libraries.
-  - `runner` stage copies package runtimes and executes `index.py` using `uvicorn` under a non-root system user.
-- **Frontend (Bun + Node)**:
-  - Ingests source files using `bun install`.
-  - Performs `next build` inside the builder.
-  - Outputs a lightweight Next.js standalone folder run via Node.
-
-### Hosting Blueprint
-- **Frontend (Vercel)**: Configured as a Next.js 15 site. Interacts with the backend via `NEXT_PUBLIC_API_BASE_URL`.
-- **Backend (Render)**: Set up as a Docker-backed Web Service. Scaled horizontally behind a load balancer with automated SSL and health checking at `/api/health`.
+- **Backend**: Multi-stage Python `Dockerfile` (`index.py` via Uvicorn) connecting to MongoDB Atlas, Pinecone, and optional Redis.
+- **Frontend**: Next.js 16 standalone production bundle (`frontend/Dockerfile` or Vercel deployment targeting `frontend/` with `NEXT_PUBLIC_API_BASE_URL`).

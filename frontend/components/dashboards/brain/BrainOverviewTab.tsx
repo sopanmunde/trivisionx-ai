@@ -136,7 +136,13 @@ export function BrainOverviewTab({
           }
           badge="Fast"
           status="active"
+          tone="neutral"
           subtitle="First-token response time"
+          insight={{
+            type: "sparkline",
+            values: daysFallback.map((d) => Number(d.requests || d.tokens || 0)),
+            caption: `${liveTtft}ms live`,
+          }}
           onClick={() => setMainTab("telemetry")}
         />
         <DashboardStatCard
@@ -149,7 +155,14 @@ export function BrainOverviewTab({
           }
           badge="Realtime"
           status="active"
+          tone="emerald"
+          trend="up"
           subtitle="Live streaming generation rate"
+          insight={{
+            type: "bars",
+            values: daysFallback.map((d) => Number(d.tokens || 0)),
+            caption: "Weekly token rhythm",
+          }}
           onClick={() => setMainTab("telemetry")}
         />
         <DashboardStatCard
@@ -162,7 +175,14 @@ export function BrainOverviewTab({
           }
           badge={`${successRate.toFixed(1)}%`}
           status="stable"
+          tone="sky"
+          trend="up"
           subtitle="Successful pipeline completion"
+          insight={{
+            type: "progress",
+            percent: Math.round(successRate),
+            targetLabel: "Pipeline reliability",
+          }}
           onClick={() => setMainTab("telemetry")}
         />
         <DashboardStatCard
@@ -175,7 +195,13 @@ export function BrainOverviewTab({
           }
           badge={`${cacheHitRate.toFixed(1)}% Cache`}
           status="neutral"
+          tone="amber"
           subtitle="Semantic retrieval latency"
+          insight={{
+            type: "progress",
+            percent: Math.round(cacheHitRate),
+            targetLabel: "Semantic cache hit",
+          }}
           onClick={() => setMainTab("telemetry")}
         />
       </div>

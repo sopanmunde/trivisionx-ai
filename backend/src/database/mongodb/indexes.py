@@ -56,6 +56,7 @@ async def create_indexes():
 
         await db[COLLECTION_WORKFLOWS].create_index([("user_id", 1), ("created_at", -1)])
         await db[COLLECTION_WORKFLOWS].create_index([("is_active", 1), ("trigger_type", 1)])
+        await db[COLLECTION_WORKFLOWS].create_index("webhook_token", unique=True, sparse=True)
         await db[COLLECTION_WORKFLOW_LOGS].create_index([("workflow_id", 1), ("created_at", -1)])
 
         await db[COLLECTION_INTEGRATIONS].create_index("user_id")

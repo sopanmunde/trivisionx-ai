@@ -761,7 +761,15 @@ export function TaskDashboard() {
               }
               badge="Queued"
               status="neutral"
+              tone="neutral"
               subtitle={`${tasks.length} total tasks`}
+              insight={{
+                type: "segments",
+                segments: [
+                  { label: "Backlog", value: backlogCount, tone: "neutral" },
+                  { label: "Todo", value: todoCount, tone: "sky" },
+                ],
+              }}
             />
             <DashboardStatCard
               icon={<Timer className="size-4" />}
@@ -771,9 +779,15 @@ export function TaskDashboard() {
                   {inProgressCount} <span className="text-xs font-medium text-muted-foreground">active</span>
                 </>
               }
-              badge="~95ms"
+              badge="Running"
               status="active"
-              subtitle="Live execution velocity"
+              tone="sky"
+              subtitle="Active execution queue"
+              insight={{
+                type: "progress",
+                percent: tasks.length > 0 ? Math.round((inProgressCount / tasks.length) * 100) : 0,
+                targetLabel: "Active workload share",
+              }}
             />
             <DashboardStatCard
               icon={<CheckCircle2 className="size-4" />}
@@ -785,7 +799,14 @@ export function TaskDashboard() {
               }
               badge={`${tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0}%`}
               status="stable"
+              tone="emerald"
+              trend="up"
               subtitle="Sprint completion rate"
+              insight={{
+                type: "progress",
+                percent: tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0,
+                targetLabel: "Sprint completion",
+              }}
             />
             <DashboardStatCard
               icon={<TrendingUp className="size-4" />}
@@ -793,7 +814,14 @@ export function TaskDashboard() {
               value={`${avgProgress}%`}
               badge={avgProgress >= 75 ? "On Track" : "In Flight"}
               status={avgProgress >= 75 ? "active" : "stable"}
+              tone={avgProgress >= 75 ? "emerald" : "amber"}
+              trend="up"
               subtitle="Weighted board progress"
+              insight={{
+                type: "bars",
+                values: [backlogCount, todoCount, inProgressCount, doneCount],
+                caption: "Board stage distribution",
+              }}
             />
           </div>
         )}
@@ -962,130 +990,44 @@ export function TaskDashboard() {
                     className="text-xs"
                   />
 
-                {/* Status Dropdown Filter */}
-                <div className="relative">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        className="h-8.5 text-xs bg-transparent border border-dashed border-border px-3 flex items-center gap-1.5 text-foreground hover:bg-muted rounded-xl"
-                      >
-                        <PlusIcon className="size-3 text-muted-foreground mr-0.5" />
-                        <span>Status</span>
-                        {statusFilterList.length > 0 && (
-                          <Badge variant="secondary" className="h-4.5 text-[8.5px] px-1.5 font-mono ml-1 text-foreground bg-muted border-none shrink-0">
-                            {statusFilterList.length}
-                          </Badge>
-                        )}
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-44 bg-card border-border p-1.5 shadow-md z-50 rounded-xl">
-                      <div className="text-[10px] font-bold text-muted-foreground px-2.5 py-1 uppercase tracking-wider">Filter Status</div>
-                      <DropdownMenuSeparator className="my-1 bg-border/60" />
-                      {[
-                        { id: "backlog", label: "Backlog" },
-                        { id: "todo", label: "Todo" },
-                        { id: "in-progress", label: "In Progress" },
-                        { id: "done", label: "Completed" },
-                        { id: "canceled", label: "Canceled" }
-                      ].map((item) => {
-                        const isChecked = statusFilterList.includes(item.id);
-                        const toggleStatus = () => {
-                          setStatusFilterList(prev =>
-                            prev.includes(item.id) ? prev.filter(s => s !== item.id) : [...prev, item.id]
-                          );
-                        };
-                        return (
-                          <div
-                            key={item.id}
-                            onClick={toggleStatus}
-                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-muted cursor-pointer text-xs text-foreground font-semibold select-none transition-colors"
-                          >
-                            {/* Custom Checkbox */}
-                            <div className={cls(
-                              "size-3.5 rounded border flex items-center justify-center transition-all duration-150 shrink-0",
-                              isChecked
-                                ? "bg-foreground border-foreground text-background"
-                                : "bg-transparent border-border"
-                            )}>
-                              {isChecked && (
-                                <svg className="size-2.5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="4">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              )}
-                            </div>
-                            <span>{item.label}</span>
-                          </div>
-                        );
-                      })}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
-                {/* Priority Dropdown Filter */}
-                <div className="relative">
-                  <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                    <SelectTrigger className="h-8.5 text-xs bg-transparent border-dashed border-border px-3 flex items-center gap-1 text-foreground rounded-xl">
-                      <PlusIcon className="size-3 text-muted-foreground mr-0.5" />
-                      <span>Priority</span>
-                      {priorityFilter !== "all" && (
-                        <Badge variant="secondary" className="h-4.5 text-[8.5px] px-1.5 font-mono ml-1 text-foreground bg-muted border-none">
-                          {priorityFilter}
-                        </Badge>
-                      )}
-                    </SelectTrigger>
-                    <SelectContent className="text-xs bg-card border-border rounded-xl">
-                      <SelectItem value="all">All Priorities</SelectItem>
-                      <SelectItem value="low">Low</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="high">High</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {(statusFilterList.length > 0 || priorityFilter !== "all" || searchQuery !== "") && (
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setStatusFilterList([]);
-                      setPriorityFilter("all");
-                      setSearchQuery("");
-                    }}
-                    className="h-8.5 px-2.5 text-xs text-muted-foreground hover:text-foreground font-semibold rounded-xl"
-                  >
-                    Reset
-                  </Button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Custom View columns visibility dropdown toggle */}
-                <div className="relative">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        className="h-8.5 text-xs bg-transparent border border-border px-3 flex items-center gap-1.5 text-foreground hover:bg-muted shadow-xs rounded-xl"
-                      >
-                        <SlidersHorizontal className="size-3 text-muted-foreground" />
-                        <span>View</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-40 bg-card border-border p-1.5 shadow-md z-50 rounded-xl">
-                      <div className="text-[10px] font-bold text-muted-foreground px-2.5 py-1 uppercase tracking-wider">Toggle Columns</div>
-                      <DropdownMenuSeparator className="my-1 bg-border/60" />
-                      {[
-                        { id: "title", label: "Title", badge: "text", color: "bg-muted text-muted-foreground" },
-                        { id: "status", label: "Status", badge: "state", color: "bg-secondary text-secondary-foreground" },
-                        { id: "priority", label: "Priority", badge: "rank", color: "bg-muted text-foreground" },
-                        { id: "progress", label: "Progress", badge: "%", color: "bg-muted text-muted-foreground" }
-                      ].map((col) => {
-                        const isChecked = visibleColumns.includes(col.id);
-                        return (
-                          <div
-                            key={col.id}
-                            onClick={() => toggleColumn(col.id)}
-                            className="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg hover:bg-muted cursor-pointer text-xs text-foreground font-semibold select-none transition-colors"
-                          >
-                            <div className="flex items-center gap-2">
+                  {/* Status Dropdown Filter */}
+                  <div className="relative">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          className="h-8.5 text-xs bg-transparent border border-dashed border-border px-3 flex items-center gap-1.5 text-foreground hover:bg-muted rounded-xl"
+                        >
+                          <PlusIcon className="size-3 text-muted-foreground mr-0.5" />
+                          <span>Status</span>
+                          {statusFilterList.length > 0 && (
+                            <Badge variant="secondary" className="h-4.5 text-[8.5px] px-1.5 font-mono ml-1 text-foreground bg-muted border-none shrink-0">
+                              {statusFilterList.length}
+                            </Badge>
+                          )}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-44 bg-card border-border p-1.5 shadow-md z-50 rounded-xl">
+                        <div className="text-[10px] font-bold text-muted-foreground px-2.5 py-1 uppercase tracking-wider">Filter Status</div>
+                        <DropdownMenuSeparator className="my-1 bg-border/60" />
+                        {[
+                          { id: "backlog", label: "Backlog" },
+                          { id: "todo", label: "Todo" },
+                          { id: "in-progress", label: "In Progress" },
+                          { id: "done", label: "Completed" },
+                          { id: "canceled", label: "Canceled" }
+                        ].map((item) => {
+                          const isChecked = statusFilterList.includes(item.id);
+                          const toggleStatus = () => {
+                            setStatusFilterList(prev =>
+                              prev.includes(item.id) ? prev.filter(s => s !== item.id) : [...prev, item.id]
+                            );
+                          };
+                          return (
+                            <div
+                              key={item.id}
+                              onClick={toggleStatus}
+                              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-muted cursor-pointer text-xs text-foreground font-semibold select-none transition-colors"
+                            >
                               {/* Custom Checkbox */}
                               <div className={cls(
                                 "size-3.5 rounded border flex items-center justify-center transition-all duration-150 shrink-0",
@@ -1099,40 +1041,126 @@ export function TaskDashboard() {
                                   </svg>
                                 )}
                               </div>
-                              <span>{col.label}</span>
+                              <span>{item.label}</span>
                             </div>
-                            <span className={cls("text-[8.5px] font-bold px-1.5 py-0.2 rounded font-mono uppercase tracking-wide", col.color)}>
-                              {col.badge}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                          );
+                        })}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+
+                  {/* Priority Dropdown Filter */}
+                  <div className="relative">
+                    <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                      <SelectTrigger className="h-8.5 text-xs bg-transparent border-dashed border-border px-3 flex items-center gap-1 text-foreground rounded-xl">
+                        <PlusIcon className="size-3 text-muted-foreground mr-0.5" />
+                        <span>Priority</span>
+                        {priorityFilter !== "all" && (
+                          <Badge variant="secondary" className="h-4.5 text-[8.5px] px-1.5 font-mono ml-1 text-foreground bg-muted border-none">
+                            {priorityFilter}
+                          </Badge>
+                        )}
+                      </SelectTrigger>
+                      <SelectContent className="text-xs bg-card border-border rounded-xl">
+                        <SelectItem value="all">All Priorities</SelectItem>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {(statusFilterList.length > 0 || priorityFilter !== "all" || searchQuery !== "") && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setStatusFilterList([]);
+                        setPriorityFilter("all");
+                        setSearchQuery("");
+                      }}
+                      className="h-8.5 px-2.5 text-xs text-muted-foreground hover:text-foreground font-semibold rounded-xl"
+                    >
+                      Reset
+                    </Button>
+                  )}
                 </div>
 
-                {/* Layout View Toggles */}
-                <div className="flex items-center gap-1 p-0.5 rounded-xl bg-muted border border-border h-8.5">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setViewMode("kanban")}
-                    className={cls("h-7 w-7 rounded-lg", viewMode === "kanban" ? "bg-background shadow-xs text-foreground" : "text-muted-foreground")}
-                    title="Kanban Board View"
-                  >
-                    <LayoutGrid className="size-3.5" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setViewMode("list")}
-                    className={cls("h-7 w-7 rounded-lg", viewMode === "list" ? "bg-background shadow-xs text-foreground" : "text-muted-foreground")}
-                    title="Data Table View"
-                  >
-                    <ListIcon className="size-3.5" />
-                  </Button>
+                <div className="flex items-center gap-2">
+                  {/* Custom View columns visibility dropdown toggle */}
+                  <div className="relative">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          className="h-8.5 text-xs bg-transparent border border-border px-3 flex items-center gap-1.5 text-foreground hover:bg-muted shadow-xs rounded-xl"
+                        >
+                          <SlidersHorizontal className="size-3 text-muted-foreground" />
+                          <span>View</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-40 bg-card border-border p-1.5 shadow-md z-50 rounded-xl">
+                        <div className="text-[10px] font-bold text-muted-foreground px-2.5 py-1 uppercase tracking-wider">Toggle Columns</div>
+                        <DropdownMenuSeparator className="my-1 bg-border/60" />
+                        {[
+                          { id: "title", label: "Title", badge: "text", color: "bg-muted text-muted-foreground" },
+                          { id: "status", label: "Status", badge: "state", color: "bg-secondary text-secondary-foreground" },
+                          { id: "priority", label: "Priority", badge: "rank", color: "bg-muted text-foreground" },
+                          { id: "progress", label: "Progress", badge: "%", color: "bg-muted text-muted-foreground" }
+                        ].map((col) => {
+                          const isChecked = visibleColumns.includes(col.id);
+                          return (
+                            <div
+                              key={col.id}
+                              onClick={() => toggleColumn(col.id)}
+                              className="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg hover:bg-muted cursor-pointer text-xs text-foreground font-semibold select-none transition-colors"
+                            >
+                              <div className="flex items-center gap-2">
+                                {/* Custom Checkbox */}
+                                <div className={cls(
+                                  "size-3.5 rounded border flex items-center justify-center transition-all duration-150 shrink-0",
+                                  isChecked
+                                    ? "bg-foreground border-foreground text-background"
+                                    : "bg-transparent border-border"
+                                )}>
+                                  {isChecked && (
+                                    <svg className="size-2.5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="4">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  )}
+                                </div>
+                                <span>{col.label}</span>
+                              </div>
+                              <span className={cls("text-[8.5px] font-bold px-1.5 py-0.2 rounded font-mono uppercase tracking-wide", col.color)}>
+                                {col.badge}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+
+                  {/* Layout View Toggles */}
+                  <div className="flex items-center gap-1 p-0.5 rounded-xl bg-muted border border-border h-8.5">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setViewMode("kanban")}
+                      className={cls("h-7 w-7 rounded-lg", viewMode === "kanban" ? "bg-background shadow-xs text-foreground" : "text-muted-foreground")}
+                      title="Kanban Board View"
+                    >
+                      <LayoutGrid className="size-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setViewMode("list")}
+                      className={cls("h-7 w-7 rounded-lg", viewMode === "list" ? "bg-background shadow-xs text-foreground" : "text-muted-foreground")}
+                      title="Data Table View"
+                    >
+                      <ListIcon className="size-3.5" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
               </div>
             </Card>
 

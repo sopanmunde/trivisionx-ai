@@ -1,376 +1,118 @@
-# API Reference — TriVisionX Platform
+# API Reference — TriVisionX AI Platform
 
-> **Base URL (local):** `http://localhost:8000`  
-> **Authentication:** Bearer JWT token in `Authorization` header  
-> **OpenAPI UI:** `http://localhost:8000/docs`  
-> **ReDoc:** `http://localhost:8000/redoc`
-
----
-
-## Authentication
-
-### POST /api/auth/register
-Create a new user account.
-
-**Request Body**
-```json
-{
-  "email": "user@example.com",
-  "username": "johndoe",
-  "first_name": "John",
-  "last_name": "Doe",
-  "password": "SecurePass123!",
-  "confirm_password": "SecurePass123!"
-}
-```
-
-**Response** `201 Created`
-```json
-{ "message": "Account created successfully" }
-```
+> **Local Base URL:** `http://localhost:8000`
+> **Auth Header:** `Authorization: Bearer <jwt_token>`
+> **Interactive OpenAPI Docs:** `http://localhost:8000/docs` · **ReDoc:** `http://localhost:8000/redoc`
 
 ---
 
-### POST /api/auth/login
-Authenticate and receive a JWT token.
+## 1. Authentication & OAuth2
 
-**Request Body**
-```json
-{ "email": "user@example.com", "password": "SecurePass123!" }
-```
-
-**Response** `200 OK`
-```json
-{ "access_token": "eyJ...", "token_type": "bearer" }
-```
+- `POST /api/auth/register` — Register a new user account (`email`, `username`, `first_name`, `last_name`, `password`). Returns `201 Created`.
+- `POST /api/auth/login` — Authenticate with credentials and receive `{ "access_token", "token_type": "bearer" }`.
+- `GET /api/auth/me` · `PUT /api/auth/me` · `DELETE /api/auth/me` — Fetch, update, or delete the authenticated user profile.
+- `GET /api/auth/google/login` · `POST /api/auth/google/callback` — Google OAuth2 authorization initiation & token callback.
+- `GET /api/auth/github/login` · `POST /api/auth/github/callback` — GitHub OAuth2 authorization initiation & token callback.
 
 ---
 
-### GET /api/auth/me
-Get current user profile. **Requires auth.**
+## 2. Multi-Agent Chat & Conversations
 
-**Response** `200 OK`
-```json
-{
-  "email": "user@example.com",
-  "username": "johndoe",
-  "first_name": "John",
-  "last_name": "Doe",
-  "created_at": "2024-01-15T10:00:00"
-}
-```
+### `POST /api/chat` (SSE Streaming)
+Streams LangGraph supervisor routing, intermediate stage events, citation packets, and response tokens over `text/event-stream`. **Requires auth.**
+
+### Conversation History (`/api/conversations`)
+- `GET /api/conversations/` — List conversations for current user.
+- `POST /api/conversations/` — Create a new conversation session.
+- `GET /api/conversations/{conversation_id}/messages` — Retrieve message history with sources and agent metadata.
+- `DELETE /api/conversations/{conversation_id}` — Delete a conversation and its messages.
 
 ---
 
-## Chat (SSE Streaming)
+## 3. Visual Automation Studio & Workflows (`/api/workflows`)
 
-### POST /api/chat/
-Send a research query. Returns Server-Sent Events stream. **Requires auth.**
-
-**Request Body**
-```json
-{
-  "msg": "What are the key findings on transformer architectures?",
-  "conversation_id": "65abc123def456789"  // optional
-}
-```
-
-**Response** `200 OK` — `text/event-stream`
-
-Events are emitted progressively:
-```
-data: {"node": "planner", "status": "running"}
-data: {"node": "planner", "status": "completed"}
-data: {"node": "retriever", "status": "running"}
-data: {"node": "retriever", "status": "completed"}
-data: {"type": "citations", "data": [{...}]}
-data: {"node": "summarizer", "status": "running"}
-data: {"type": "token", "data": "Based on"}
-data: {"type": "token", "data": " the retrieved documents"}
-data: {"node": "summarizer", "status": "completed"}
-data: {"node": "reporter", "status": "completed"}
-data: {"done": true, "sources": [{...}]}
-```
-
-**Citation Object Schema**
-```json
-{
-  "index": 1,
-  "rank": 1,
-  "doc_id": "abc123",
-  "source": "paper.pdf",
-  "filename": "paper.pdf",
-  "page": 3,
-  "chunk_index": 5,
-  "total_chunks": 42,
-  "snippet": "Key finding from the document...",
-  "confidence": 0.95,
-  "uploaded_at": "2024-01-15T10:00:00"
-}
-```
+- `GET /api/workflows/catalog` — Returns canonical studio node definitions (`nodes`) and blueprint workflow presets (`blueprints`).
+- `POST /api/workflows/compile` — Compiles a natural-language `prompt` (with optional `provider` and `model`) into a typed node/edge workflow draft (`WorkflowCompileRequest`). **Requires auth.**
+- `GET /api/workflows` · `POST /api/workflows` — List or create saved visual workflows and cron triggers.
+- `GET /api/workflows/{workflow_id}` · `PUT /api/workflows/{workflow_id}` · `DELETE /api/workflows/{workflow_id}` — Inspect, update nodes/edges/schedules, or remove a saved workflow.
+- `POST /api/workflows/{workflow_id}/run` — Queue asynchronous background workflow execution.
+- `POST /api/workflows/{workflow_id}/execute` — Execute workflow synchronously and return step-by-step `node_snapshots` for immediate Studio Data I/O inspection.
+- `GET /api/workflows/{workflow_id}/stream` — Server-Sent Events stream emitting `node_start`, `node_complete`, and `workflow_complete` events in real time (`?token=` or Bearer header).
+- `GET /api/workflows/{workflow_id}/logs` — Retrieve historical workflow runs and snapshot payloads.
+- `POST /api/workflows/hooks/{webhook_token}` — Public incoming webhook endpoint verifying optional `HMAC-SHA256` signatures before queuing workflow runs.
+- `POST /api/workflows/{workflow_id}/webhook/rotate` — Generate and return a fresh HMAC webhook signing secret.
 
 ---
 
-## Documents
+## 4. Multimodal RAG Documents (`/api/documents`)
 
-### POST /api/documents/upload
-Upload a document for RAG ingestion. **Requires auth.**
-
-**Request** `multipart/form-data`
-- `file`: PDF, DOCX, or TXT file (max 50MB)
-
-**Response** `200 OK`
-```json
-{
-  "message": "Document ingested and indexed successfully",
-  "filename": "research_paper.pdf",
-  "chunks": 47
-}
-```
+- `POST /api/documents/upload` — Upload and index documents (PDF w/ Vision OCR fallback, DOCX, ODT, RTF, XLSX/CSV, PPTX, HTML, Markdown, code, images).
+- `POST /api/documents/upload/stream` — Streaming ingestion progress frames for large documents.
+- `GET /api/documents` — List indexed documents and metadata for the authenticated user.
+- `GET /api/documents/{document_id}/download` — Download stored file content.
+- `DELETE /api/documents/{document_id}` — Remove document metadata and delete corresponding Pinecone vectors.
 
 ---
 
-### GET /api/documents/
-List all documents uploaded by the current user. **Requires auth.**
+## 5. Brain Key Vault, Benchmarks & Memory Timeline (`/api/brain`)
 
-**Response** `200 OK`
-```json
-[
-  {
-    "id": "65abc...",
-    "user_id": "user123",
-    "filename": "research_paper.pdf",
-    "file_type": "pdf",
-    "chunk_count": 47,
-    "uploaded_at": "2024-01-15T10:00:00"
-  }
-]
-```
+- `GET /api/brain/providers` · `PUT /api/brain/providers/{provider_id}` — Read or update cloud/local LLM provider presets and defaults.
+- `POST /api/brain/providers/{provider_id}/ping` · `POST /api/brain/providers/{provider_id}/benchmark` — Verify connectivity and measure response readiness across configured providers.
+- `GET /api/brain/keys` · `POST /api/brain/keys` · `PUT /api/brain/keys/{key_id}` · `DELETE /api/brain/keys/{key_id}` — Manage Fernet-encrypted provider API keys.
+- `GET /api/brain/telemetry` · `POST /api/brain/telemetry` · `GET /api/brain/telemetry/stats` — Record and read model telemetry logs.
+- `GET /api/brain/memories` · `POST /api/brain/memories` · `DELETE /api/brain/memories/{fact_id}` — Manage persistent cross-session facts shown in the Memory Timeline.
 
 ---
 
-## Reports
+## 6. Multimodal Audio Studio (`/api/audio`)
 
-### POST /api/reports/generate
-Generate a structured research report. **Requires auth.**
-
-**Request Body**
-```json
-{
-  "query": "Summarize key findings on large language model alignment",
-  "conversation_id": "65abc123",  // optional
-  "top_k": 10
-}
-```
-
-**Response** `200 OK`
-```json
-{
-  "report_id": "65def...",
-  "query": "Summarize key findings...",
-  "report": "# Summarize key findings...\n\n## Executive Summary\n...",
-  "citations": [{...}]
-}
-```
+- `POST /api/audio/transcribe` — Transcribe spoken audio blobs using configured multimodal Google Gemini inference.
+- `GET /api/audio/tts` — Convert text responses into an audio stream for playback.
 
 ---
 
-### GET /api/reports/history
-Get report history for current user. **Requires auth.**
+## 7. Workspace Productivity Modules & Publishing
 
-**Response** `200 OK`
-```json
-[
-  {
-    "id": "65def...",
-    "user_id": "user123",
-    "query": "LLM alignment research",
-    "summary": "First 500 chars...",
-    "created_at": "2024-01-15T10:00:00"
-  }
-]
-```
+### Tasks (`/api/tasks`)
+- `GET /api/tasks` · `POST /api/tasks` · `PUT /api/tasks/{task_id}` · `DELETE /api/tasks/{task_id}`
+- `GET /api/tasks/export`, `/export/excel`, `/export/pdf`, `/export/docx`, `/export/md`
+- `POST /api/tasks/{task_id}/export/jira` — Push workspace task directly to Jira.
 
----
+### Calendar Events (`/api/events`), Inbox Emails (`/api/emails`), & Notes (`/api/notes`)
+- `GET/POST /api/events` · `PUT/DELETE /api/events/{event_id}`
+- `GET/POST /api/emails` · `PUT/DELETE /api/emails/{email_id}`
+- `GET/POST /api/notes` · `PUT/DELETE /api/notes/{note_id}` · `POST /api/notes/{note_id}/ai-action`
 
-### GET /api/reports/{report_id}/export
-Download report as Markdown file. **Requires auth.**
-
-**Response** `200 OK` — `text/markdown`  
-Content-Disposition: `attachment; filename="report-{id}.md"`
+### Reports & Third-Party Publishing (`/api/reports`, `/api/research-sessions`)
+- `POST /api/reports/generate` · `GET /api/reports/history`
+- `GET /api/reports/{report_id}/export`, `/export/pdf`, `/export/docx`, `/export/xlsx`
+- `POST /api/reports/{report_id}/publish/slack` · `/publish/teams` · `/publish/notion` · `/publish/confluence` · `/publish/jira`
 
 ---
 
-### GET /api/research-sessions
-Alias for `GET /api/reports/history`. **Requires auth.**
+## 8. Sandboxed Tools, Integrations & Security Audits
+
+### Tools (`/api/tools`)
+- `POST /api/tools/execute` — Execute Python code inside an isolated sandbox timeout wrapper.
+- `POST /api/tools/fetch-url` — Extract web content cleanly via SSRF-checked fetch / Jina Reader / Firecrawl.
+- `POST /api/tools/search` — Query web search providers (Tavily / SerpAPI / Brave).
+- `POST /api/tools/github/repo` · `POST /api/tools/github/issue` — Inspect GitHub repositories and open issues.
+
+### Integrations, Audit Logs & System Health
+- `GET /api/integrations` · `PUT /api/integrations` — Read and persist connected app webhook settings (Slack, Teams, Notion, Confluence, Jira, GitHub).
+- `GET /api/audit-logs` · `GET /api/audit-logs/conversation/{conversation_id}` · `GET /api/audit-logs/{log_id}` — Query workspace audit log entries.
+- `GET /api/models/` · `GET /api/health/` · `POST /api/contact`
 
 ---
 
-## Conversations
+## Common Error Codes
 
-### GET /api/conversations/
-List all conversations for current user. **Requires auth.**
-
-**Response** `200 OK`
-```json
-[
-  {
-    "id": "65abc...",
-    "user_id": "user123",
-    "title": "LLM Research Session",
-    "messageCount": 12,
-    "preview": "Last message preview...",
-    "created_at": "2024-01-15T10:00:00",
-    "updated_at": "2024-01-15T11:30:00"
-  }
-]
-```
-
----
-
-### POST /api/conversations/
-Create a new conversation. **Requires auth.**
-
-**Request Body**
-```json
-{ "title": "New Research Session" }
-```
-
-**Response** `201 Created`
-```json
-{
-  "id": "65abc...",
-  "user_id": "user123",
-  "title": "New Research Session",
-  "created_at": "2024-01-15T10:00:00",
-  "updated_at": "2024-01-15T10:00:00"
-}
-```
-
----
-
-### GET /api/conversations/{id}/messages
-Get all messages in a conversation. **Requires auth.**
-
-**Response** `200 OK`
-```json
-[
-  {
-    "id": "65msg...",
-    "conversation_id": "65abc...",
-    "role": "user",
-    "content": "What are the key LLM findings?",
-    "sources": [],
-    "created_at": "2024-01-15T10:00:00"
-  },
-  {
-    "id": "65msg2...",
-    "conversation_id": "65abc...",
-    "role": "assistant",
-    "content": "## Key Findings\n\n...",
-    "sources": [{...}],
-    "created_at": "2024-01-15T10:00:05"
-  }
-]
-```
-
----
-
-### DELETE /api/conversations/{id}
-Delete a conversation and all its messages. **Requires auth.**
-
-**Response** `200 OK`
-```json
-{ "message": "Conversation deleted", "messages_deleted": 12 }
-```
-
----
-
-## Models
-
-### GET /api/models/
-Get active AI model configuration and agent descriptions.
-
-**Response** `200 OK`
-```json
-{
-  "llm": {
-    "provider": "Google Gemini",
-    "chat_model": "gemini-2.5-flash",
-    "streaming": true
-  },
-  "embeddings": {
-    "provider": "HuggingFace",
-    "model": "sentence-transformers/all-MiniLM-L12-v2",
-    "dimensions": 384
-  },
-  "rag": {
-    "chunk_size": 1000,
-    "retrieval_top_k": 6,
-    "retrieval_strategy": "MMR"
-  },
-  "vector_store": {
-    "provider": "Pinecone",
-    "index": "trivisionx-ui"
-  },
-  "agents": [
-    { "name": "Research Planner", "node": "planner", "role": "..." },
-    { "name": "Retrieval Agent", "node": "retriever", "role": "..." },
-    { "name": "Citation Agent", "node": "citation", "role": "..." },
-    { "name": "Summarization Agent", "node": "summarizer", "role": "..." },
-    { "name": "Report Agent", "node": "reporter", "role": "..." }
-  ],
-  "pipeline": "LangGraph 5-node multi-agent research workflow",
-  "version": "3.0.0"
-}
-```
-
----
-
-## Health
-
-### GET /api/health/
-Comprehensive dependency health check.
-
-**Response** `200 OK`
-```json
-{
-  "status": "healthy",
-  "version": "3.0.0",
-  "project": "TriVisionX",
-  "total_check_ms": 45.2,
-  "dependencies": {
-    "mongodb": { "status": "healthy", "latency_ms": 12.3 },
-    "pinecone": { "status": "healthy", "index": "trivisionx-ui", "latency_ms": 8.1 },
-    "langgraph": { "status": "healthy", "nodes": ["planner","retriever","citation","summarizer","reporter"], "latency_ms": 0.3 },
-    "redis": { "status": "disabled", "note": "REDIS_URL not configured" }
-  }
-}
-```
-
-**Status values**
-| Value | Meaning |
+| HTTP Status | Meaning |
 |---|---|
-| `healthy` | All core dependencies reachable |
-| `degraded` | One or more core services unhealthy |
-| `disabled` | Optional service (Redis) not configured |
-
----
-
-## Error Responses
-
-All errors follow this shape:
-```json
-{ "detail": "Human-readable error message" }
-```
-
-| Code | Meaning |
-|---|---|
-| 400 | Bad request (prompt injection detected, invalid format) |
-| 401 | Missing or invalid JWT token |
-| 403 | Access forbidden |
-| 404 | Resource not found |
-| 409 | Conflict (email already registered) |
-| 422 | Validation error (empty query, oversized file) |
-| 500 | Internal server error (RAG or LLM failure) |
-| 503 | External service unavailable (Pinecone, LLM) |
+| `400` | Bad request (prompt injection blocked, invalid expression, or SSRF guard violation) |
+| `401` | Missing, expired, or invalid JWT / webhook HMAC signature |
+| `404` | Requested resource or workflow not found |
+| `409` | Conflict (duplicate account or paused webhook workflow) |
+| `422` | Pydantic schema validation failure |
+| `429` | SlowAPI rate limit exceeded |
+| `500` / `503` | Upstream dependency error or graceful shutdown in progress |

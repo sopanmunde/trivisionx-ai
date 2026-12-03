@@ -8,10 +8,9 @@ import { Button } from "@/components/ui/button";
 
 const footerLinks = {
   Company: [
-    { label: "Testimonials", href: "/#testimonials" },
     { label: "Features", href: "/#features" },
     { label: "Benefits", href: "/#benefits" },
-    { label: "Pricing", href: "/#pricing" },
+    { label: "FAQ", href: "/#faq" },
     { label: "Blog", href: "/blog" },
   ],
   Help: [

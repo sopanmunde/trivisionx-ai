@@ -27,6 +27,8 @@ import {
   Maximize2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { DashboardSectionCard, DashboardStatCard } from "@/components/ui/dashboard-blocks";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -192,21 +194,21 @@ export function BrainTelemetryTab({
   };
 
   return (
-    <div className="flex-1 p-4 sm:p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background/50">
+    <div className="flex-1 p-4 sm:p-6 overflow-y-auto scrollbar-thin space-y-6 bg-background">
       {/* Telemetry Control Bar */}
-      <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+      <Card className="border-border hover:border-border-strong flex-row flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-muted border border-border">
-            <Activity className="size-5 text-foreground animate-pulse" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-muted/70 dark:bg-white/[0.06] dark:border-white/10">
+            <Activity className="size-4.5 text-foreground animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-xs font-bold text-foreground">Real-Time Brain Telemetry Engine</h3>
-              <span className="inline-flex items-center rounded-md bg-secondary text-secondary-foreground border border-border text-[9.5px] font-bold px-2 py-0.5">
-                {telemetryLive ? "LIVE STREAMING" : "PAUSED"}
+              <h3 className="text-[14px] font-semibold text-foreground">Real-Time Brain Telemetry Engine</h3>
+              <span className="inline-flex items-center rounded-full bg-secondary text-secondary-foreground border border-border text-[10px] font-semibold px-2 py-0.5">
+                {telemetryLive ? "LIVE" : "PAUSED"}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Active metrics tracking for model tokens, active latency, vector memory &amp; throughput</p>
+            <p className="text-[12.5px] text-muted-foreground mt-0.5">Active metrics tracking for model tokens, latency, vector memory &amp; throughput</p>
           </div>
         </div>
 
@@ -261,211 +263,209 @@ export function BrainTelemetryTab({
               size="sm"
               variant="secondary"
               onClick={onRefresh}
-              className="h-8 text-xs font-semibold gap-1.5 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/30 cursor-pointer"
+              className="h-8 text-xs font-semibold gap-1.5 cursor-pointer border border-border"
             >
-              <Zap className="size-3.5 text-primary" />
+              <Zap className="size-3.5 text-foreground" />
               Refresh Snapshot
             </Button>
           )}
         </div>
-      </div>
+      </Card>
 
-      {/* Key Telemetry Stat Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4.5">
-        {/* 1. Active Latency Card */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Clock className="size-4 text-foreground" /> Active Latency (TTFT)
-            </span>
-            <span className="size-2.5 rounded-full bg-foreground animate-ping" />
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveTtft} <span className="text-sm font-semibold text-muted-foreground">ms</span></span>
-            <span className="inline-flex items-center rounded bg-secondary text-secondary-foreground border border-border text-[10px] font-bold px-1.5 py-0.5">
-              {liveP95 > 0 ? `p95 ${liveP95}ms` : "Idle"}
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Model Tokens Generation Rate */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Zap className="size-4 text-foreground" /> Token Stream Speed
-            </span>
-            <span className="inline-flex items-center rounded text-[10px] font-mono font-bold px-1.5 py-0.5 border border-border text-foreground bg-secondary">
-              Realtime
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveTokensPerSec}</span>
-            <span className="text-xs text-muted-foreground font-mono font-semibold">tokens / sec</span>
-          </div>
-        </div>
-
-        {/* 3. Request Throughput & Success Rate */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Gauge className="size-4 text-foreground" /> Active Throughput
-            </span>
-            <span className="text-xs font-bold text-secondary-foreground bg-secondary px-1.5 py-0.5 rounded border border-border">{successRate.toFixed(1)}% Success</span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveReqPerMin}</span>
-            <span className="text-xs text-muted-foreground font-mono font-semibold">requests / min</span>
-          </div>
-        </div>
-
-        {/* 4. Vector Search & RAG Speed */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs hover:bg-accent/30 hover:border-foreground/25 transition-all cursor-pointer p-5 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-foreground flex items-center gap-2">
-              <Layers className="size-4 text-foreground" /> Vector RAG Search
-            </span>
-            <span className="text-xs font-bold text-foreground bg-muted px-1.5 py-0.5 rounded border border-border">{cacheHitRate.toFixed(1)}% Cache</span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black font-mono text-foreground tracking-tight">{liveVectorLatency} <span className="text-sm font-semibold text-muted-foreground">ms</span></span>
-            <span className="text-xs text-muted-foreground font-mono font-semibold">query speed</span>
-          </div>
-        </div>
+      {/* Key Telemetry Stat Cards Grid (AdminCN KPI Pattern) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <DashboardStatCard
+          icon={<Clock className="size-4" />}
+          title="Active Latency (TTFT)"
+          value={
+            <>
+              {liveTtft} <span className="text-xs font-semibold text-muted-foreground">ms</span>
+            </>
+          }
+          badge={liveP95 > 0 ? `p95 ${liveP95}ms` : "Idle"}
+          tone="neutral"
+          subtitle="First-token response time"
+          insight={{
+            type: "sparkline",
+            values: telemetryStreamLogs.slice(0, 12).reverse().map((l) => Number(l.latency || 0)),
+            caption: liveP95 > 0 ? `p95 ${liveP95}ms` : "stream",
+          }}
+          indicator={<span className="size-2 rounded-full bg-emerald-500 animate-pulse block" />}
+        />
+        <DashboardStatCard
+          icon={<Zap className="size-4" />}
+          title="Token Stream Speed"
+          value={
+            <>
+              {liveTokensPerSec} <span className="text-xs font-semibold text-muted-foreground">tok/s</span>
+            </>
+          }
+          badge="Realtime"
+          tone="emerald"
+          trend="up"
+          subtitle="Live tokens per second"
+          insight={{
+            type: "bars",
+            values: throughputGraph.slice(-10),
+            caption: `${telemetryWindow} throughput bars`,
+          }}
+        />
+        <DashboardStatCard
+          icon={<Gauge className="size-4" />}
+          title="Active Throughput"
+          value={
+            <>
+              {liveReqPerMin} <span className="text-xs font-semibold text-muted-foreground">req/min</span>
+            </>
+          }
+          badge={`${successRate.toFixed(1)}%`}
+          tone="sky"
+          trend="up"
+          subtitle="Success across pipeline"
+          insight={{
+            type: "progress",
+            percent: Math.round(successRate),
+            targetLabel: "Success ratio",
+          }}
+        />
+        <DashboardStatCard
+          icon={<Layers className="size-4" />}
+          title="Vector RAG Search"
+          value={
+            <>
+              {liveVectorLatency} <span className="text-xs font-semibold text-muted-foreground">ms</span>
+            </>
+          }
+          badge={`${cacheHitRate.toFixed(1)}% Cache`}
+          tone="amber"
+          subtitle="Semantic retrieval speed"
+          insight={{
+            type: "progress",
+            percent: Math.round(cacheHitRate),
+            targetLabel: "Semantic cache",
+          }}
+        />
       </div>
 
       {/* Section 2: Visual Data Telemetry Bars & Latency Spectrum */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Visual Telemetry Bars: Model Token Allocation */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5.5 space-y-4.5">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-muted border border-border">
-                <TrendingUp className="size-4.5 text-foreground" />
-              </div>
-              <div>
-                <h4 className="text-sm font-extrabold text-foreground">Model Token Consumption Breakdown</h4>
-                <p className="text-xs text-muted-foreground">Token allocation ratio by active provider engine</p>
-              </div>
-            </div>
-            <span className="text-xs font-mono text-foreground font-bold bg-muted px-2.5 py-1 rounded-md border border-border">
-              {formatCompactTokens(totalTokens)} Total Tokens
+        <DashboardSectionCard
+          title="Model Token Consumption Breakdown"
+          description="Token allocation ratio by active provider engine"
+          icon={<TrendingUp className="size-4" />}
+          action={
+            <span className="text-xs font-mono text-foreground font-semibold bg-muted px-2.5 py-1 rounded-md border border-border">
+              {formatCompactTokens(totalTokens)} Tokens
             </span>
-          </div>
-
-          <div className="space-y-4 pt-1">
-            {providerShare.length > 0 ? (
-              providerShare.slice(0, 6).map((item, idx) => {
-                const colors = [
-                  { bar: "bg-foreground", text: "text-foreground" },
-                  { bar: "bg-foreground/75", text: "text-foreground/85" },
-                  { bar: "bg-foreground/55", text: "text-muted-foreground" },
-                  { bar: "bg-foreground/40", text: "text-muted-foreground" },
-                  { bar: "bg-muted-foreground/40", text: "text-muted-foreground" },
-                ];
-                const palette = colors[idx % colors.length];
-                return (
-                  <div key={item.id} className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="font-bold text-foreground flex items-center gap-2 text-xs">
-                        <span className={cn("size-2.5 rounded-full shadow-xs", palette.bar)} />
-                        {item.name}
-                      </span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-muted-foreground font-medium">{formatCompactTokens(item.tokens)}</span>
-                        <span className={cn("font-extrabold text-xs w-12 text-right", palette.text)}>{item.percentage}%</span>
-                      </div>
-                    </div>
-                    <div className="h-3 w-full rounded-full bg-muted/80 overflow-hidden border border-border/60 p-0.5">
-                      <div
-                        className={cn("h-full rounded-full transition-all duration-500 shadow-xs", palette.bar)}
-                        style={{ width: `${item.percentage}%` }}
-                      />
+          }
+          contentClassName="space-y-4"
+        >
+          {providerShare.length > 0 ? (
+            providerShare.slice(0, 6).map((item, idx) => {
+              const colors = [
+                { bar: "bg-foreground", text: "text-foreground" },
+                { bar: "bg-foreground/75", text: "text-foreground/85" },
+                { bar: "bg-foreground/55", text: "text-muted-foreground" },
+                { bar: "bg-foreground/40", text: "text-muted-foreground" },
+                { bar: "bg-muted-foreground/40", text: "text-muted-foreground" },
+              ];
+              const palette = colors[idx % colors.length];
+              return (
+                <div key={item.id} className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-bold text-foreground flex items-center gap-2 text-xs">
+                      <span className={cn("size-2.5 rounded-full shadow-xs", palette.bar)} />
+                      {item.name}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-muted-foreground font-medium">{formatCompactTokens(item.tokens)}</span>
+                      <span className={cn("font-extrabold text-xs w-12 text-right", palette.text)}>{item.percentage}%</span>
                     </div>
                   </div>
-                );
-              })
-            ) : (
-              <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
-                No model token usage recorded yet. Execute chat or benchmark runs to view breakdown.
-              </div>
-            )}
-          </div>
-        </div>
+                  <div className="h-3 w-full rounded-full bg-muted/80 overflow-hidden border border-border/60 p-0.5">
+                    <div
+                      className={cn("h-full rounded-full transition-all duration-500 shadow-xs", palette.bar)}
+                      style={{ width: `${item.percentage}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
+              No model token usage recorded yet. Execute chat or benchmark runs to view breakdown.
+            </div>
+          )}
+        </DashboardSectionCard>
 
         {/* Latency Spectrum & Provider Response Speed Bars */}
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5.5 space-y-4.5">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-muted border border-border">
-                <Activity className="size-4.5 text-foreground" />
-              </div>
-              <div>
-                <h4 className="text-sm font-extrabold text-foreground">Measured Provider Latency (TTFT)</h4>
-                <p className="text-xs text-muted-foreground">Observed response latency per configured provider</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center rounded-md border text-xs font-mono font-bold border-border text-foreground bg-secondary px-2 py-0.5">
+        <DashboardSectionCard
+          title="Measured Provider Latency (TTFT)"
+          description="Observed response latency per configured provider"
+          icon={<Activity className="size-4" />}
+          action={
+            <span className="inline-flex items-center rounded-md border text-xs font-mono font-semibold border-border text-foreground bg-secondary px-2 py-0.5">
               Measured Only
             </span>
-          </div>
-
-          <div className="space-y-4 pt-1">
-            {(() => {
-              const measured = providers.filter((p) => (p.latency || 0) > 0).sort((a, b) => (a.latency || 0) - (b.latency || 0));
-              if (measured.length === 0) {
-                return (
-                  <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
-                    Run "Test Connection" or "Run Benchmark" in Config to measure real provider latency.
-                  </div>
-                );
-              }
-              const maxLat = Math.max(100, ...measured.map((m) => m.latency || 0));
-              return measured.map((p) => {
-                const lat = p.latency || 0;
-                const barPct = Math.min(100, Math.max(8, Math.round((lat / maxLat) * 100)));
-                const rating = lat < 200 ? "Ultra Fast" : lat < 600 ? "Fast" : "Standard";
-                const color = lat < 200 ? "bg-foreground" : lat < 600 ? "bg-foreground/65" : "bg-muted-foreground/50";
-                return (
-                  <div key={p.id} className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="font-bold text-foreground truncate max-w-[240px] text-xs">{p.name}</span>
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs text-muted-foreground font-sans font-medium">{rating}</span>
-                        <span className="font-extrabold text-foreground w-16 text-right text-xs">{lat} ms</span>
-                      </div>
-                    </div>
-                    <div className="h-3 w-full rounded-full bg-muted/80 overflow-hidden border border-border/60 p-0.5">
-                      <div
-                        className={cn("h-full rounded-full transition-all duration-500 shadow-xs", color)}
-                        style={{ width: `${barPct}%` }}
-                      />
+          }
+          contentClassName="space-y-4"
+        >
+          {(() => {
+            const measured = providers.filter((p) => (p.latency || 0) > 0).sort((a, b) => (a.latency || 0) - (b.latency || 0));
+            if (measured.length === 0) {
+              return (
+                <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
+                  Run "Test Connection" or "Run Benchmark" in Config to measure real provider latency.
+                </div>
+              );
+            }
+            const maxLat = Math.max(100, ...measured.map((m) => m.latency || 0));
+            return measured.map((p) => {
+              const lat = p.latency || 0;
+              const barPct = Math.min(100, Math.max(8, Math.round((lat / maxLat) * 100)));
+              const rating = lat < 200 ? "Ultra Fast" : lat < 600 ? "Fast" : "Standard";
+              const color = lat < 200 ? "bg-foreground" : lat < 600 ? "bg-foreground/65" : "bg-muted-foreground/50";
+              return (
+                <div key={p.id} className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="font-bold text-foreground truncate max-w-[240px] text-xs">{p.name}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-muted-foreground font-sans font-medium">{rating}</span>
+                      <span className="font-extrabold text-foreground w-16 text-right text-xs">{lat} ms</span>
                     </div>
                   </div>
-                );
-              });
-            })()}
-          </div>
-        </div>
+                  <div className="h-3 w-full rounded-full bg-muted/80 overflow-hidden border border-border/60 p-0.5">
+                    <div
+                      className={cn("h-full rounded-full transition-all duration-500 shadow-xs", color)}
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            });
+          })()}
+        </DashboardSectionCard>
       </div>
 
       {/* Section 3: Live Throughput Spectrum Graph & Live Stream Log */}
       <div className={cn("grid gap-6 transition-all duration-300", isExpandedLogView ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-3")}>
         {/* Live Throughput Bar Spectrum (Hidden if Log view is expanded to full width) */}
         {!isExpandedLogView && (
-          <div className="lg:col-span-2 p-5 rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col justify-between h-[380px]">
+          <Card className="lg:col-span-2 p-5 gap-0 border-border hover:border-border-strong flex flex-col justify-between h-[380px]">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-muted border border-border">
-                  <LineChart className="size-4.5 text-foreground" />
+                <div className="flex size-8 items-center justify-center rounded-full bg-muted border border-border dark:bg-white/[0.06] dark:border-white/10">
+                  <LineChart className="size-4 text-foreground" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-extrabold text-foreground">Real-Time Throughput Bar Spectrum</h4>
-                  <p className="text-[11px] text-muted-foreground">Tokens generated per second timeline ({telemetryWindow} window)</p>
+                  <h4 className="text-[14px] font-semibold text-foreground">Real-Time Throughput Bar Spectrum</h4>
+                  <p className="text-[12px] text-muted-foreground">Tokens generated per second timeline ({telemetryWindow} window)</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="flex items-center gap-1.5 text-foreground font-extrabold bg-secondary px-2.5 py-1 rounded-md border border-border text-[11px]">
-                  <span className="size-2 rounded-full bg-foreground animate-pulse" /> Peak: {throughputGraph.length > 0 ? Math.max(...throughputGraph) : 0} tok/s
+                <span className="flex items-center gap-1.5 text-foreground font-semibold bg-secondary px-2.5 py-1 rounded-md border border-border text-[11px]">
+                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" /> Peak: {throughputGraph.length > 0 ? Math.max(...throughputGraph) : 0} tok/s
                 </span>
               </div>
             </div>
@@ -495,12 +495,12 @@ export function BrainTelemetryTab({
               <span>Live Ticker ({telemetryInterval}s interval)</span>
               <span className="text-foreground font-bold">Now</span>
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Live Stream Telemetry Log Component */}
-        <div className={cn(
-          "p-5 rounded-xl border border-border bg-card text-card-foreground shadow-xs flex flex-col gap-3 transition-all duration-300 overflow-hidden",
+        <Card className={cn(
+          "p-5 border-border hover:border-border-strong flex flex-col gap-3 transition-all duration-300 overflow-hidden",
           isExpandedLogView ? "col-span-1 h-[520px]" : "lg:col-span-1 h-[380px]"
         )}>
           {/* Header Bar */}
@@ -665,7 +665,7 @@ export function BrainTelemetryTab({
               )}
             </ScrollArea>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Event Log Details Inspector Dialog Modal */}

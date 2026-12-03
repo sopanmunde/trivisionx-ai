@@ -416,7 +416,15 @@ export function NotesDashboard() {
               }
               badge="Stored"
               status="neutral"
+              tone="neutral"
               subtitle="Persisted knowledge base"
+              insight={{
+                type: "segments",
+                segments: [
+                  { label: "Notes", value: notes.length, tone: "neutral" },
+                  { label: "Starred", value: favoriteCount, tone: "amber" },
+                ],
+              }}
             />
             <DashboardStatCard
               icon={<Star className="size-4" />}
@@ -428,7 +436,14 @@ export function NotesDashboard() {
               }
               badge="Priority"
               status="active"
+              tone="amber"
+              trend="up"
               subtitle="Pinned workspace notes"
+              insight={{
+                type: "progress",
+                percent: notes.length > 0 ? Math.round((favoriteCount / notes.length) * 100) : 0,
+                targetLabel: "Pinned share",
+              }}
             />
             <DashboardStatCard
               icon={<Folder className="size-4" />}
@@ -436,7 +451,13 @@ export function NotesDashboard() {
               value={<span className="capitalize">{activeCategory}</span>}
               badge={`${filteredNotes.length} items`}
               status="stable"
+              tone="sky"
               subtitle="Active category scope"
+              insight={{
+                type: "progress",
+                percent: notes.length > 0 ? Math.round((filteredNotes.length / notes.length) * 100) : 0,
+                targetLabel: "Visible filter scope",
+              }}
             />
             <DashboardStatCard
               icon={<Sparkles className="size-4" />}
@@ -444,7 +465,14 @@ export function NotesDashboard() {
               value="Sync Active"
               badge="MongoDB"
               status="active"
+              tone="emerald"
+              trend="up"
               subtitle="Real-time vault persistence"
+              insight={{
+                type: "progress",
+                percent: notes.length > 0 ? 100 : 0,
+                targetLabel: notes.length > 0 ? "Entries indexed" : "Awaiting notes",
+              }}
             />
           </div>
         )}

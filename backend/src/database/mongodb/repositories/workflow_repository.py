@@ -3,24 +3,39 @@ src/database/mongodb/repositories/workflow_repository.py — Workflow CRUD & Log
 ========================================================================================
 Manages storage, updating, schedule state, and run logs for automated pipelines.
 """
+import secrets
 from datetime import datetime, timezone
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional, overload
+
 from bson import ObjectId
 from bson.errors import InvalidId
-from database.mongodb.connection import get_database
-from core.constants import COLLECTION_WORKFLOWS, COLLECTION_WORKFLOW_LOGS
+
+from core.constants import COLLECTION_WORKFLOW_LOGS, COLLECTION_WORKFLOWS
 from core.logger import get_logger
+from core.security import decrypt_secret, encrypt_secret
+from database.mongodb.connection import get_database
 
 logger = get_logger(__name__)
 
 def _db():
     return get_database()
 
-def _serialize(doc: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+@overload
+def _serialize(doc: None, *, include_webhook_secret: bool = False) -> None: ...
+
+
+@overload
+def _serialize(doc: Dict[str, Any], *, include_webhook_secret: bool = False) -> Dict[str, Any]: ...
+
+
+def _serialize(doc: Optional[Dict[str, Any]], *, include_webhook_secret: bool = False) -> Optional[Dict[str, Any]]:
     if not doc:
         return None
     doc["id"] = str(doc["_id"])
     del doc["_id"]
+    encrypted_secret = doc.pop("webhook_secret_encrypted", None)
+    if include_webhook_secret and encrypted_secret:
+        doc["webhook_secret"] = decrypt_secret(encrypted_secret)
     for date_field in ["created_at", "updated_at", "last_run_at", "next_run_at"]:
         if isinstance(doc.get(date_field), datetime):
             doc[date_field] = doc[date_field].isoformat()
@@ -35,7 +50,8 @@ async def create_workflow(user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
         "user_id": user_id,
         "title": data.get("title", "Untitled Automation"),
         "description": data.get("description", ""),
-        "trigger_type": data.get("trigger_type", "cron"),  # 'cron' | 'event' | 'webhook'
+        "prompt_source": data.get("prompt_source", data.get("query_prompt", "")),
+        "trigger_type": data.get("trigger_type", "cron"),  # 'cron' | 'event' | 'webhook' | 'manual'
         "cron_expression": data.get("cron_expression", "0 8 * * 1"),  # e.g., Every Monday at 8 AM
         "event_type": data.get("event_type", "document_uploaded"),  # 'document_uploaded' | 'query_completed'
         "workflow_type": data.get("workflow_type", "research"),
@@ -43,6 +59,11 @@ async def create_workflow(user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
         "model_provider": data.get("model_provider", "google"),
         "nodes": data.get("nodes", []),
         "edges": data.get("edges", []),
+        "variables": data.get("variables", {}),
+        "error_workflow_id": data.get("error_workflow_id"),
+        "webhook_token": data.get("webhook_token") or secrets.token_urlsafe(24),
+        "webhook_secret_encrypted": encrypt_secret(secrets.token_urlsafe(32)),
+        "version": int(data.get("version", 1)),
         "is_active": data.get("is_active", True),
         "last_run_at": None,
         "next_run_at": None,
@@ -53,7 +74,7 @@ async def create_workflow(user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
     }
     res = await _db()[COLLECTION_WORKFLOWS].insert_one(doc)
     doc["_id"] = res.inserted_id
-    return _serialize(doc)
+    return _serialize(doc, include_webhook_secret=True)
 
 async def get_user_workflows(user_id: str) -> List[Dict[str, Any]]:
     """
@@ -77,6 +98,52 @@ async def get_workflow_by_id(workflow_id: str, user_id: Optional[str] = None) ->
     except (InvalidId, Exception) as e:
         logger.error(f"Error fetching workflow {workflow_id}: {e}")
         return None
+
+
+async def get_workflow_by_webhook_token(webhook_token: str, *, include_secret: bool = False) -> Optional[Dict[str, Any]]:
+    """Fetches the workflow bound to an incoming webhook token."""
+    if not webhook_token:
+        return None
+    doc = await _db()[COLLECTION_WORKFLOWS].find_one({"webhook_token": webhook_token})
+    return _serialize(doc, include_webhook_secret=include_secret)
+
+
+async def ensure_webhook_secret(workflow_id: str, user_id: str) -> str:
+    """Returns the existing webhook secret or creates one for legacy workflows."""
+    try:
+        obj_id = ObjectId(workflow_id)
+    except Exception:
+        return ""
+    doc = await _db()[COLLECTION_WORKFLOWS].find_one(
+        {"_id": obj_id, "user_id": user_id}, {"webhook_secret_encrypted": 1}
+    )
+    if not doc:
+        return ""
+    encrypted = doc.get("webhook_secret_encrypted")
+    if encrypted:
+        return decrypt_secret(encrypted)
+    secret = secrets.token_urlsafe(32)
+    await _db()[COLLECTION_WORKFLOWS].update_one(
+        {"_id": obj_id, "user_id": user_id},
+        {"$set": {"webhook_secret_encrypted": encrypt_secret(secret), "updated_at": datetime.now(timezone.utc)}},
+    )
+    return secret
+
+
+async def rotate_webhook_secret(workflow_id: str, user_id: str) -> str:
+    """Replaces the HMAC secret used to sign incoming webhook payloads."""
+    try:
+        obj_id = ObjectId(workflow_id)
+    except Exception:
+        return ""
+    secret = secrets.token_urlsafe(32)
+    res = await _db()[COLLECTION_WORKFLOWS].find_one_and_update(
+        {"_id": obj_id, "user_id": user_id},
+        {"$set": {"webhook_secret_encrypted": encrypt_secret(secret), "updated_at": datetime.now(timezone.utc)}},
+        return_document=True,
+    )
+    return secret if res else ""
+
 
 async def update_workflow_db(workflow_id: str, user_id: str, updates: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """

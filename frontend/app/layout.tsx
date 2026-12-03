@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { Analytics } from '@vercel/analytics/next';
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-/* ── Body font: Inter — the gold-standard UI sans ─────────────────── */
-const inter = Inter({
+/* ── Primary UI font: Geist (AdminCN system stack) ────────────────── */
+const geistSans = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist-sans",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
-/* ── Mono font: JetBrains Mono — best-in-class code font ──────────── */
-const jetbrainsMono = JetBrains_Mono({
+/* ── Mono font: Geist Mono ────────────────────────────────────────── */
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-geist-mono",
   display: "swap",
   weight: ["400", "500", "600"],
 });
@@ -78,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning={true}>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

@@ -13,56 +13,50 @@ import { FlowSectionHeader } from "./flow-section-header";
 const faqs = [
   {
     value: "what-is-trivisionx",
-    question: "What is TriVisionX?",
+    question: "How does prompt-to-workflow compilation work?",
     answer:
-      "TriVisionX is a platform that helps you orchestrate agents, monitor performance, and manage your product and customer data from a single dashboard.",
+      "Describe your desired automation in plain language. TriVisionX generates a typed workflow graph with D-pill triggers, AI Agent orchestrators, LLM sub-pods, logic branches, and app integrations you can edit visually.",
   },
   {
-    value: "how-it-helps",
-    question: "How does TriVisionX help my business?",
+    value: "llm-providers",
+    question: "Which AI LLM providers can I attach to AI Agents?",
     answer:
-      "It brings your metrics, workflows, and insights together so your team can move faster, make informed decisions, and spend less time on repetitive tasks.",
+      "Connect Anthropic Claude, Google Gemini, OpenAI GPT-4o, Groq Llama 3.3, or local Ollama endpoints directly via modular circular sub-node ports on any AI Agent block.",
   },
   {
-    value: "multiple-products",
-    question: "Can I track multiple products at once?",
+    value: "human-approval",
+    question: "Does it support human-in-the-loop approvals and delays?",
     answer:
-      "Yes. You can create separate workspaces for each product or team and switch between them without losing any historical data.",
-  },
-  {
-    value: "technical-knowledge",
-    question: "Do I need technical knowledge to use it?",
-    answer:
-      "No. The interface is designed for non-technical teams, with ready-to-use templates and clear guided setup for every workflow.",
+      "Yes. Add Wait & Approve stadium capsules between steps to pause execution until a team member approves via Slack or webhook callback.",
   },
   {
     value: "data-safety",
-    question: "Is my data safe with TriVisionX?",
+    question: "How are API keys, webhooks, and code nodes secured?",
     answer:
-      "Your data is encrypted in transit and at rest, with role-based access controls and audit logs available on every plan.",
+      "All third-party secrets stay encrypted inside your Fernet Brain Vault, webhooks verify HMAC-SHA256 signatures, outbound HTTP calls validate public SSRF-safe hosts, and Python code runs inside an AST-checked sandbox.",
   },
   {
-    value: "free-trial",
-    question: "Does TriVisionX offer a free trial?",
+    value: "chat-integration",
+    question: "Can I launch automations directly from the AI Chat panel?",
     answer:
-      "Yes. The Essential plan is free forever, and every paid plan starts with a 14-day trial — no credit card required.",
+      "Yes. Type any automation idea in the Chat composer and click the Workflow action button to compile it straight into the visual Studio canvas.",
   },
 ];
 
 export function FlowFAQ() {
   return (
-    <section id="faq" className="px-4 pb-14 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24">
+    <section id="faq" className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-3xl">
         <FlowSectionHeader
           eyebrow="FAQ"
           title="Frequently asked questions"
-          description="Here are some quick answers to help you understand how TriVisionX powers your product success."
+          description="Everything you need to know about building and running workflows on TriVisionX."
         />
         <Accordion
           type="single"
           collapsible
           defaultValue="what-is-trivisionx"
-          className="mt-12 space-y-2.5"
+          className="mt-10 space-y-2.5"
         >
           {faqs.map((faq) => (
             <AccordionItem
@@ -73,10 +67,10 @@ export function FlowFAQ() {
               <AccordionPrimitive.Header className="flex">
                 <AccordionPrimitive.Trigger
                   data-slot="accordion-trigger"
-                  className="focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-center justify-between gap-4 rounded-md py-4 text-left text-sm font-medium sm:text-base transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&>svg>path:last-child]:origin-center [&>svg>path:last-child]:transition-all [&>svg>path:last-child]:duration-200 [&[data-state=open]>svg]:rotate-180 [&[data-state=open]>svg>path:last-child]:rotate-90 [&[data-state=open]>svg>path:last-child]:opacity-0"
+                  className="focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-sm font-medium outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 sm:text-base [&>svg>path:last-child]:origin-center [&>svg>path:last-child]:transition-all [&>svg>path:last-child]:duration-200 [&[data-state=open]>svg]:rotate-180 [&[data-state=open]>svg>path:last-child]:rotate-90 [&[data-state=open]>svg>path:last-child]:opacity-0"
                 >
                   {faq.question}
-                  <PlusIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 transition-transform duration-200" />
+                  <PlusIcon className="pointer-events-none size-4 shrink-0 text-muted-foreground transition-transform duration-200" />
                 </AccordionPrimitive.Trigger>
               </AccordionPrimitive.Header>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">

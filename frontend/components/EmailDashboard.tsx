@@ -895,7 +895,7 @@ export function EmailDashboard() {
         />
 
         {showVisuals && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 shrink-0 select-none">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
             <DashboardStatCard
               icon={<Inbox className="size-4" />}
               title="Total Inbox"
@@ -906,26 +906,47 @@ export function EmailDashboard() {
               }
               badge={`${emails.filter(e => e.unread).length} Unread`}
               status="active"
+              tone="neutral"
               subtitle="Synchronized mailbox threads"
-              className="py-3.5 gap-2"
+              insight={{
+                type: "segments",
+                segments: [
+                  { label: "Unread", value: emails.filter((e) => e.unread).length, tone: "emerald" },
+                  { label: "Starred", value: emails.filter((e) => e.favorite).length, tone: "amber" },
+                ],
+              }}
+              className="py-4 gap-3"
             />
             <DashboardStatCard
-              icon={<Sparkles className="size-4 text-primary" />}
+              icon={<Sparkles className="size-4" />}
               title="AI Copilot"
               value="LangGraph Ready"
-              badge="~120ms"
+              badge="Active"
               status="active"
+              tone="emerald"
+              trend="up"
               subtitle="Draft & thread summarizer"
-              className="py-3.5 gap-2"
+              insight={{
+                type: "progress",
+                percent: emails.length > 0 ? Math.min(100, Math.round(((emails.length - emails.filter(e => e.unread).length) / emails.length) * 100)) : 100,
+                targetLabel: "Triaged ratio",
+              }}
+              className="py-4 gap-3"
             />
             <DashboardStatCard
-              icon={<Gauge className="size-4 text-primary" />}
+              icon={<Gauge className="size-4" />}
               title="SMTP Gateway"
-              value="99.9% Uptime"
+              value="TLS Verified"
               badge="TLS 587"
               status="stable"
+              tone="sky"
               subtitle="Outbound mail transport"
-              className="py-3.5 gap-2"
+              insight={{
+                type: "progress",
+                percent: accountEmail ? 100 : 60,
+                targetLabel: accountEmail ? "Authenticated" : "Workspace relay",
+              }}
+              className="py-4 gap-3"
             />
             <DashboardStatCard
               icon={<Activity className="size-4" />}
@@ -935,10 +956,19 @@ export function EmailDashboard() {
                   {emails.length} <span className="text-xs font-medium text-muted-foreground">items</span>
                 </>
               }
-              badge="Work 45%"
+              badge="Categorized"
               status="neutral"
-              subtitle="Work, Updates & Social"
-              className="py-3.5 gap-2"
+              tone="amber"
+              subtitle="Inbox, Sent & Drafts"
+              insight={{
+                type: "segments",
+                segments: [
+                  { label: "Inbox", value: emails.filter((e) => e.folder === "inbox").length, tone: "sky" },
+                  { label: "Sent", value: emails.filter((e) => e.folder === "sent").length, tone: "emerald" },
+                  { label: "Drafts", value: emails.filter((e) => e.folder === "drafts").length, tone: "neutral" },
+                ],
+              }}
+              className="py-4 gap-3"
             />
           </div>
         )}

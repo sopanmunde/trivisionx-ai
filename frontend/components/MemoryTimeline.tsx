@@ -257,7 +257,7 @@ export function MemoryTimeline() {
         }
       />
 
-      {/* Stats Bar (shadcnstudio statistics-card-01) */}
+      {/* Stats Bar (AdminCN + shadcnstudio Data Insights) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <DashboardStatCard
           icon={<Database className="size-4" />}
@@ -265,7 +265,16 @@ export function MemoryTimeline() {
           value={`${totalChunks}`}
           badge={`${memories.filter((m) => m.category === "fact").length} facts`}
           status="active"
+          tone="emerald"
+          trend="up"
           subtitle="Chunked knowledge entries"
+          insight={{
+            type: "segments",
+            segments: [
+              { label: "Facts", value: memories.filter((m) => m.category === "fact").length, tone: "emerald" },
+              { label: "Docs", value: memories.filter((m) => m.category === "document").length, tone: "sky" },
+            ],
+          }}
         />
         <DashboardStatCard
           icon={<Sparkles className="size-4" />}
@@ -273,7 +282,16 @@ export function MemoryTimeline() {
           value={pineconeIndex}
           badge="Pinecone"
           status="stable"
+          tone="sky"
           subtitle="HuggingFace / Google Embeddings"
+          insight={{
+            type: "progress",
+            percent:
+              memories.length > 0
+                ? Math.round((memories.filter((m) => m.category === "document").length / memories.length) * 100)
+                : 0,
+            targetLabel: "Document index share",
+          }}
         />
         <DashboardStatCard
           icon={<Clock className="size-4" />}
@@ -281,7 +299,13 @@ export function MemoryTimeline() {
           value={avgLatencyMs !== null ? `${avgLatencyMs} ms` : "0 ms"}
           badge="Telemetry"
           status={avgLatencyMs !== null ? "active" : "neutral"}
+          tone="neutral"
           subtitle="Measured from telemetry logs"
+          insight={{
+            type: "progress",
+            percent: avgLatencyMs !== null ? Math.min(100, Math.round((avgLatencyMs / 2000) * 100)) : 0,
+            targetLabel: "Latency SLA share",
+          }}
         />
         <DashboardStatCard
           icon={<ShieldCheck className="size-4" />}
@@ -289,7 +313,19 @@ export function MemoryTimeline() {
           value="Per-User"
           badge="Scoped"
           status="active"
+          tone="amber"
           subtitle="Isolated user_id namespace"
+          insight={{
+            type: "segments",
+            segments: [
+              { label: "Entries", value: memories.length, tone: "amber" },
+              {
+                label: "Sessions",
+                value: memories.filter((m) => m.category === "session" || m.category === "preference").length,
+                tone: "neutral",
+              },
+            ],
+          }}
         />
       </div>
 
@@ -377,14 +413,12 @@ export function MemoryTimeline() {
               <div className="flex flex-col items-center shrink-0">
                 <div className="sticky top-6 flex size-6 items-center justify-center">
                   <span
-                    className={`flex size-4.5 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${
-                      mem.pinned ? "bg-primary/20" : "bg-muted"
-                    }`}
+                    className={`flex size-4.5 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-110 ${mem.pinned ? "bg-primary/20" : "bg-muted"
+                      }`}
                   >
                     <span
-                      className={`size-2.5 rounded-full ${
-                        mem.pinned ? "bg-primary" : "bg-muted-foreground/50"
-                      }`}
+                      className={`size-2.5 rounded-full ${mem.pinned ? "bg-primary" : "bg-muted-foreground/50"
+                        }`}
                     />
                   </span>
                 </div>

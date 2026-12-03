@@ -1,25 +1,15 @@
 import type { ReactNode } from "react";
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  Bell,
-  Check,
-  CreditCard,
-  Target,
-  TrendingUp,
-  Users,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Check, Cpu, KeyRound, Plus, ShieldCheck, Zap } from "lucide-react";
+import { StudioNodeBrandIcon } from "@/components/studio/node-icons";
 import { FlowSectionHeader } from "./flow-section-header";
 
 type FeatureKind =
-  | "reach"
-  | "visibility"
-  | "goals"
-  | "sales"
-  | "updates"
-  | "payments";
+  | "triggers"
+  | "agents"
+  | "models"
+  | "approvals"
+  | "logic"
+  | "trace";
 
 const features: {
   kind: FeatureKind;
@@ -27,249 +17,199 @@ const features: {
   description: string;
 }[] = [
   {
-    kind: "reach",
-    title: "Product reach",
+    kind: "triggers",
+    title: "D-Pill Event Triggers",
     description:
-      "See how many people discover and engage with your product — visitors, views, and conversion signals at a glance.",
+      "Start workflows on HTTPS webhooks, GitHub PR hooks, cron schedules, inbox mail, or document uploads.",
   },
   {
-    kind: "visibility",
-    title: "Targeted visibility",
+    kind: "agents",
+    title: "AI Agent Orchestrators",
     description:
-      "Show your product only to selected customers, segments, or regions for precise marketing.",
+      "Autonomous LangGraph hubs with dedicated diamond ports for Chat models, Memory recall, and external Tools.",
   },
   {
-    kind: "goals",
-    title: "Goals & targets",
+    kind: "models",
+    title: "Modular LLM Circular Pods",
     description:
-      "Set user or revenue targets for any timeframe and watch progress update in real time.",
+      "Plug in Claude 4, Gemini 2.5, GPT-4o, Groq, or Ollama local models with hot-swappable sub-node wiring.",
   },
   {
-    kind: "sales",
-    title: "Sales & growth",
+    kind: "approvals",
+    title: "Wait & Human Approvals",
     description:
-      "Monitor performance across channels — orders, revenue, and average order value in one place.",
+      "Pause high-stakes pipelines inside stadium capsules until stakeholders sign off via Slack or workspace links.",
   },
   {
-    kind: "updates",
-    title: "Regular updates",
+    kind: "logic",
+    title: "IF, Switch, Code & Merge",
     description:
-      "Get real-time alerts for orders, payments, and customer activity so nothing slips through the cracks.",
+      "Route branches conditionally, run AST-safe Python transforms {}, and merge parallel fan-outs cleanly.",
   },
   {
-    kind: "payments",
-    title: "Customer payments",
+    kind: "trace",
+    title: "Emerald Trace & Brain Vault",
     description:
-      "Track who paid, how much, and the payment status — one clear ledger for sales and reconciliations.",
+      "Inspect every green-lit execution wire in real time with SSE logs and Fernet-encrypted Brain credentials.",
   },
 ];
 
 function VisualFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-5 flex h-44 items-center justify-center overflow-hidden rounded-lg border bg-muted/20 p-3">
-      <div className="w-full">{children}</div>
+    <div
+      className="mb-5 flex h-44 items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-muted/20 p-3 dark:bg-[#111214]"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle, rgba(161,161,170,0.22) 1px, transparent 1px)",
+        backgroundSize: "16px 16px",
+      }}
+    >
+      <div className="flex w-full items-center justify-center">{children}</div>
     </div>
   );
 }
 
-function ReachVisual() {
+function TriggersVisual() {
+  const items = [
+    { type: "webhook_inbound", label: "Webhook" },
+    { type: "github_event", label: "GitHub PR" },
+    { type: "cron_schedule", label: "Cron 09:00" },
+  ];
   return (
     <VisualFrame>
-      <div className="rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground">Total visitors</span>
-          <span className="flex items-center gap-0.5 rounded bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground">
-            Details <ArrowUpRight className="size-2.5" />
-          </span>
-        </div>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-xl font-semibold">23.02K</span>
-          <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-            +12%
-          </span>
-        </div>
-        <div className="mt-3 flex h-8 items-end gap-1">
-          {[35, 52, 44, 68, 58, 82, 70, 94, 76, 100, 88, 96].map((height, i) => (
-            <div
-              key={i}
-              className="flex-1 rounded-sm bg-primary/70"
-              style={{ height: `${height}%`, opacity: 0.35 + i * 0.05 }}
+      <div className="flex items-center gap-3.5">
+        {items.map((item) => (
+          <div key={item.label} className="flex flex-col items-center">
+            <div className="relative flex h-12 w-13 items-center justify-center rounded-l-full rounded-r-xl border border-border bg-card shadow-xs">
+              <StudioNodeBrandIcon nodeType={item.type} className="size-5" />
+              <span className="absolute -right-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-emerald-500" />
+            </div>
+            <span className="mt-1.5 text-[10px] font-medium text-muted-foreground">
+              {item.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </VisualFrame>
+  );
+}
+
+function AgentsVisual() {
+  return (
+    <VisualFrame>
+      <div className="flex flex-col items-center">
+        <div className="relative flex h-14 w-52 items-center gap-2.5 rounded-2xl border-[1.5px] border-emerald-500/75 bg-card px-3.5 shadow-[0_0_20px_-6px_rgba(34,197,94,0.35)]">
+          <span className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-emerald-500" />
+          <StudioNodeBrandIcon nodeType="ai_agent_research" className="size-6" />
+          <div className="min-w-0 text-left">
+            <p className="text-[11px] font-semibold leading-tight text-foreground">
+              Investigate claim
+            </p>
+            <p className="text-[9.5px] text-muted-foreground">LangGraph Loop</p>
+          </div>
+          <span className="absolute -right-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-emerald-500" />
+          {["22%", "54%", "82%"].map((left) => (
+            <span
+              key={left}
+              style={{ left }}
+              className="absolute -bottom-1 size-2 -translate-x-1/2 rotate-45 rounded-[2px] border border-background bg-emerald-500"
             />
           ))}
         </div>
-        <p className="mt-2 text-[9px] leading-relaxed text-muted-foreground">
-          Users improved by 32% compared to last month.
-        </p>
-      </div>
-    </VisualFrame>
-  );
-}
-
-function VisibilityVisual() {
-  const groups = ["Athlete", "Artists", "Professionals", "Student"];
-  return (
-    <VisualFrame>
-      <div className="rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex items-center gap-2">
-          <Users className="size-3.5 text-muted-foreground" />
-          <span className="text-[10px] font-medium">Audience segments</span>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {groups.map((group, i) => (
-            <span
-              key={group}
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-[10px]",
-                i === 1 ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground",
-              )}
-            >
-              {group}
-            </span>
-          ))}
-        </div>
-        <div className="mt-3 flex items-center gap-1.5 rounded-md bg-muted/50 p-2 text-[9px] text-muted-foreground">
-          <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
-          Visibility limited to selected regions
+        <div className="mt-2.5 flex w-44 justify-between text-[9px] font-medium text-muted-foreground">
+          <span>Chat model*</span>
+          <span>Memory</span>
+          <span>Tool</span>
         </div>
       </div>
     </VisualFrame>
   );
 }
 
-function GoalsVisual() {
+function ModelsVisual() {
+  const models = [
+    { type: "llm_model_anthropic", name: "Claude 4" },
+    { type: "llm_model_google", name: "Gemini" },
+    { type: "llm_model_openai", name: "GPT-4o" },
+  ];
   return (
     <VisualFrame>
-      <div className="rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex items-center justify-between text-[10px]">
-          <span className="text-muted-foreground">Set monthly sales goal</span>
-          <span className="font-semibold">12.5K</span>
-        </div>
-        <div className="relative mt-5 h-1.5 rounded-full bg-muted">
-          <div className="h-1.5 w-[62%] rounded-full bg-primary" />
-          <span className="absolute left-[62%] top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-card" />
-        </div>
-        <div className="mt-2 flex justify-between text-[8px] text-muted-foreground">
-          <span>1K</span>
-          <span>5K</span>
-          <span>10K</span>
-          <span>15K</span>
-          <span>20K</span>
-        </div>
-        <div className="mt-4 flex items-center gap-2 rounded-md bg-muted/50 p-2">
-          <Target className="size-3.5 text-primary" />
-          <span className="text-[9px] text-muted-foreground">
-            Goal updates automatically as sales arrive
-          </span>
-        </div>
-      </div>
-    </VisualFrame>
-  );
-}
-
-function SalesVisual() {
-  return (
-    <VisualFrame>
-      <div className="rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground">Total sales</span>
-          <span className="rounded bg-muted px-1.5 py-0.5 text-[9px]">Details</span>
-        </div>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-xl font-semibold">$2,150.00</span>
-          <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-            +5%
-          </span>
-        </div>
-        <div className="mt-3 space-y-2">
-          <div className="flex items-center justify-between rounded-md bg-muted/50 px-2 py-1.5 text-[10px]">
-            <span>Online store</span>
-            <span className="font-medium">$120k · +12.6%</span>
-          </div>
-          <div className="flex items-center justify-between rounded-md bg-muted/50 px-2 py-1.5 text-[10px]">
-            <span>Offline store</span>
-            <span className="flex items-center gap-1 font-medium">
-              $20k
-              <ArrowDownRight className="size-3 text-red-500" />
-              4.2%
+      <div className="flex items-center gap-4">
+        {models.map((m) => (
+          <div key={m.name} className="flex flex-col items-center">
+            <div className="relative flex size-13 items-center justify-center rounded-full border border-border bg-card shadow-xs">
+              <span className="absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full bg-muted-foreground/70" />
+              <StudioNodeBrandIcon nodeType={m.type} className="size-5.5" />
+            </div>
+            <span className="mt-1.5 text-[10px] font-medium text-muted-foreground">
+              {m.name}
             </span>
           </div>
-        </div>
+        ))}
       </div>
     </VisualFrame>
   );
 }
 
-const activity = [
-  { initials: "RS", name: "Riley Smith", time: "09:15", amount: "$2,000" },
-  { initials: "TM", name: "Taylor Morgan", time: "11:45", amount: "$2,200" },
-  { initials: "AT", name: "Alex Thomas", time: "14:45", amount: "$1,500" },
-];
-
-function UpdatesVisual() {
+function ApprovalsVisual() {
   return (
     <VisualFrame>
-      <div className="rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[10px] font-medium">
-            <Bell className="size-3" />
-            Recent activity
-          </span>
-          <span className="text-[9px] text-muted-foreground">Live</span>
+      <div className="flex items-center gap-2">
+        <div className="flex h-13 w-48 items-center gap-2.5 rounded-full border-[1.5px] border-emerald-500/80 bg-card px-4 shadow-xs">
+          <StudioNodeBrandIcon nodeType="delay_wait" className="size-5.5 shrink-0" />
+          <div className="text-left">
+            <p className="text-[11px] font-semibold leading-tight text-foreground">
+              Finance approves
+            </p>
+            <p className="text-[9.5px] text-muted-foreground">Send and wait</p>
+          </div>
         </div>
-        <div className="mt-2.5 space-y-1.5">
-          {activity.map((item) => (
-            <div
-              key={item.initials}
-              className="flex items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5"
-            >
-              <span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-[8px] font-semibold text-primary">
-                {item.initials}
-              </span>
-              <span className="flex-1 truncate text-[9px]">{item.name}</span>
-              <span className="text-[8px] text-muted-foreground">{item.time}</span>
-              <span className="text-[9px] font-medium">{item.amount}</span>
-            </div>
-          ))}
-        </div>
+        <div className="h-[1.5px] w-4 bg-emerald-500/70" />
+        <span className="flex size-6 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-2xs">
+          <Plus className="size-3.5" />
+        </span>
       </div>
     </VisualFrame>
   );
 }
 
-const payments = [
-  { name: "Jamie Parker", amount: "$800", status: "Paid" },
-  { name: "Casey Reynolds", amount: "$750", status: "Pending" },
-  { name: "Jordan Lee", amount: "$3,250", status: "Paid" },
-];
-
-function PaymentsVisual() {
+function LogicVisual() {
+  const tiles = [
+    { type: "if_condition", label: "IF Gate" },
+    { type: "python_transform", label: "Python {}" },
+    { type: "merge_branches", label: "Merge" },
+  ];
   return (
     <VisualFrame>
-      <div className="rounded-lg border bg-card p-3 shadow-xs">
-        <div className="flex items-center gap-1.5 text-[10px] font-medium">
-          <CreditCard className="size-3" />
-          Payment ledger
-        </div>
-        <div className="mt-2.5 space-y-1">
-          {payments.map((payment) => (
-            <div
-              key={payment.name}
-              className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-md bg-muted/40 px-2 py-1.5 text-[9px]"
-            >
-              <span className="truncate">{payment.name}</span>
-              <span className="font-medium">{payment.amount}</span>
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[8px]",
-                  payment.status === "Paid"
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-                )}
-              >
-                {payment.status}
-              </span>
+      <div className="flex items-center gap-3.5">
+        {tiles.map((t) => (
+          <div key={t.label} className="flex flex-col items-center">
+            <div className="flex size-13 items-center justify-center rounded-2xl border border-border bg-card shadow-xs">
+              <StudioNodeBrandIcon nodeType={t.type} className="size-6" />
             </div>
-          ))}
+            <span className="mt-1.5 text-[10px] font-medium text-muted-foreground">
+              {t.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </VisualFrame>
+  );
+}
+
+function TraceVisual() {
+  return (
+    <VisualFrame>
+      <div className="flex items-center gap-2">
+        <div className="flex size-12 items-center justify-center rounded-l-full rounded-r-xl border-[1.5px] border-emerald-500 bg-card shadow-xs">
+          <StudioNodeBrandIcon nodeType="webhook_inbound" className="size-5" />
+        </div>
+        <div className="h-[2px] w-6 rounded-full bg-emerald-500" />
+        <div className="flex size-12 items-center justify-center rounded-2xl border-[1.5px] border-emerald-500 bg-card shadow-xs">
+          <StudioNodeBrandIcon nodeType="slack_webhook" className="size-5.5" />
+        </div>
+        <div className="ml-2 rounded-lg border border-emerald-500/35 bg-card px-2.5 py-1.5 font-mono text-[10px] text-emerald-500 shadow-2xs">
+          ✓ Executed
         </div>
       </div>
     </VisualFrame>
@@ -278,18 +218,18 @@ function PaymentsVisual() {
 
 function FeatureVisual({ kind }: { kind: FeatureKind }) {
   switch (kind) {
-    case "reach":
-      return <ReachVisual />;
-    case "visibility":
-      return <VisibilityVisual />;
-    case "goals":
-      return <GoalsVisual />;
-    case "sales":
-      return <SalesVisual />;
-    case "updates":
-      return <UpdatesVisual />;
-    case "payments":
-      return <PaymentsVisual />;
+    case "triggers":
+      return <TriggersVisual />;
+    case "agents":
+      return <AgentsVisual />;
+    case "models":
+      return <ModelsVisual />;
+    case "approvals":
+      return <ApprovalsVisual />;
+    case "logic":
+      return <LogicVisual />;
+    case "trace":
+      return <TraceVisual />;
   }
 }
 
@@ -298,15 +238,15 @@ export function FlowFeatures() {
     <section id="features" className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-6xl">
         <FlowSectionHeader
-          eyebrow="Features"
-          title="Powerful Features, Simple to Use"
-          description="Everything you need to manage your workflow, track growth, and stay focused — without the clutter."
+          eyebrow="Architecture"
+          title="Purpose-Built Automation Blocks"
+          description="Every node carries its own visual structure — triggers, AI agents, model orbs, approval capsules, and integrations."
         />
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (
             <div
               key={feature.kind}
-              className="rounded-xl border bg-card p-5 shadow-xs transition-shadow hover:shadow-md"
+              className="rounded-2xl border bg-card p-5 shadow-xs transition-all hover:border-foreground/20 hover:shadow-md"
             >
               <FeatureVisual kind={feature.kind} />
               <h3 className="text-base font-semibold">{feature.title}</h3>
@@ -318,16 +258,24 @@ export function FlowFeatures() {
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-8 text-xs text-muted-foreground">
           <span className="flex items-center gap-2">
-            <Activity className="size-4 text-primary" />
-            Real-time monitoring
+            <Cpu className="size-4 text-primary" />
+            Multi-provider LLM wiring
           </span>
           <span className="flex items-center gap-2">
-            <TrendingUp className="size-4 text-primary" />
-            Predictable growth
+            <Zap className="size-4 text-emerald-500" />
+            Real-time green step traces
           </span>
           <span className="flex items-center gap-2">
-            <Check className="size-4 text-primary" />
-            No setup required
+            <ShieldCheck className="size-4 text-primary" />
+            SSRF & Fernet key isolation
+          </span>
+          <span className="hidden items-center gap-2 sm:flex">
+            <KeyRound className="size-4 text-primary" />
+            HMAC webhook signing
+          </span>
+          <span className="hidden items-center gap-2 md:flex">
+            <Check className="size-4 text-emerald-500" />
+            Zero manual boilerplate
           </span>
         </div>
       </div>

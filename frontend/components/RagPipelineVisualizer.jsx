@@ -25,19 +25,19 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
   }, [currentStage]);
 
   return (
-    <div className="w-full rounded-xl border border-border bg-card text-card-foreground p-6 shadow-xs">
+    <div className="w-full rounded-xl border border-border bg-card dark:bg-[radial-gradient(120%_110%_at_50%_0%,oklab(0.999998_0_0_/_0.045)_0%,transparent_72%)] text-card-foreground p-6 shadow-xs">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <h3 className="text-[14px] font-semibold text-foreground">
             {currentStage === "done" ? "Processing Complete" : "Processing Document"}
           </h3>
-          <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             {currentStage === "done"
               ? "Document successfully indexed into Pinecone."
               : "Running ingestion pipeline..."}
           </p>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-foreground border border-border">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted/70 text-foreground border border-border dark:bg-white/[0.06] dark:border-white/10">
           <Database className="h-5 w-5" />
         </div>
       </div>
@@ -107,7 +107,7 @@ export default function RagPipelineVisualizer({ currentStage, progress, chunks }
                   >
                     {step.label}
                   </span>
-                  <span className="mt-0.5 text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+                  <span className="mt-0.5 text-[11px] font-medium text-muted-foreground">
                     {step.desc}
                   </span>
                 </div>

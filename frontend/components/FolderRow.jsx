@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import {
@@ -65,26 +65,29 @@ export default function FolderRow({
 
   return (
     <div className="group">
-      <div className="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-all duration-200 border border-transparent hover:bg-accent/30 hover:border-border/50 hover:shadow-xs">
+      <div className="flex items-center justify-between rounded-md border border-transparent px-2 py-1.5 text-[13px] transition-colors duration-150 hover:bg-sidebar-accent/70">
         <button
+          type="button"
           onClick={handleToggle}
-          className="group/btn flex items-center gap-2 flex-1 text-left min-w-0"
+          className="group/btn flex flex-1 items-center gap-2 text-left min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
         >
-          <div className="flex h-4 w-4 shrink-0 items-center justify-center transition-colors">
+          <div className="flex size-4 shrink-0 items-center justify-center">
             {expanded ? (
-              <ChevronDown className="h-3 w-3 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
+              <ChevronDown className="size-3.5 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
             ) : (
-              <ChevronRight className="h-3 w-3 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
+              <ChevronRight className="size-3.5 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
             )}
           </div>
-          <FolderIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
-          <span className="truncate text-[11px] font-medium text-card-foreground group-hover/btn:text-foreground transition-colors">
+          <FolderIcon className="size-3.5 shrink-0 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
+          <span className="truncate text-[13px] font-medium leading-5 text-sidebar-foreground/85 group-hover/btn:text-foreground transition-colors">
             {name}
           </span>
         </button>
 
         <div className="flex items-center gap-1.5 shrink-0 ml-2">
-          <span className="text-[10px] font-medium text-muted-foreground/60">{count}</span>
+          <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-muted/80 px-1.5 text-[10px] font-medium tabular-nums text-muted-foreground dark:bg-white/[0.06]">
+            {count}
+          </span>
 
           <ActionMenu
             items={items}
@@ -93,11 +96,12 @@ export default function FolderRow({
             sideOffset={12}
           >
             <button
+              type="button"
               onClick={(e) => e.stopPropagation()}
-              className="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-accent transition-all active:scale-95"
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 p-1 rounded-md hover:bg-background/70 transition-opacity focus-visible:outline-none focus-visible:ring-[2px] focus-visible:ring-ring/50 cursor-pointer"
               aria-label="Folder options"
             >
-              <MoreHorizontal className="h-3 w-3 text-muted-foreground" />
+              <MoreHorizontal className="size-3.5 text-muted-foreground" />
             </button>
           </ActionMenu>
         </div>

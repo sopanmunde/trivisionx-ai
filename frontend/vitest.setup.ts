@@ -74,9 +74,16 @@ Object.defineProperty(window, 'matchMedia', {
 window.HTMLElement.prototype.scrollIntoView = vi.fn()
 window.HTMLElement.prototype.scrollTo = vi.fn()
 
+let rafDepth = 0
 window.requestAnimationFrame = vi.fn().mockImplementation((cb) => {
-  cb(0)
-  return 0
+  if (rafDepth > 16) return 0
+  rafDepth++
+  try {
+    cb(performance.now())
+  } finally {
+    rafDepth--
+  }
+  return rafDepth + 1
 })
 window.cancelAnimationFrame = vi.fn()
 

@@ -22,18 +22,30 @@ logger = get_logger(__name__)
 _scheduler: Optional[AsyncIOScheduler] = None
 
 
-async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", payload: Optional[Dict[str, Any]] = None):
+async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", payload: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """
     Executes a single workflow automation pipeline.
-    Runs the agent research pipeline with the workflow's configured query prompt.
+    If the workflow contains a DAG graph (`nodes`), executes the topological DAG engine;
+    otherwise runs the legacy single-graph LangGraph pipeline.
     """
     start_time = time.time()
     logger.info(f"[Workflow Engine] Executing workflow {workflow_id} (trigger: {trigger_source})")
 
     workflow = await get_workflow_by_id(workflow_id)
-    if not workflow or not workflow.get("is_active"):
-        logger.warning(f"[Workflow Engine] Workflow {workflow_id} is inactive or missing. Skipping.")
-        return
+    if not workflow:
+        logger.warning(f"[Workflow Engine] Workflow {workflow_id} is missing. Skipping.")
+        return None
+    if not workflow.get("is_active") and trigger_source != "manual":
+        logger.warning(f"[Workflow Engine] Workflow {workflow_id} is inactive. Skipping scheduled trigger.")
+        return None
+
+    # Execute full DAG pipeline when nodes are present
+    if workflow.get("nodes"):
+        from services.dag_executor import run_dag_workflow
+        log_data = await run_dag_workflow(workflow, trigger_source=trigger_source, payload=payload)
+        log_id = await record_workflow_log(log_data)
+        log_data["id"] = log_id
+        return log_data
 
     user_id = workflow.get("user_id")
     query_prompt = workflow.get("query_prompt", "Summarize latest document insights.")
@@ -157,8 +169,10 @@ async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", p
             "duration_ms": duration_ms,
             "executed_at": datetime.now(timezone.utc).isoformat(),
         }
-        await record_workflow_log(log_data)
+        log_id = await record_workflow_log(log_data)
+        log_data["id"] = log_id
         logger.info(f"[Workflow Engine] Successfully completed workflow {workflow_id} in {duration_ms}ms")
+        return log_data
 
     except Exception as e:
         duration_ms = int((time.time() - start_time) * 1000)
@@ -175,7 +189,9 @@ async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", p
             "duration_ms": duration_ms,
             "executed_at": datetime.now(timezone.utc).isoformat(),
         }
-        await record_workflow_log(log_data)
+        log_id = await record_workflow_log(log_data)
+        log_data["id"] = log_id
+        return log_data
 
 
 async def trigger_event_workflows(event_type: str, user_id: Optional[str] = None, payload: Optional[Dict[str, Any]] = None):

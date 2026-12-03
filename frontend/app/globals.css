@@ -3,12 +3,14 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* ── Core font stacks (CSS vars injected by next/font) ──────────── */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, 'Cascadia Code', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* ── Core font stacks (AdminCN Geist / Geist Mono) ──────────────── */
+  --font-sans: var(--font-geist-sans), 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono', ui-monospace, 'Cascadia Code', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace;
+  --font-heading: var(--font-geist-sans), 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card-raised: var(--card-raised);
+  --color-border-strong: var(--border-strong);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -203,74 +205,78 @@
 }
 
 :root {
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(0 0% 3.9%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(0 0% 3.9%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(0 0% 3.9%);
+  --background: #fafafa;
+  --foreground: hsl(0 0% 4%);
+  --card: #ffffff;
+  --card-raised: oklab(0 0 0 / 0.02);
+  --card-foreground: hsl(0 0% 4%);
+  --popover: #ffffff;
+  --popover-foreground: hsl(0 0% 4%);
   --primary: hsl(0 0% 9%);
   --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(0 0% 96.1%);
+  --secondary: hsl(0 0% 95.5%);
   --secondary-foreground: hsl(0 0% 9%);
-  --muted: hsl(0 0% 96.1%);
-  --muted-foreground: hsl(0 0% 45.1%);
-  --accent: hsl(0 0% 96.1%);
+  --muted: hsl(0 0% 95%);
+  --muted-foreground: hsl(0 0% 44%);
+  --accent: hsl(0 0% 95%);
   --accent-foreground: hsl(0 0% 9%);
   --destructive: hsl(0 84.2% 60.2%);
   --destructive-foreground: hsl(0 0% 98%);
   --border: hsl(0 0% 89.8%);
+  --border-strong: hsl(0 0% 78%);
   --input: hsl(0 0% 89.8%);
-  --ring: hsl(0 0% 3.9%);
+  --ring: oklab(0.555999 0 0 / 0.4);
   --chart-1: hsl(0 0% 15%);
   --chart-2: hsl(0 0% 32%);
   --chart-3: hsl(0 0% 48%);
   --chart-4: hsl(0 0% 62%);
   --chart-5: hsl(0 0% 76%);
-  --radius: 0.5rem;
-  --sidebar: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(0 0% 26%);
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: hsl(0 0% 4%);
   --sidebar-primary: hsl(0 0% 9%);
   --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(0 0% 96.1%);
-  --sidebar-accent-foreground: hsl(0 0% 9%);
+  --sidebar-accent: hsl(0 0% 95%);
+  --sidebar-accent-foreground: hsl(0 0% 4%);
   --sidebar-border: hsl(0 0% 89.8%);
-  --sidebar-ring: hsl(0 0% 3.9%);
+  --sidebar-ring: oklab(0.555999 0 0 / 0.4);
 }
 
 .dark {
-  --background: hsl(0 0% 3.9%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(0 0% 3.9%);
-  --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(0 0% 3.9%);
-  --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(0 0% 98%);
-  --primary-foreground: hsl(0 0% 9%);
-  --secondary: hsl(0 0% 14.9%);
-  --secondary-foreground: hsl(0 0% 98%);
-  --muted: hsl(0 0% 14.9%);
-  --muted-foreground: hsl(0 0% 63.9%);
-  --accent: hsl(0 0% 14.9%);
-  --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(0 0% 98%);
-  --border: hsl(0 0% 14.9%);
-  --input: hsl(0 0% 14.9%);
-  --ring: hsl(0 0% 83.1%);
-  --chart-1: hsl(0 0% 92%);
+  --background: #000000;
+  --foreground: lab(98.26 0 0);
+  --card: lab(7.78201 -0.0000149012 0);
+  --card-raised: oklab(0.999998 -0.00000980496 0.0000234246 / 0.045);
+  --card-foreground: lab(98.26 0 0);
+  --popover: lab(7.78201 -0.0000149012 0);
+  --popover-foreground: lab(98.26 0 0);
+  --primary: lab(90.952 0 -0.0000119209);
+  --primary-foreground: #09090b;
+  --secondary: oklab(0.999998 0 0 / 0.07);
+  --secondary-foreground: lab(98.26 0 0);
+  --muted: oklab(0.999998 0 0 / 0.06);
+  --muted-foreground: lab(66.128 -0.0000298023 0.0000119209);
+  --accent: oklab(0.999998 0 0 / 0.09);
+  --accent-foreground: lab(98.26 0 0);
+  --destructive: oklch(0.637 0.237 25.331);
+  --destructive-foreground: lab(98.26 0 0);
+  --border: lab(100 0 0 / 0.1);
+  --border-strong: lab(100 0 0 / 0.15);
+  --input: lab(100 0 0 / 0.12);
+  --ring: oklab(0.555999 -0.00000530481 0.000012964 / 0.5);
+  --chart-1: lab(98.26 0 0);
   --chart-2: hsl(0 0% 74%);
   --chart-3: hsl(0 0% 58%);
   --chart-4: hsl(0 0% 42%);
   --chart-5: hsl(0 0% 28%);
-  --sidebar: hsl(0 0% 3.9%);
-  --sidebar-foreground: hsl(0 0% 98%);
-  --sidebar-primary: hsl(0 0% 98%);
-  --sidebar-primary-foreground: hsl(0 0% 9%);
-  --sidebar-accent: hsl(0 0% 14.9%);
-  --sidebar-accent-foreground: hsl(0 0% 98%);
-  --sidebar-border: hsl(0 0% 14.9%);
-  --sidebar-ring: hsl(0 0% 83.1%);
+  --sidebar: lab(7.78201 -0.0000149012 0);
+  --sidebar-foreground: lab(98.26 0 0);
+  --sidebar-primary: lab(90.952 0 -0.0000119209);
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: oklab(0.999998 0 0 / 0.08);
+  --sidebar-accent-foreground: lab(98.26 0 0);
+  --sidebar-border: lab(100 0 0 / 0.1);
+  --sidebar-ring: oklab(0.555999 -0.00000530481 0.000012964 / 0.5);
 }
 
 @layer base {
@@ -281,9 +287,9 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 20px;
     letter-spacing: -0.011em;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-variation-settings: normal;
@@ -331,7 +337,8 @@
     letter-spacing: -0.015em;
   }
 
-  h5, h6 {
+  h5,
+  h6 {
     font-family: var(--font-heading);
     font-size: 0.875rem;
     font-weight: 600;
@@ -354,7 +361,10 @@
   }
 
   /* ── Code & mono ─────────────────────────────────────────────────── */
-  code, kbd, pre, samp {
+  code,
+  kbd,
+  pre,
+  samp {
     font-family: var(--font-mono);
     font-size: 0.8125em;
     font-weight: 500;
@@ -368,7 +378,9 @@
   }
 
   /* ── Input/Select text ───────────────────────────────────────────── */
-  input, select, textarea {
+  input,
+  select,
+  textarea {
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     letter-spacing: -0.01em;
@@ -433,7 +445,7 @@
 /* ── Geometric line grid ── */
 .grid-lines-dual {
   background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
-                    linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
   background-size: 4rem 4rem;
 }
 
@@ -497,12 +509,10 @@
 }
 
 .cinema-spotlight {
-  background: radial-gradient(
-    ellipse 60% 45% at 50% 0%,
-    color-mix(in srgb, var(--foreground) 9%, transparent) 0%,
-    color-mix(in srgb, var(--foreground) 3%, transparent) 45%,
-    transparent 80%
-  );
+  background: radial-gradient(ellipse 60% 45% at 50% 0%,
+      color-mix(in srgb, var(--foreground) 9%, transparent) 0%,
+      color-mix(in srgb, var(--foreground) 3%, transparent) 45%,
+      transparent 80%);
 }
 
 .shadcn-specular-rim {
@@ -629,10 +639,10 @@ html {
 /* Stat numbers / data callouts */
 .type-stat {
   font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.625rem, 2.4vw, 1.875rem);
   font-weight: 700;
-  line-height: 1.0;
-  letter-spacing: -0.04em;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }
 

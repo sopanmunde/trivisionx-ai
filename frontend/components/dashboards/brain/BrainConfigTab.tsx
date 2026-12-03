@@ -139,7 +139,7 @@ export function BrainConfigTab({
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
           {/* Provider Spotlight Header */}
-          <div className="rounded-xl border border-border bg-card text-card-foreground shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <Card className="border-border hover:border-border-strong p-5 sm:p-6 gap-4 flex-col sm:flex-row sm:items-center justify-between">
             <div className="flex items-center gap-3.5">
               <ProviderLogo logo={provider.logo} active={provider.isActive} size="md" />
               <div>
@@ -190,7 +190,7 @@ export function BrainConfigTab({
                 )}
               </Button>
             </div>
-          </div>
+          </Card>
 
           {/* Model & Hyperparameter Settings Card */}
           <Card>

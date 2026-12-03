@@ -1,8 +1,8 @@
 import { FlowHero, FlowTrustedBrands } from "@/components/flow/flow-hero";
+import { FlowPlatformSuite } from "@/components/flow/flow-platform-suite";
 import { FlowFeatures } from "@/components/flow/flow-features";
+import { FlowCoreConcept } from "@/components/flow/flow-core-concept";
 import { FlowBenefits } from "@/components/flow/flow-benefits";
-import { FlowTestimonials } from "@/components/flow/flow-testimonials";
-import { FlowPricing } from "@/components/flow/flow-pricing";
 import { FlowFAQ } from "@/components/flow/flow-faq";
 import { FlowCTA } from "@/components/flow/flow-cta";
 
@@ -11,10 +11,10 @@ export default function Home() {
     <>
       <FlowHero />
       <FlowTrustedBrands />
+      <FlowPlatformSuite />
       <FlowFeatures />
+      <FlowCoreConcept />
       <FlowBenefits />
-      <FlowTestimonials />
-      <FlowPricing />
       <FlowFAQ />
       <FlowCTA />
     </>

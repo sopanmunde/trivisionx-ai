@@ -368,7 +368,7 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
         </Card>
       ) : (
         <>
-          {/* Target Competitor Snapshot KPI Grid (shadcnstudio statistics-card-01) */}
+          {/* Target Competitor Snapshot KPI Grid (AdminCN + shadcnstudio Insights) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <DashboardStatCard
               icon={<Globe className="size-4" />}
@@ -376,6 +376,14 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
               value={currentData.name}
               badge={currentData.category}
               status="active"
+              tone="neutral"
+              insight={{
+                type: "segments",
+                segments: [
+                  { label: "Strengths", value: currentData.swot.strengths.length, tone: "emerald" },
+                  { label: "Threats", value: currentData.swot.threats.length, tone: "rose" },
+                ],
+              }}
             />
             <DashboardStatCard
               icon={<Award className="size-4" />}
@@ -383,6 +391,15 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
               value="Verified"
               subtitle={currentData.moat}
               status="stable"
+              tone="emerald"
+              trend="up"
+              insight={{
+                type: "segments",
+                segments: [
+                  { label: "Opps", value: currentData.swot.opportunities.length, tone: "sky" },
+                  { label: "Weaknesses", value: currentData.swot.weaknesses.length, tone: "amber" },
+                ],
+              }}
             />
             <DashboardStatCard
               icon={<TrendingUp className="size-4" />}
@@ -390,6 +407,13 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
               value="Signal"
               subtitle={currentData.marketShare}
               status="active"
+              tone="sky"
+              trend="up"
+              insight={{
+                type: "progress",
+                percent: currentData.signals.length > 0 ? Math.min(100, currentData.signals.length * 20) : 0,
+                targetLabel: `${currentData.signals.length} extracted signals`,
+              }}
             />
             <DashboardStatCard
               icon={<Zap className="size-4" />}
@@ -397,6 +421,12 @@ ${currentData.rawMarkdown ? `\n## Raw Agent Synthesis\n${currentData.rawMarkdown
               value="Tiered"
               subtitle={currentData.pricing}
               status="neutral"
+              tone="amber"
+              insight={{
+                type: "progress",
+                percent: (currentData.citations?.length ?? 0) > 0 ? Math.min(100, (currentData.citations?.length ?? 0) * 15) : 0,
+                targetLabel: `${currentData.citations?.length ?? 0} verified citations`,
+              }}
             />
           </div>
 

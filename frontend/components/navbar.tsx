@@ -10,8 +10,7 @@ import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 const navItems = [
   { label: "Features", href: "/#features" },
   { label: "Benefits", href: "/#benefits" },
-  { label: "Testimonials", href: "/#testimonials" },
-  { label: "Pricing", href: "/#pricing" },
+  { label: "FAQ", href: "/#faq" },
   { label: "Blog", href: "/blog" },
 ];
 

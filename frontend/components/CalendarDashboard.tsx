@@ -1041,15 +1041,28 @@ export function CalendarDashboard() {
             }
             badge="Live"
             status="active"
+            tone="neutral"
             subtitle={`${events.length} total scheduled`}
+            insight={{
+              type: "progress",
+              percent: events.length > 0 ? Math.round((todayEvents.length / events.length) * 100) : 0,
+              targetLabel: "Today share",
+            }}
           />
           <DashboardStatCard
             icon={<Sparkles className="size-4" />}
             title="AI Autopilot"
             value={aiSync ? "Active" : "Disabled"}
-            badge="~115ms"
+            badge={aiSync ? "Synced" : "Paused"}
             status={aiSync ? "active" : "neutral"}
+            tone={aiSync ? "emerald" : "rose"}
+            trend={aiSync ? "up" : "down"}
             subtitle="Autonomous scheduling sync"
+            insight={{
+              type: "progress",
+              percent: aiSync ? 100 : 0,
+              targetLabel: aiSync ? "Autopilot enabled" : "Manual mode",
+            }}
           />
           <DashboardStatCard
             icon={<Clock className="size-4" />}
@@ -1057,7 +1070,15 @@ export function CalendarDashboard() {
             value="TLS 587"
             badge="Ready"
             status="stable"
-            subtitle="100% SMTP delivery"
+            tone="sky"
+            subtitle="SMTP notification channel"
+            insight={{
+              type: "segments",
+              segments: [
+                { label: "Today", value: todayEvents.length, tone: "sky" },
+                { label: "Upcoming", value: upcomingCount, tone: "emerald" },
+              ],
+            }}
           />
           <DashboardStatCard
             icon={<ChevronRight className="size-4" />}
@@ -1069,7 +1090,14 @@ export function CalendarDashboard() {
             }
             badge={`${events.length > 0 ? Math.min(100, Math.round((upcomingCount / events.length) * 100)) : 0}%`}
             status="stable"
+            tone="amber"
+            trend="up"
             subtitle="Active schedule pipeline"
+            insight={{
+              type: "progress",
+              percent: events.length > 0 ? Math.min(100, Math.round((upcomingCount / events.length) * 100)) : 0,
+              targetLabel: "Pipeline quota",
+            }}
           />
         </div>
       )}
@@ -1262,96 +1290,96 @@ export function CalendarDashboard() {
           <Card className="p-3.5 gap-0 shadow-xs">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 flex-wrap">
 
-            <div className="flex items-center gap-2 flex-wrap">
-              {/* Year Navigation Controls */}
-              <div className="flex items-center border border-border rounded-xl overflow-hidden bg-muted/20 shadow-xs">
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* Year Navigation Controls */}
+                <div className="flex items-center border border-border rounded-xl overflow-hidden bg-muted/20 shadow-xs">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      if (!selectedDate) return
+                      const newDate = new Date(selectedDate)
+                      newDate.setFullYear(newDate.getFullYear() - 1)
+                      setSelectedDate(newDate)
+                    }}
+                    className="h-8.5 w-8.5 rounded-none border-r border-border hover:bg-muted"
+                    title="Previous Year"
+                  >
+                    <ChevronsLeft className="size-4 text-muted-foreground" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleNavigateDate('prev')}
+                    className="h-8.5 w-8.5 rounded-none border-r border-border hover:bg-muted"
+                    title="Previous"
+                  >
+                    <ChevronLeft className="size-4 text-muted-foreground" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleNavigateDate('next')}
+                    className="h-8.5 w-8.5 rounded-none border-r border-border hover:bg-muted"
+                    title="Next"
+                  >
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      if (!selectedDate) return
+                      const newDate = new Date(selectedDate)
+                      newDate.setFullYear(newDate.getFullYear() + 1)
+                      setSelectedDate(newDate)
+                    }}
+                    className="h-8.5 w-8.5 rounded-none hover:bg-muted"
+                    title="Next Year"
+                  >
+                    <ChevronsRight className="size-4 text-muted-foreground" />
+                  </Button>
+                </div>
+
+                {/* Dynamic Today Button */}
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    if (!selectedDate) return
-                    const newDate = new Date(selectedDate)
-                    newDate.setFullYear(newDate.getFullYear() - 1)
-                    setSelectedDate(newDate)
-                  }}
-                  className="h-8.5 w-8.5 rounded-none border-r border-border hover:bg-muted"
-                  title="Previous Year"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedDate(new Date())}
+                  className="h-8.5 border-border text-xs shadow-xs hover:bg-muted bg-transparent rounded-xl font-semibold"
                 >
-                  <ChevronsLeft className="size-4 text-muted-foreground" />
+                  Today ({new Date().getDate()})
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleNavigateDate('prev')}
-                  className="h-8.5 w-8.5 rounded-none border-r border-border hover:bg-muted"
-                  title="Previous"
-                >
-                  <ChevronLeft className="size-4 text-muted-foreground" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleNavigateDate('next')}
-                  className="h-8.5 w-8.5 rounded-none border-r border-border hover:bg-muted"
-                  title="Next"
-                >
-                  <ChevronRight className="size-4 text-muted-foreground" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    if (!selectedDate) return
-                    const newDate = new Date(selectedDate)
-                    newDate.setFullYear(newDate.getFullYear() + 1)
-                    setSelectedDate(newDate)
-                  }}
-                  className="h-8.5 w-8.5 rounded-none hover:bg-muted"
-                  title="Next Year"
-                >
-                  <ChevronsRight className="size-4 text-muted-foreground" />
-                </Button>
+
+                <span className="text-sm font-bold text-foreground ml-1 truncate max-w-[150px] sm:max-w-[220px]">
+                  {headerViewTitle}
+                </span>
               </div>
 
-              {/* Dynamic Today Button */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedDate(new Date())}
-                className="h-8.5 border-border text-xs shadow-xs hover:bg-muted bg-transparent rounded-xl font-semibold"
-              >
-                Today ({new Date().getDate()})
-              </Button>
+              <div className="flex items-center gap-2">
+                {/* Search Bar */}
+                <SearchInput
+                  placeholder="Search events..."
+                  value={searchQuery}
+                  onValueChange={setSearchQuery}
+                  groupClassName="h-8.5 w-[135px] sm:w-[165px] border-border bg-muted/20 shadow-none rounded-xl"
+                  className="text-xs"
+                />
 
-              <span className="text-sm font-bold text-foreground ml-1 truncate max-w-[150px] sm:max-w-[220px]">
-                {headerViewTitle}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {/* Search Bar */}
-              <SearchInput
-                placeholder="Search events..."
-                value={searchQuery}
-                onValueChange={setSearchQuery}
-                groupClassName="h-8.5 w-[135px] sm:w-[165px] border-border bg-muted/20 shadow-none rounded-xl"
-                className="text-xs"
-              />
-
-              {/* Dropdown view selector (Day, Week, Month, Year, Agenda) */}
-              <Select value={currentView} onValueChange={(v: CalendarViewType) => setCurrentView(v)}>
-                <SelectTrigger className="h-8.5 w-[100px] text-xs border-border shadow-none bg-muted/20 rounded-xl font-semibold">
-                  <SelectValue placeholder="View" />
-                </SelectTrigger>
-                <SelectContent className="bg-card border-border rounded-xl shadow-lg">
-                  <SelectItem value="day">Day</SelectItem>
-                  <SelectItem value="week">Week</SelectItem>
-                  <SelectItem value="month">Month</SelectItem>
-                  <SelectItem value="year">Year</SelectItem>
-                  <SelectItem value="agenda">Agenda</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+                {/* Dropdown view selector (Day, Week, Month, Year, Agenda) */}
+                <Select value={currentView} onValueChange={(v: CalendarViewType) => setCurrentView(v)}>
+                  <SelectTrigger className="h-8.5 w-[100px] text-xs border-border shadow-none bg-muted/20 rounded-xl font-semibold">
+                    <SelectValue placeholder="View" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-card border-border rounded-xl shadow-lg">
+                    <SelectItem value="day">Day</SelectItem>
+                    <SelectItem value="week">Week</SelectItem>
+                    <SelectItem value="month">Month</SelectItem>
+                    <SelectItem value="year">Year</SelectItem>
+                    <SelectItem value="agenda">Agenda</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </Card>
 

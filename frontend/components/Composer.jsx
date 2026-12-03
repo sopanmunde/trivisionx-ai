@@ -8,7 +8,7 @@ import {
   FlaskConical, Zap, Check, BrainCircuit,
   FileText, FileType, FileSpreadsheet, FileCode, FileJson,
   Archive, File as FileIcon, X, Presentation,
-  Bot, Globe, BookOpen, Palette, ArrowUp, Calendar, Sliders, CheckSquare, Mail, FolderHeart, Cpu, Plug, Terminal, Code
+  Bot, Globe, BookOpen, Palette, ArrowUp, Calendar, Sliders, CheckSquare, Mail, FolderHeart, Cpu, Plug, Terminal, Code, Workflow
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ComposerActionsPopover from "./ComposerActionsPopover";
@@ -780,10 +780,10 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
       </AnimatePresence>
 
       <div className={cn(
-        "mx-auto max-w-4xl w-full rounded-xl border border-input bg-background shadow-sm transition-colors duration-150",
+        "mx-auto max-w-3xl w-full rounded-2xl border border-input/90 bg-card/90 shadow-md backdrop-blur-xs transition-all duration-150",
         isFocused
-          ? "border-ring ring-1 ring-ring"
-          : "hover:border-ring/50"
+          ? "border-foreground/30 ring-2 ring-ring/25 shadow-lg"
+          : "hover:border-foreground/20"
       )}>
         {/* Selected Command Features Row */}
         {selectedFeatures.length > 0 && (
@@ -830,7 +830,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
           <textarea
             ref={inputRef} value={value} onChange={(e) => setValue(e.target.value)}
             onFocus={() => setIsFocused(true)} onBlur={() => setIsFocused(false)}
-            placeholder={`Message ${selectedBot || "TriVisionX"}... (Type '/' for setup, skills & tools)`} rows={1}
+            placeholder={`Message ${selectedBot || "TriVisionX"}... (/ for commands)`} rows={1}
             className="w-full resize-none bg-transparent text-[14px] sm:text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/60 scrollbar-thin"
             onKeyDown={(e) => {
               if (showCommandPopup) {
@@ -885,6 +885,21 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
 
           {/* Right: Agent/Chat segment + Mic + Send */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  disabled={!value.trim()}
+                  onClick={() => onNavigateTo?.("workflows", value.trim())}
+                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-40 shrink-0 cursor-pointer"
+                >
+                  <Workflow className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">Convert prompt to automation</TooltipContent>
+            </Tooltip>
+
             <div className="flex items-center p-0.5 bg-zinc-100 dark:bg-zinc-900 rounded-xl border border-zinc-200/50 dark:border-zinc-800/80">
               <button type="button"
                 onClick={() => { setActiveAction("agent"); setMode("agent"); }}

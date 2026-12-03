@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { FileText, MoreHorizontal, Copy, Edit3, Trash2 } from "lucide-react";
@@ -56,23 +56,26 @@ export default function TemplateRow({
 
   return (
     <div className="group">
-      <div className="flex items-center justify-between rounded-lg px-2 py-2 text-sm transition-all duration-200 border border-transparent hover:bg-accent/30 hover:border-border/50 hover:shadow-xs">
+      <div className="flex items-center justify-between rounded-md border border-transparent px-2 py-1.5 text-[13px] transition-colors duration-150 hover:bg-sidebar-accent/70">
         <button
+          type="button"
           onClick={() => onUseTemplate?.(template)}
-          className="group/btn flex items-center gap-2 flex-1 text-left min-w-0"
+          className="group/btn flex flex-1 items-center gap-2 text-left min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
           title={`Use template: ${template.snippet}`}
         >
-          <FileText className="h-4 w-4 text-muted-foreground shrink-0 group-hover/btn:text-foreground transition-colors" />
+          <FileText className="size-3.5 shrink-0 text-muted-foreground group-hover/btn:text-foreground transition-colors" />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-medium text-card-foreground group-hover/btn:text-foreground transition-colors">{template.name}</div>
-            <div className="truncate text-xs text-muted-foreground group-hover/btn:text-foreground/80 transition-colors">
+            <div className="truncate text-[13px] font-medium leading-5 text-sidebar-foreground/90 group-hover/btn:text-foreground transition-colors">
+              {template.name}
+            </div>
+            <div className="truncate text-[11.5px] leading-4 text-muted-foreground transition-colors">
               {template.snippet}
             </div>
           </div>
         </button>
 
         <div className="flex items-center gap-1">
-          <span className="hidden group-hover:inline text-xs text-muted-foreground px-1">
+          <span className="hidden group-hover:inline text-[11px] font-medium text-muted-foreground px-1">
             Use
           </span>
 
@@ -83,11 +86,12 @@ export default function TemplateRow({
             sideOffset={12}
           >
             <button
+              type="button"
               onClick={(e) => e.stopPropagation()}
-              className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-accent transition-opacity"
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 p-1 rounded-md hover:bg-background/70 transition-opacity focus-visible:outline-none focus-visible:ring-[2px] focus-visible:ring-ring/50 cursor-pointer"
               aria-label="Template options"
             >
-              <MoreHorizontal className="h-3 w-3 text-muted-foreground" />
+              <MoreHorizontal className="size-3.5 text-muted-foreground" />
             </button>
           </ActionMenu>
         </div>

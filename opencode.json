@@ -1,0 +1,221 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md"],
+  "skills": {
+    "paths": [".opencode/skills"]
+  },
+  "lsp": {
+    "pyright": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "pyright", "pyright-langserver", "--stdio"],
+      "extensions": [".py", ".pyi"]
+    },
+    "ruff": {
+      "command": ["uvx", "ruff", "server"],
+      "extensions": [".py", ".pyi"]
+    },
+    "tailwindcss": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "@tailwindcss/language-server", "tailwindcss-language-server", "--stdio"],
+      "extensions": [".css", ".tsx", ".jsx", ".html", ".vue", ".svelte"]
+    },
+    "json": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "vscode-langservers-extracted", "vscode-json-language-server", "--stdio"],
+      "extensions": [".json", ".jsonc"]
+    },
+    "css": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "vscode-langservers-extracted", "vscode-css-language-server", "--stdio"],
+      "extensions": [".css", ".scss", ".less"]
+    },
+    "html": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "vscode-langservers-extracted", "vscode-html-language-server", "--stdio"],
+      "extensions": [".html", ".htm"]
+    },
+    "dockerfile": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "dockerfile-language-server-nodejs", "docker-langserver", "--stdio"],
+      "extensions": [".dockerfile", ".docker", "Dockerfile"]
+    },
+    "sql": {
+      "command": ["cmd", "/c", "npx", "-y", "-p", "sql-language-server", "sql-language-server", "up", "--method", "stdio"],
+      "extensions": [".sql"]
+    }
+  },
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@upstash/context7-mcp"],
+      "enabled": true
+    },
+    "filesystem": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@modelcontextprotocol/server-filesystem", "C:/Users/sopan/Desktop/Projects/trivisionx-ai"],
+      "enabled": true
+    },
+    "sequential-thinking": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "enabled": true
+    },
+    "memory": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@modelcontextprotocol/server-memory"],
+      "environment": {
+        "MEMORY_FILE_PATH": "C:/Users/sopan/Desktop/Projects/trivisionx-ai/.opencode/memory.json"
+      },
+      "enabled": true
+    },
+    "git": {
+      "type": "local",
+      "command": ["uvx", "mcp-server-git", "--repository", "C:/Users/sopan/Desktop/Projects/trivisionx-ai"],
+      "enabled": true
+    },
+    "fetch": {
+      "type": "local",
+      "command": ["uvx", "mcp-server-fetch"],
+      "enabled": true
+    },
+    "time": {
+      "type": "local",
+      "command": ["uvx", "mcp-server-time"],
+      "enabled": true
+    },
+    "chrome-devtools": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "chrome-devtools-mcp@latest"],
+      "enabled": true
+    },
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer {env:GITHUB_TOKEN}"
+      },
+      "oauth": false,
+      "enabled": false
+    },
+    "mongodb": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "mongodb-mcp-server"],
+      "environment": {
+        "MDB_MCP_CONNECTION_STRING": "{env:MONGODB_URL}"
+      },
+      "enabled": false
+    },
+    "postgres": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "postgres-mcp", "--access-mode=restricted"],
+      "environment": {
+        "DATABASE_URI": "{env:POSTGRES_URL}"
+      },
+      "enabled": false
+    },
+    "brave-search": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@modelcontextprotocol/server-brave-search"],
+      "environment": {
+        "BRAVE_API_KEY": "{env:BRAVE_API_KEY}"
+      },
+      "enabled": false
+    },
+    "langsmith": {
+      "type": "local",
+      "command": ["uvx", "langsmith-mcp-server"],
+      "environment": {
+        "LANGSMITH_API_KEY": "{env:LANGSMITH_API_KEY}"
+      },
+      "enabled": false
+    },
+    "n8n": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "n8n-mcp"],
+      "environment": {
+        "N8N_API_URL": "{env:N8N_API_URL}",
+        "N8N_API_KEY": "{env:N8N_API_KEY}"
+      },
+      "enabled": false
+    },
+    "terraform": {
+      "type": "local",
+      "command": ["docker", "run", "-i", "--rm", "hashicorp/terraform-mcp-server"],
+      "enabled": false
+    },
+    "kubernetes": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "mcp-server-kubernetes"],
+      "enabled": false
+    },
+    "aws-docs": {
+      "type": "local",
+      "command": ["uvx", "awslabs.aws-documentation-mcp-server"],
+      "environment": {
+        "AWS_REGION": "{env:AWS_REGION}"
+      },
+      "enabled": false
+    },
+    "semgrep": {
+      "type": "local",
+      "command": ["uvx", "semgrep", "mcp"],
+      "enabled": false
+    },
+    "sentry": {
+      "type": "remote",
+      "url": "https://mcp.sentry.dev/mcp",
+      "enabled": false
+    },
+    "notion": {
+      "type": "remote",
+      "url": "https://mcp.notion.com/mcp",
+      "enabled": false
+    },
+    "linear": {
+      "type": "remote",
+      "url": "https://mcp.linear.app/sse",
+      "enabled": false
+    },
+    "vercel": {
+      "type": "remote",
+      "url": "https://mcp.vercel.com",
+      "enabled": false
+    },
+    "figma": {
+      "type": "remote",
+      "url": "https://mcp.figma.com/mcp",
+      "enabled": false
+    },
+    "huggingface": {
+      "type": "remote",
+      "url": "https://huggingface.co/mcp",
+      "enabled": false
+    },
+    "postman": {
+      "type": "remote",
+      "url": "https://mcp.postman.com/mcp",
+      "headers": {
+        "X-API-Key": "{env:POSTMAN_API_KEY}"
+      },
+      "oauth": false,
+      "enabled": false
+    }
+  },
+  "permission": {
+    "edit": "allow",
+    "bash": {
+      "*": "allow",
+      "rm -rf *": "deny",
+      "rm -rf /**": "deny",
+      "git reset --hard*": "ask",
+      "git clean*": "ask",
+      "git commit --amend*": "ask",
+      "git push*": "ask",
+      "gh pr merge*": "ask",
+      "gh release*": "ask",
+      "npm publish*": "ask",
+      "bun publish*": "ask",
+      "docker push*": "ask",
+      "docker system prune*": "ask",
+      "docker compose down*": "ask",
+      "vercel *": "ask",
+      "render *": "ask",
+      "mongorestore*": "ask",
+      "dropdb*": "ask"
+    }
+  }
+}

@@ -1,27 +1,47 @@
 """
-src/api/routes/workflow_routes.py — REST API for Proactive Workflow Automation
-=============================================================================
-Provides endpoints to manage scheduled cron pipelines and event triggers.
+src/api/routes/workflow_routes.py — REST & SSE API for n8n-Style Autonomous Workflows
+===================================================================================
+Provides endpoints for:
+  - Node catalog & blueprint templates (/catalog)
+  - Single-prompt-to-DAG compilation (/compile)
+  - CRUD lifecycle + APScheduler cron binding
+  - Synchronous/background DAG runs + live SSE telemetry (/stream)
+  - Incoming webhook triggers (/hooks/{webhook_token})
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
-from typing import Dict, List, Any
+import asyncio
+import json
+from typing import Any, Dict
+
 from apscheduler.triggers.cron import CronTrigger
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
+
+from core.constants import RATE_LIMIT_DEFAULT
+from core.limiter import limiter
+from core.logger import get_logger
 from core.security import get_current_user
+from database.mongodb.repositories.brain_repository import get_user_decrypted_keys
+from database.mongodb.repositories.integrations_repository import get_integrations
 from database.mongodb.repositories.workflow_repository import (
     create_workflow,
+    delete_workflow_db,
+    ensure_webhook_secret,
     get_user_workflows,
     get_workflow_by_id,
-    update_workflow_db,
-    delete_workflow_db,
+    get_workflow_by_webhook_token,
     get_workflow_logs_db,
+    rotate_webhook_secret,
+    update_workflow_db,
 )
-from services.workflow_scheduler import (
-    sync_schedule_workflow,
-    execute_workflow_job,
+from schemas.workflow import WorkflowCompileRequest
+from services.dag_executor import subscribe_workflow_events, unsubscribe_workflow_events
+from services.webhook_security import SIGNATURE_HEADER, verify_webhook_signature
+from services.workflow_compiler import (
+    BLUEPRINT_TEMPLATES,
+    NODE_CATALOG,
+    compile_prompt_to_workflow,
 )
-from core.limiter import limiter
-from core.constants import RATE_LIMIT_DEFAULT
-from core.logger import get_logger
+from services.workflow_scheduler import execute_workflow_job, sync_schedule_workflow
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -36,6 +56,110 @@ def _validate_cron_expression(trigger_type: Any, cron_expr: Any) -> None:
             CronTrigger.from_crontab(expr, timezone="UTC")
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"Invalid cron expression '{expr}': {exc}")
+
+
+async def authenticate_stream(request: Request, token: str | None = Query(default=None)) -> dict:
+    if token:
+        return await get_current_user(token)
+    authorization = request.headers.get("Authorization", "")
+    if authorization.lower().startswith("bearer "):
+        return await get_current_user(authorization.split(" ", 1)[1].strip())
+    raise HTTPException(
+        status_code=401,
+        detail="Authentication required for workflow stream",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+@router.get("/catalog", summary="Get n8n-style node catalog and blueprint templates")
+async def get_workflow_catalog():
+    """Returns canonical workflow nodes and ready-to-clone blueprint templates."""
+    return {
+        "nodes": NODE_CATALOG,
+        "blueprints": BLUEPRINT_TEMPLATES,
+    }
+
+
+@router.post("/compile", summary="Compile single natural-language prompt into executable DAG")
+@limiter.limit(RATE_LIMIT_DEFAULT)
+async def compile_workflow_prompt(
+    request: Request,
+    body: WorkflowCompileRequest,
+    current_user=Depends(get_current_user),
+):
+    """Uses the user's selected LLM (with deterministic fallback) to build a typed workflow DAG."""
+    user_id = str(current_user["_id"])
+    user_integrations = await get_integrations(user_id)
+    keys_list = await get_user_decrypted_keys(user_id)
+    keys_dict = {k["providerId"]: k["key"] for k in keys_list if k.get("isActive") and k.get("key")}
+    active_providers = set(keys_dict.keys())
+
+    compiled = await compile_prompt_to_workflow(
+        prompt=body.prompt,
+        provider=body.provider,
+        model=body.model,
+        user_integrations=user_integrations,
+        active_providers=active_providers,
+        user_keys=keys_dict,
+    )
+    return compiled.model_dump()
+
+
+@router.post("/hooks/{webhook_token}", summary="Trigger a webhook workflow from an external system")
+@limiter.limit(RATE_LIMIT_DEFAULT)
+async def incoming_webhook_trigger(
+    request: Request,
+    webhook_token: str,
+    background_tasks: BackgroundTasks,
+):
+    """Receives an HMAC-signed JSON webhook payload and queues the linked workflow."""
+    wf = await get_workflow_by_webhook_token(webhook_token, include_secret=True)
+    if not wf:
+        raise HTTPException(status_code=404, detail="Webhook workflow not found")
+    if not wf.get("is_active"):
+        raise HTTPException(status_code=409, detail="Workflow is currently paused/inactive")
+
+    raw_body = await request.body()
+    secret = wf.get("webhook_secret") or ""
+    if secret and not verify_webhook_signature(secret, raw_body, request.headers.get(SIGNATURE_HEADER)):
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    try:
+        payload = json.loads(raw_body) if raw_body else {}
+        if not isinstance(payload, dict):
+            payload = {"data": payload}
+    except Exception:
+        payload = {}
+
+    background_tasks.add_task(execute_workflow_job, wf["id"], "webhook", payload)
+    return {
+        "accepted": True,
+        "workflow_id": wf["id"],
+        "title": wf.get("title"),
+        "message": "Webhook accepted and workflow execution queued.",
+    }
+
+
+@router.post("/{workflow_id}/webhook/rotate", summary="Rotate the HMAC signing secret for a webhook")
+@limiter.limit(RATE_LIMIT_DEFAULT)
+async def rotate_workflow_webhook(
+    request: Request, workflow_id: str, current_user=Depends(get_current_user)
+):
+    """Returns a new signing secret; previous signatures stop working immediately."""
+    user_id = str(current_user["_id"])
+    wf = await get_workflow_by_id(workflow_id, user_id)
+    if not wf:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    secret = await rotate_webhook_secret(workflow_id, user_id) or await ensure_webhook_secret(workflow_id, user_id)
+    if not secret:
+        raise HTTPException(status_code=500, detail="Could not rotate webhook secret")
+    return {
+        "workflow_id": workflow_id,
+        "webhook_token": wf.get("webhook_token") or "",
+        "webhook_secret": secret,
+        "signature_header": SIGNATURE_HEADER,
+        "algorithm": "HMAC-SHA256",
+    }
 
 
 @router.get("", summary="List all workflow automations for current user")
@@ -101,12 +225,11 @@ async def remove_workflow(request: Request, workflow_id: str, current_user=Depen
     success = await delete_workflow_db(workflow_id, user_id)
     if not success:
         raise HTTPException(status_code=404, detail="Workflow not found or could not be deleted")
-    # Deschedule
     sync_schedule_workflow({"id": workflow_id, "is_active": False})
     return {"message": "Workflow deleted successfully"}
 
 
-@router.post("/{workflow_id}/run", summary="Trigger immediate manual workflow run")
+@router.post("/{workflow_id}/run", summary="Trigger immediate manual workflow run (background)")
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def run_workflow_now(
     request: Request, workflow_id: str, background_tasks: BackgroundTasks, current_user=Depends(get_current_user)
@@ -117,8 +240,68 @@ async def run_workflow_now(
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    background_tasks.add_task(execute_workflow_job, workflow_id, "manual")
+    try:
+        body = await request.json()
+        payload = body if isinstance(body, dict) else {}
+    except Exception:
+        payload = {}
+
+    background_tasks.add_task(execute_workflow_job, workflow_id, "manual", payload)
     return {"message": f"Workflow '{wf.get('title')}' execution queued successfully", "workflow_id": workflow_id}
+
+
+@router.post("/{workflow_id}/execute", summary="Execute workflow synchronously and return node snapshots")
+@limiter.limit(RATE_LIMIT_DEFAULT)
+async def execute_workflow_sync(
+    request: Request, workflow_id: str, current_user=Depends(get_current_user)
+):
+    """Runs workflow inline and returns full per-node input/output snapshots for immediate Studio inspection."""
+    user_id = str(current_user["_id"])
+    wf = await get_workflow_by_id(workflow_id, user_id)
+    if not wf:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    try:
+        body = await request.json()
+        payload = body if isinstance(body, dict) else {}
+    except Exception:
+        payload = {}
+
+    log_doc = await execute_workflow_job(workflow_id, "manual", payload)
+    return log_doc or {"status": "failed", "error": "Execution returned no result"}
+
+
+@router.get("/{workflow_id}/stream", summary="SSE live execution stream for Automation Studio")
+async def stream_workflow_events(
+    request: Request, workflow_id: str, current_user=Depends(authenticate_stream)
+):
+    """Streams real-time node execution events (`node_started`, `node_completed`, `run_completed`) as SSE."""
+    user_id = str(current_user["_id"])
+    wf = await get_workflow_by_id(workflow_id, user_id)
+    if not wf:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+
+    queue = subscribe_workflow_events(workflow_id)
+
+    async def event_generator():
+        try:
+            yield f"data: {json.dumps({'event': 'connected', 'workflow_id': workflow_id})}\n\n"
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    yield f"data: {json.dumps(item, default=str)}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+        finally:
+            unsubscribe_workflow_events(workflow_id, queue)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive"},
+    )
 
 
 @router.get("/{workflow_id}/logs", summary="Get execution run logs for a workflow")

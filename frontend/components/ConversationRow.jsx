@@ -49,7 +49,7 @@ export default function ConversationRow({
   ];
 
   return (
-    <div className="group relative px-1">
+    <div className="group relative">
       <div
         role="button"
         tabIndex={0}
@@ -61,18 +61,18 @@ export default function ConversationRow({
           }
         }}
         className={cls(
-          "relative flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left transition-all duration-200 border border-transparent",
+          "relative flex w-full items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
           active
-            ? "bg-accent/60 border-border shadow-sm text-accent-foreground"
-            : "text-muted-foreground hover:bg-accent/30 hover:border-border/50 hover:shadow-xs dark:text-muted-foreground dark:hover:bg-accent/20 dark:hover:border-border/50",
+            ? "border-sidebar-border bg-sidebar-accent text-foreground shadow-2xs font-medium"
+            : "border-transparent text-muted-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
         )}
       >
         {active && (
-          <div className="absolute left-0 top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-xs" />
+          <div className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-foreground" />
         )}
 
         <div className="min-w-0 flex-1 pl-1">
-          <span className="block truncate text-[11px] font-medium leading-snug">
+          <span className="block truncate text-[13px] font-medium leading-5">
             {data.title}
           </span>
         </div>
@@ -84,11 +84,12 @@ export default function ConversationRow({
           sideOffset={12}
         >
           <button
+            type="button"
             onClick={(e) => e.stopPropagation()}
-            className="rounded-md p-0.5 text-muted-foreground transition-all hover:bg-accent/50 opacity-0 group-hover:opacity-100"
+            className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity duration-150 hover:bg-background/70 hover:text-foreground group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-[2px] focus-visible:ring-ring/50 cursor-pointer"
             aria-label="Chat options"
           >
-            <MoreHorizontal className="h-3 w-3" />
+            <MoreHorizontal className="size-3.5" />
           </button>
         </ActionMenu>
 

@@ -16,6 +16,13 @@ import type { DateRange } from "react-day-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   DashboardPageShell,
@@ -180,6 +187,54 @@ export function AnalyticsDashboard() {
   const successRateDisplay =
     typeof stats?.successRate === "number" ? `${stats.successRate}%` : "N/A";
 
+  const { tokenSparkline, latencySparkline, executionBars, telemetrySeries } = useMemo(() => {
+    const recentTel = filteredTelemetry.slice(0, 12).reverse();
+    const tokensArr = recentTel.map((t) => Number(t.tokensIn || 0) + Number(t.tokensOut || 0));
+    const latArr = recentTel.map((t) => Number(t.latency || 0));
+
+    const sourceRecords = filteredAuditLogs.length > 0 ? filteredAuditLogs : filteredTelemetry;
+    const buckets = [0, 0, 0, 0, 0, 0, 0];
+    if (sourceRecords.length > 0) {
+      const span = Math.max(1, referenceNow - windowCutoffMs);
+      for (const rec of sourceRecords) {
+        const ts = Date.parse(rec.timestamp || rec.created_at || "");
+        if (Number.isNaN(ts)) {
+          buckets[buckets.length - 1] += 1;
+        } else {
+          const idx = Math.min(
+            buckets.length - 1,
+            Math.max(0, Math.floor(((ts - windowCutoffMs) / span) * buckets.length))
+          );
+          buckets[idx] += 1;
+        }
+      }
+    }
+
+    const chartPoints = recentTel.map((t, idx) => ({
+      run: `#${idx + 1}`,
+      tokens: Number(t.tokensIn || 0) + Number(t.tokensOut || 0),
+      latency: Number(t.latency || 0),
+    }));
+
+    return {
+      tokenSparkline: tokensArr,
+      latencySparkline: latArr,
+      executionBars: buckets,
+      telemetrySeries: chartPoints,
+    };
+  }, [filteredAuditLogs, filteredTelemetry, referenceNow, windowCutoffMs]);
+
+  const analyticsChartConfig = {
+    tokens: {
+      label: "Tokens",
+      color: "#10b981",
+    },
+    latency: {
+      label: "Latency (ms)",
+      color: "#0ea5e9",
+    },
+  } satisfies ChartConfig;
+
   return (
     <DashboardPageShell>
       {/* Top Header Container */}
@@ -258,41 +313,116 @@ export function AnalyticsDashboard() {
         }
       />
 
-      {/* KPI Cards Grid (shadcnstudio statistics-card-01) */}
+      {/* KPI Cards Grid (AdminCN + shadcnstudio Data Insights Pattern) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <DashboardStatCard
           title="Executions (Window)"
           value={String(totalInvocations)}
           badge={successRateDisplay}
           status="active"
+          tone="emerald"
+          trend="up"
           icon={<Zap className="size-4" />}
           subtitle={`overall success (${activeWindowLabel})`}
+          insight={{
+            type: "bars",
+            values: executionBars,
+            caption: `${activeWindowLabel} bucket trend`,
+          }}
         />
         <DashboardStatCard
           title="Documents Indexed"
           value={String(documentsCount)}
           badge="Pinecone"
           status="stable"
+          tone="sky"
           icon={<FileText className="size-4" />}
           subtitle="user namespace files"
+          insight={{
+            type: "segments",
+            segments: [
+              { label: "Docs", value: documentsCount, tone: "sky" },
+              { label: "Runs", value: totalInvocations, tone: "emerald" },
+            ],
+          }}
         />
         <DashboardStatCard
           title="Tokens Processed"
           value={formatCompactNumber(totalTokensWindow || Number(stats?.totalTokens || 0))}
           badge={`$${Number(stats?.totalCost || 0).toFixed(4)}`}
           status="neutral"
+          tone="neutral"
           icon={<Cpu className="size-4" />}
           subtitle={`est. cost (${activeWindowLabel})`}
+          insight={{
+            type: "sparkline",
+            values: tokenSparkline,
+            caption: tokenSparkline.length > 0 ? "per-run curve" : "awaiting runs",
+          }}
         />
         <DashboardStatCard
           title="Avg Model Latency"
           value={avgLatencyWindow > 0 ? `${(avgLatencyWindow / 1000).toFixed(2)}s` : "0.00s"}
           badge={`${Number(stats?.cacheHitRate ?? 0)}% cache`}
           status="stable"
+          tone="amber"
           icon={<Clock className="size-4" />}
           subtitle="measured TTFT / run"
+          insight={{
+            type: "sparkline",
+            values: latencySparkline,
+            caption: `${Number(stats?.cacheHitRate ?? 0)}% cached`,
+          }}
         />
       </div>
+
+      {/* shadcnstudio Area Chart Insights Card */}
+      <DashboardSectionCard
+        title="Token & Execution Trajectory"
+        description={`Recorded telemetry token volume across recent runs (${activeWindowLabel}).`}
+        icon={<ChartNoAxesColumnIncreasing className="size-4" />}
+        action={
+          <Badge variant="outline" className="font-mono text-[10px]">
+            {telemetrySeries.length} Samples
+          </Badge>
+        }
+      >
+        {telemetrySeries.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border p-8 text-center">
+            <ChartNoAxesColumnIncreasing className="mx-auto size-8 text-muted-foreground" />
+            <p className="mt-2 text-[13px] font-medium text-foreground">No telemetry series recorded yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Execute chat queries or workflow runs to plot real token throughput trajectories.
+            </p>
+          </div>
+        ) : (
+          <ChartContainer config={analyticsChartConfig} className="h-[220px] w-full">
+            <AreaChart data={telemetrySeries} margin={{ left: 8, right: 8, top: 8, bottom: 0 }}>
+              <defs>
+                <linearGradient id="fillTokens" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--color-tokens)" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="var(--color-tokens)" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis
+                dataKey="run"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+              />
+              <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+              <Area
+                dataKey="tokens"
+                type="monotone"
+                fill="url(#fillTokens)"
+                stroke="var(--color-tokens)"
+                strokeWidth={2}
+              />
+            </AreaChart>
+          </ChartContainer>
+        )}
+      </DashboardSectionCard>
 
       {/* Main Breakdown Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
