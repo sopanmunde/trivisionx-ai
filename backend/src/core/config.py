@@ -4,7 +4,6 @@ src/core/config.py — Centralised application settings
 Uses pydantic-settings for env-var validation and type coercion.
 All configuration is read from the environment / .env file.
 """
-import os
 import secrets
 from functools import lru_cache
 from pathlib import Path
@@ -39,8 +38,6 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_and_populate_secrets(self) -> "Settings":
-        import sys
-
         insecure_literals = {
             "fallback-secret-change-in-production",
             "secret",
@@ -51,16 +48,15 @@ class Settings(BaseSettings):
         if secret.lower() in insecure_literals:
             raise ValueError("SECRET_KEY uses a known insecure placeholder value.")
 
-        is_test = bool(os.getenv("PYTEST_CURRENT_TEST") or "pytest" in sys.modules)
         if not secret:
-            if self.DEBUG or is_test:
+            if self.DEBUG:
                 self.SECRET_KEY = secrets.token_urlsafe(48)
                 self._ephemeral_secret_generated = True  # type: ignore[attr-defined]
             else:
                 raise ValueError(
                     "SECRET_KEY must be set to a strong non-empty value (>= 32 chars) when DEBUG=False."
                 )
-        elif not (self.DEBUG or is_test) and len(secret) < 32:
+        elif not self.DEBUG and len(secret) < 32:
             raise ValueError(
                 "SECRET_KEY must be at least 32 characters long when DEBUG=False."
             )

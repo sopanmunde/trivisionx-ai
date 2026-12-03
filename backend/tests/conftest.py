@@ -12,6 +12,9 @@ if backend_dir not in sys.path:
 if src_dir not in sys.path:
     sys.path.insert(0, src_dir)
 
+if not os.environ.get("SECRET_KEY"):
+    os.environ["SECRET_KEY"] = "pytest-ephemeral-secret-key-min-32-chars"
+
 
 
 

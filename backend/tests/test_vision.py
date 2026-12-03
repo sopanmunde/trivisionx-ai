@@ -127,6 +127,7 @@ async def test_extract_scanned_pdf_fallback_rendering(mock_extract_vision_data):
 
     mock_pdf_doc = mock.MagicMock()
     mock_pdf_doc.__len__.return_value = 2
+    mock_pdf_doc.__enter__.return_value = mock_pdf_doc
     mock_pdf_doc.load_page.return_value = mock_page
     mock_fitz.open.return_value = mock_pdf_doc
 
