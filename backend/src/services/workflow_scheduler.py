@@ -7,6 +7,7 @@ import asyncio
 import time
 from datetime import UTC, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -17,6 +18,7 @@ from database.mongodb.repositories.workflow_repository import (
     get_active_scheduled_workflows,
     get_workflow_by_id,
     record_workflow_log,
+    set_workflow_next_run,
 )
 
 logger = get_logger(__name__)
@@ -217,28 +219,55 @@ async def trigger_event_workflows(event_type: str, user_id: str | None = None, p
         logger.error(f"[Workflow Engine] Error dispatching event workflows for {event_type}: {e}")
 
 
-def sync_schedule_workflow(workflow: dict[str, Any]):
+def _resolve_timezone(workflow: dict[str, Any]) -> str:
+    """Workflow timezone wins; otherwise use the cron trigger node's config."""
+    tz = workflow.get("timezone")
+    if not tz:
+        for node in workflow.get("nodes") or []:
+            if not isinstance(node, dict) or node.get("type") != "cron_schedule":
+                continue
+            config = node.get("config")
+            if isinstance(config, dict) and config.get("timezone"):
+                tz = config["timezone"]
+                break
+    return str(tz or "UTC")
+
+
+async def sync_schedule_workflow(workflow: dict[str, Any]) -> None:
     """
-    Schedules or reschedules a single cron workflow in APScheduler.
+    Schedules or reschedules a single cron workflow in APScheduler and records
+    the next fire time for display in the Studio.
     """
     global _scheduler
     if not _scheduler or not _scheduler.running:
         return
 
-    wf_id = workflow["id"]
+    wf_id = str(workflow.get("id") or "")
     job_id = f"wf_{wf_id}"
 
-    # Remove existing job if any
     if _scheduler.get_job(job_id):
         _scheduler.remove_job(job_id)
 
     if not workflow.get("is_active") or workflow.get("trigger_type") != "cron":
+        if wf_id:
+            await set_workflow_next_run(wf_id, None)
         return
 
-    cron_str = workflow.get("cron_expression", "0 8 * * 1")
+    tz_name = _resolve_timezone(workflow)
     try:
-        trigger = CronTrigger.from_crontab(cron_str, timezone="UTC")
-        _scheduler.add_job(
+        ZoneInfo(tz_name)
+    except Exception as exc:
+        logger.error(
+            f"[Workflow Engine] Unknown timezone '{tz_name}' for workflow {wf_id}: {exc}"
+        )
+        if wf_id:
+            await set_workflow_next_run(wf_id, None)
+        return
+
+    cron_str = str(workflow.get("cron_expression") or "0 8 * * 1")
+    try:
+        trigger = CronTrigger.from_crontab(cron_str, timezone=tz_name)
+        job = _scheduler.add_job(
             execute_workflow_job,
             trigger=trigger,
             args=[wf_id, "cron"],
@@ -249,9 +278,17 @@ def sync_schedule_workflow(workflow: dict[str, Any]):
             coalesce=True,
             misfire_grace_time=300,
         )
-        logger.info(f"[Workflow Engine] Scheduled cron job '{job_id}' with schedule '{cron_str}'")
+        if wf_id:
+            await set_workflow_next_run(wf_id, job.next_run_time)
+        logger.info(
+            f"[Workflow Engine] Scheduled cron job '{job_id}' with '{cron_str}' ({tz_name})"
+        )
     except Exception as e:
-        logger.error(f"[Workflow Engine] Invalid cron expression '{cron_str}' for workflow {wf_id}: {e}")
+        logger.error(
+            f"[Workflow Engine] Invalid cron expression '{cron_str}' for workflow {wf_id}: {e}"
+        )
+        if wf_id:
+            await set_workflow_next_run(wf_id, None)
 
 
 async def start_scheduler():
@@ -271,7 +308,7 @@ async def start_scheduler():
         active_scheduled = await get_active_scheduled_workflows()
         logger.info(f"[Workflow Engine] Loading {len(active_scheduled)} active scheduled workflows from MongoDB...")
         for wf in active_scheduled:
-            sync_schedule_workflow(wf)
+            await sync_schedule_workflow(wf)
     except Exception as e:
         logger.error(f"[Workflow Engine] Failed to load initial workflows: {e}")
 

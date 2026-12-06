@@ -26,8 +26,18 @@ vi.mock("../components/TriVisionXLogo", () => ({
 }));
 
 vi.mock("../components/Message", () => ({
-  default: ({ role, content }: { role: string; content: string }) => (
-    <div data-testid={`msg-${role}`}>{content}</div>
+  default: ({
+    role,
+    content,
+    isStreaming,
+  }: {
+    role: string;
+    content: string;
+    isStreaming?: boolean;
+  }) => (
+    <div data-testid={`msg-${role}`} data-streaming={String(Boolean(isStreaming))}>
+      {content}
+    </div>
   ),
 }));
 
@@ -79,5 +89,97 @@ describe("ChatPane minimal shadcn redesign", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Stop generation/i }));
     expect(onPause).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces empty streaming placeholder with unified Supervising card without duplicate Thinking pill or actions", () => {
+    render(
+      <TooltipProvider>
+        <ChatPane
+          conversation={{
+            id: "c3",
+            messages: [
+              { id: "m1", role: "user", content: "what is AI?" },
+              {
+                id: "m2",
+                role: "assistant",
+                content: "",
+                isStreaming: true,
+                agent_steps: [{ node: "supervisor", status: "running" }],
+              },
+            ],
+          }}
+          selectedBot="Gemini 2.5 Flash"
+          isThinking={true}
+          agentState="supervisor"
+          onPauseThinking={vi.fn()}
+          onSend={vi.fn()}
+        />
+      </TooltipProvider>,
+    );
+
+    expect(screen.getAllByTestId("thinking-card")).toHaveLength(1);
+    expect(screen.getByText("Routing request")).toBeInTheDocument();
+    expect(screen.getByText("Supervisor Agent")).toBeInTheDocument();
+    expect(screen.queryByTestId("msg-assistant")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Helpful" })).not.toBeInTheDocument();
+  });
+
+  it("shows live streaming message while generating and action bar once completed", () => {
+    const { rerender } = render(
+      <TooltipProvider>
+        <ChatPane
+          conversation={{
+            id: "c4",
+            messages: [
+              { id: "m1", role: "user", content: "what is AI?" },
+              {
+                id: "m2",
+                role: "assistant",
+                content: "Artificial Intelligence is",
+                isStreaming: true,
+                thinkingDurationMs: 420,
+              },
+            ],
+          }}
+          selectedBot="Gemini 2.5 Flash"
+          isThinking={false}
+          isResponding={true}
+          onPauseThinking={vi.fn()}
+          onSend={vi.fn()}
+        />
+      </TooltipProvider>,
+    );
+
+    const streamingMsg = screen.getByTestId("msg-assistant");
+    expect(streamingMsg).toHaveAttribute("data-streaming", "true");
+    expect(screen.queryByRole("button", { name: "Helpful" })).not.toBeInTheDocument();
+
+    rerender(
+      <TooltipProvider>
+        <ChatPane
+          conversation={{
+            id: "c4",
+            messages: [
+              { id: "m1", role: "user", content: "what is AI?" },
+              {
+                id: "m2",
+                role: "assistant",
+                content: "Artificial Intelligence is the simulation of human intelligence.",
+                isStreaming: false,
+                thinkingDurationMs: 420,
+              },
+            ],
+          }}
+          selectedBot="Gemini 2.5 Flash"
+          isThinking={false}
+          isResponding={false}
+          onPauseThinking={vi.fn()}
+          onSend={vi.fn()}
+        />
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByTestId("msg-assistant")).toHaveAttribute("data-streaming", "false");
+    expect(screen.getByRole("button", { name: "Helpful" })).toBeInTheDocument();
   });
 });

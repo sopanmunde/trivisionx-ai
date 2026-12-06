@@ -213,7 +213,11 @@ export function NodeInspector({
                   selectedNode.data.status === "running" &&
                     "border-emerald-500/50 text-emerald-500",
                   selectedNode.data.status === "error" &&
-                    "border-destructive/50 text-destructive"
+                    "border-destructive/50 text-destructive",
+                  selectedNode.data.status === "simulated" &&
+                    "border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                  selectedNode.data.status === "cancelled" &&
+                    "border-muted-foreground/50 text-muted-foreground"
                 )}
               >
                 {selectedNode.data.status}
@@ -310,6 +314,20 @@ export function NodeInspector({
                           </p>
                         </div>
                       </div>
+
+                      {selectedNode.data.available === false && (
+                        <div className="mt-2 rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-[10.5px] text-destructive">
+                          This block type is not available in the runtime and
+                          will block validation.
+                        </div>
+                      )}
+
+                      {selectedNode.data.status === "simulated" && (
+                        <div className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[10.5px] text-amber-700 dark:text-amber-300">
+                          Simulation preview only — no real integrations were
+                          invoked.
+                        </div>
+                      )}
 
                       <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-2.5">
                         {onToggleDisabled && (
@@ -461,11 +479,23 @@ export function NodeInspector({
                         >
                           {Object.entries(selectedNode.data.config).map(
                             ([key, val]) => {
+                              const required =
+                                selectedNode.data.requiredConfig?.includes(key) ??
+                                false;
+                              const fieldLabel = `${key.replace(/_/g, " ")}${
+                                required ? " *" : ""
+                              }`;
                               if (key === "model_name" || key === "model") {
                                 return (
                                   <div key={key} className="space-y-1.5">
-                                    <Label className="text-xs capitalize">
-                                      {key.replace(/_/g, " ")}
+                                    <Label
+                                      className={cn(
+                                        "text-xs capitalize",
+                                        required &&
+                                          "text-amber-600 dark:text-amber-400"
+                                      )}
+                                    >
+                                      {fieldLabel}
                                     </Label>
                                     <Select
                                       value={String(val || "claude-sonnet-4-6")}
@@ -497,8 +527,14 @@ export function NodeInspector({
                                     key={key}
                                     className="flex items-center justify-between rounded-xl border border-border/70 bg-card/70 px-3 py-2"
                                   >
-                                    <Label className="text-xs capitalize">
-                                      {key.replace(/_/g, " ")}
+                                    <Label
+                                      className={cn(
+                                        "text-xs capitalize",
+                                        required &&
+                                          "text-amber-600 dark:text-amber-400"
+                                      )}
+                                    >
+                                      {fieldLabel}
                                     </Label>
                                     <Switch
                                       checked={val}
@@ -523,8 +559,14 @@ export function NodeInspector({
 
                               return (
                                 <div key={key} className="space-y-1.5">
-                                  <Label className="text-xs capitalize">
-                                    {key.replace(/_/g, " ")}
+                                  <Label
+                                    className={cn(
+                                      "text-xs capitalize",
+                                      required &&
+                                        "text-amber-600 dark:text-amber-400"
+                                    )}
+                                  >
+                                    {fieldLabel}
                                   </Label>
                                   {isMultiline ? (
                                     <Textarea
@@ -735,7 +777,7 @@ export function NodeInspector({
                         className="mt-2.5 w-full gap-1.5 rounded-lg text-[11px]"
                       >
                         <RotateCcw className="size-3" />
-                        Replay Green Trace
+                        Replay Execution
                       </Button>
                     </StudioSection>
                   );

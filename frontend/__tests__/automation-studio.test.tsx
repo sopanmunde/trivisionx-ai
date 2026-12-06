@@ -318,11 +318,11 @@ describe("AutomationStudio canvas-first workspace & collapsible drawers", () => 
     expect(screen.getByText("Investigate the claim")).toBeInTheDocument();
     expect(container.querySelector('[data-edge-subnode="true"]')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Preview Trace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Simulate/i }));
     await waitFor(() => {
-      expect(screen.getByText("Executed")).toBeInTheDocument();
+      expect(screen.getByText("Simulated")).toBeInTheDocument();
       expect(
-        container.querySelectorAll('[data-edge-executed="true"]').length
+        container.querySelectorAll('[data-edge-simulated="true"]').length
       ).toBeGreaterThan(0);
     });
 

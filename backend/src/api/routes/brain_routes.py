@@ -3,8 +3,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from core.constants import RATE_LIMIT_DEFAULT
+from core.constants import RATE_LIMIT_DEFAULT, SUPPORTED_PROVIDERS
 from core.limiter import limiter
+from core.llm_errors import validate_api_key
 from core.logger import get_logger
 from core.security import get_current_user
 from database.mongodb.repositories.brain_repository import (
@@ -51,6 +52,23 @@ class ApiKeyUpdateModel(BaseModel):
     key: str | None = Field(None, min_length=1, max_length=500)
     isActive: bool | None = None
     lastUsed: str | None = None
+
+def _ensure_supported_provider(provider_id: str) -> None:
+    if provider_id not in SUPPORTED_PROVIDERS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unsupported provider '{provider_id}'.",
+        )
+
+
+def _ensure_valid_key(provider_id: str, key: str) -> None:
+    problem = validate_api_key(provider_id, key)
+    if problem:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid API key for '{provider_id}': {problem}",
+        )
+
 
 class TelemetryLogModel(BaseModel):
     model: str
@@ -111,6 +129,8 @@ async def add_key(
 ):
     """Add a new API key."""
     user_id = str(current_user["_id"])
+    _ensure_supported_provider(key_data.providerId)
+    _ensure_valid_key(key_data.providerId, key_data.key)
     return await create_key_db(user_id, key_data.model_dump())
 
 
@@ -125,6 +145,8 @@ async def update_key(
     """Toggle a key active status or update label."""
     user_id = str(current_user["_id"])
     update_data = updates.model_dump(exclude_unset=True)
+    if "key" in update_data:
+        _ensure_valid_key("", update_data["key"])
     result = await update_key_db(user_id, key_id, update_data)
     if not result:
         raise HTTPException(status_code=404, detail="Key not found or updates empty")

@@ -15,6 +15,18 @@ import httpx
 
 from core.logger import get_logger
 from services.expression_resolver import evaluate_condition, resolve_value
+from services.workflow_events import (
+    NODE_COMPLETED,
+    NODE_FAILED,
+    NODE_SKIPPED,
+    NODE_STARTED,
+    RUN_COMPLETED,
+    RUN_FAILED,
+    RUN_STARTED,
+    STATUS_FAILED,
+    STATUS_SUCCESS,
+)
+from services.workflow_validation import validate_workflow_graph, validation_summary
 from tools.web_tools import validate_public_url
 
 logger = get_logger(__name__)
@@ -57,8 +69,8 @@ def _build_topological_order(nodes: list[dict[str, Any]], edges: list[dict[str, 
     adj: dict[str, list[str]] = {nid: [] for nid in node_map}
 
     for edge in edges:
-        src = edge.get("source")
-        tgt = edge.get("target")
+        src = str(edge.get("source") or "")
+        tgt = str(edge.get("target") or "")
         if src in node_map and tgt in node_map and src != tgt:
             adj[src].append(tgt)
             indeg[tgt] += 1
@@ -78,11 +90,11 @@ def _build_topological_order(nodes: list[dict[str, Any]], edges: list[dict[str, 
             if indeg[nxt] <= 0:
                 queue.append(nxt)
 
-    # Append any cycle leftovers deterministically
-    for n in nodes:
-        nid = n.get("id")
-        if nid and nid not in seen and nid in node_map:
-            ordered.append(node_map[nid])
+    if len(ordered) != len(node_map):
+        remaining = sorted(nid for nid in node_map if nid not in seen)
+        raise ValueError(
+            "Workflow graph contains a cycle involving nodes: " + ", ".join(remaining)
+        )
 
     return ordered
 
@@ -457,7 +469,51 @@ async def run_dag_workflow(
     user_id = workflow.get("user_id")
     nodes: list[dict[str, Any]] = workflow.get("nodes") or []
     edges: list[dict[str, Any]] = workflow.get("edges") or []
-    ordered_nodes = _build_topological_order(nodes, edges)
+    query_prompt = workflow.get("query_prompt") or workflow.get("prompt_source") or ""
+
+    async def reject_invalid_graph(
+        summary: str, details: list[dict[str, Any]] | None = None
+    ) -> dict[str, Any]:
+        await emit_workflow_event(
+            wf_id,
+            RUN_FAILED,
+            {
+                "status": STATUS_FAILED,
+                "error": summary,
+                "issues": details or [],
+                "node_snapshots": [],
+            },
+        )
+        logger.warning(f"[DAGExecutor] Rejected invalid workflow {wf_id}: {summary}")
+        return {
+            "workflow_id": wf_id,
+            "user_id": user_id,
+            "workflow_title": workflow.get("title"),
+            "trigger_source": trigger_source,
+            "query_prompt": query_prompt,
+            "status": STATUS_FAILED,
+            "error": summary,
+            "validation_issues": details or [],
+            "output_summary": summary,
+            "execution_steps": [],
+            "node_snapshots": [],
+            "duration_ms": 0,
+            "executed_at": datetime.now(UTC).isoformat(),
+        }
+
+    issues = validate_workflow_graph(
+        nodes,
+        edges,
+        require_trigger=True,
+        timezone=workflow.get("timezone"),
+    )
+    if issues:
+        return await reject_invalid_graph(validation_summary(issues), issues)
+
+    try:
+        ordered_nodes = _build_topological_order(nodes, edges)
+    except ValueError as exc:
+        return await reject_invalid_graph(str(exc))
 
     # Incoming edge index for routing decisions
     incoming_edges: dict[str, list[dict[str, Any]]] = {}
@@ -505,11 +561,15 @@ async def run_dag_workflow(
     executed_steps: list[dict[str, Any]] = []
     active_branches: dict[str, str] = {}
     skipped_nodes: set[str] = set()
-    overall_status = "success"
+    overall_status = STATUS_SUCCESS
     last_summary = ""
     run_error: str | None = None
 
-    await emit_workflow_event(wf_id, "run_started", {"trigger_source": trigger_source, "node_count": len(ordered_nodes)})
+    await emit_workflow_event(
+        wf_id,
+        RUN_STARTED,
+        {"trigger_source": trigger_source, "node_count": len(ordered_nodes)},
+    )
 
     try:
         for node in ordered_nodes:
@@ -566,7 +626,7 @@ async def run_dag_workflow(
                         "output_json": {"skipped": True, "reason": "Inactive branch"},
                     }
                     node_snapshots.append(snap)
-                    await emit_workflow_event(wf_id, "node_skipped", snap)
+                    await emit_workflow_event(wf_id, NODE_SKIPPED, snap)
                     continue
                 node_input = upstream_payloads[-1] if len(upstream_payloads) == 1 else {
                     k: v for p in upstream_payloads for k, v in p.items()
@@ -574,7 +634,11 @@ async def run_dag_workflow(
             else:
                 node_input = trigger_payload
 
-            await emit_workflow_event(wf_id, "node_started", {"node_id": nid, "label": node.get("label", nid)})
+            await emit_workflow_event(
+                wf_id,
+                NODE_STARTED,
+                {"node_id": nid, "label": node.get("label", nid)},
+            )
 
             context = {
                 "$json": node_input,
@@ -620,9 +684,9 @@ async def run_dag_workflow(
                 }
                 node_snapshots.append(snap)
                 executed_steps.append({"node": node.get("label", nid), "status": "failed", "output": node_err[:200]})
-                await emit_workflow_event(wf_id, "node_failed", snap)
+                await emit_workflow_event(wf_id, NODE_FAILED, snap)
                 if not node.get("continue_on_fail"):
-                    overall_status = "failed"
+                    overall_status = STATUS_FAILED
                     run_error = node_err
                     break
                 skipped_nodes.add(nid)
@@ -653,7 +717,7 @@ async def run_dag_workflow(
                 "duration_ms": n_dur,
                 "output": str(out_json.get("summary") or json.dumps(out_json, default=str))[:200],
             })
-            await emit_workflow_event(wf_id, "node_completed", snap)
+            await emit_workflow_event(wf_id, NODE_COMPLETED, snap)
     finally:
         current_user_keys.reset(keys_tok)
         current_user_id.reset(uid_tok)
@@ -666,12 +730,22 @@ async def run_dag_workflow(
         "trigger_source": trigger_source,
         "query_prompt": workflow.get("query_prompt") or workflow.get("prompt_source") or "",
         "status": overall_status,
-        "output_summary": (last_summary[:500] if last_summary else ("Execution completed." if overall_status == "success" else (run_error or "Failed"))),
+        "output_summary": (last_summary[:500] if last_summary else ("Execution completed." if overall_status == STATUS_SUCCESS else (run_error or "Failed"))),
         "error": run_error,
         "execution_steps": executed_steps,
         "node_snapshots": node_snapshots,
         "duration_ms": total_ms,
         "executed_at": datetime.now(UTC).isoformat(),
     }
-    await emit_workflow_event(wf_id, "run_completed", {"status": overall_status, "duration_ms": total_ms, "node_snapshots": node_snapshots})
+    terminal_event = RUN_COMPLETED if overall_status == STATUS_SUCCESS else RUN_FAILED
+    await emit_workflow_event(
+        wf_id,
+        terminal_event,
+        {
+            "status": overall_status,
+            "duration_ms": total_ms,
+            "error": run_error,
+            "node_snapshots": node_snapshots,
+        },
+    )
     return log_payload

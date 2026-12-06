@@ -80,6 +80,41 @@ function MessageFileCard({ attachedFile }) {
   );
 }
 
+function getStepTitle(node) {
+  switch (node) {
+    case "supervisor":
+      return "Supervisor Agent";
+    case "voice_preprocessor":
+      return "Voice Preprocessing";
+    case "planner":
+      return "Research Planner";
+    case "memory_retriever":
+      return "Memory Recall";
+    case "vision_extractor":
+      return "Vision Document Parsing";
+    case "retriever":
+      return "Document Semantics Retriever";
+    case "web_researcher":
+      return "Web Query Analyst";
+    case "citation":
+      return "Citation Validator";
+    case "summarizer":
+      return "Synthesis Architect";
+    case "reporter":
+      return "Final Report Publisher";
+    case "code_generation":
+      return "Code Generator";
+    case "code_review":
+      return "Code Reviewer";
+    case "testing":
+      return "Testing Suite";
+    case "data_analysis":
+      return "Data Analyst";
+    default:
+      return node;
+  }
+}
+
 function getStageLabel(state) {
   switch (state) {
     case "supervisor":
@@ -111,39 +146,136 @@ function getStageLabel(state) {
     case "data_analysis":
       return "Analyzing data";
     default:
-      return "Thinking";
+      return "Thinking & supervising";
   }
 }
 
-function ThinkingMessage({ onPause, agentState, supervisorDecision }) {
+function ThinkingMessage({
+  onPause,
+  agentState,
+  supervisorDecision,
+  steps = [],
+  startedAt,
+}) {
+  const [elapsedMs, setElapsedMs] = useState(0);
+
+  useEffect(() => {
+    const base = typeof startedAt === "number" ? startedAt : Date.now();
+    const timer = setInterval(() => {
+      setElapsedMs(Math.max(0, Date.now() - base));
+    }, 100);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+
+  const elapsedLabel = `${(elapsedMs / 1000).toFixed(1)}s`;
+  const hasSteps = Array.isArray(steps) && steps.length > 0;
+
   return (
-    <div className="flex w-full items-center gap-3 px-1 sm:px-2">
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-card">
-        <Bot className="h-3.5 w-3.5 text-muted-foreground" />
+    <div
+      data-testid="thinking-card"
+      className="flex w-full items-start gap-2.5 sm:gap-4 px-1 sm:px-2"
+    >
+      {/* Glowing TriVisionX avatar */}
+      <div className="mt-1 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/40 bg-card shadow-[0_0_20px_-6px_rgba(16,185,129,0.5)]">
+        <svg
+          className="h-[50%] w-[50%] animate-pulse text-emerald-500"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <line x1="12" y1="3" x2="12" y2="21" />
+          <path d="M5 7 C5 3 19 3 19 7" />
+          <line x1="5" y1="7" x2="5" y2="13" />
+          <line x1="19" y1="7" x2="19" y2="13" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+        </svg>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-full border border-border/80 bg-card/80 px-3 py-1.5 shadow-2xs">
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-500" />
-        <span className="text-xs font-medium text-foreground">
-          {getStageLabel(agentState)}
-        </span>
-        {supervisorDecision?.selected_agent && agentState !== "supervisor" && (
-          <Badge
-            variant="secondary"
-            className="h-4.5 rounded-full px-1.5 font-mono text-[9.5px] uppercase"
-          >
-            {supervisorDecision.selected_agent}
-          </Badge>
+      <div className="relative w-full max-w-[92%] overflow-hidden rounded-2xl border border-emerald-500/25 bg-card/95 px-4 py-3.5 shadow-[0_0_28px_-10px_rgba(16,185,129,0.28)] sm:max-w-[85%] md:max-w-[78%]">
+        {/* Header bar: Active supervising status + route pill + timer + Stop */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            </span>
+            <span className="text-xs font-semibold tracking-tight text-foreground sm:text-[13px]">
+              {getStageLabel(agentState)}
+            </span>
+            {supervisorDecision?.selected_agent && agentState !== "supervisor" && (
+              <Badge
+                variant="secondary"
+                className="h-5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 font-mono text-[10px] font-semibold uppercase text-emerald-600 dark:text-emerald-400"
+              >
+                {supervisorDecision.selected_agent}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {elapsedLabel}
+            </span>
+            <button
+              type="button"
+              onClick={onPause}
+              className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+              aria-label="Stop generation"
+            >
+              <Square className="h-2.5 w-2.5 fill-current" />
+              Stop
+            </button>
+          </div>
+        </div>
+
+        {/* Progressive Supervising Pathway */}
+        {hasSteps && (
+          <div className="mt-3 space-y-1.5 border-t border-border/60 pt-2.5">
+            {steps.map((step, idx) => {
+              const isDone = step.status === "completed";
+              return (
+                <div
+                  key={`${step.node}-${idx}`}
+                  className="flex items-start gap-2 text-[11.5px] leading-snug"
+                >
+                  <span
+                    className={cn(
+                      "mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold",
+                      isDone
+                        ? "bg-emerald-500/20 text-emerald-500"
+                        : "bg-muted text-emerald-500 animate-pulse",
+                    )}
+                  >
+                    {isDone ? "✓" : "●"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-medium text-foreground/90">
+                      {getStepTitle(step.node)}
+                    </span>
+                    {step.output && (
+                      <span className="ml-1.5 text-muted-foreground">
+                        — {step.output}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
-        <button
-          type="button"
-          onClick={onPause}
-          className="ml-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-destructive cursor-pointer"
-          aria-label="Stop generation"
-        >
-          <Square className="h-2.5 w-2.5 fill-current" />
-          Stop
-        </button>
+
+        {/* Shimmer answer preparation preview */}
+        <div className="mt-3 space-y-2">
+          <div className="h-2 w-3/4 animate-pulse rounded-full bg-muted/80" />
+          <div className="h-2 w-1/2 animate-pulse rounded-full bg-muted/60" />
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] animate-pulse bg-gradient-to-r from-transparent via-emerald-500/70 to-transparent"
+        />
       </div>
     </div>
   );
@@ -243,6 +375,8 @@ const ChatPane = forwardRef(function ChatPane(
     ? conversation.messages
     : [];
 
+  const lastMessageLength = messages[messages.length - 1]?.content?.length || 0;
+
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
@@ -250,7 +384,7 @@ const ChatPane = forwardRef(function ChatPane(
     if (distFromBottom < 250) {
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
     }
-  }, [messages.length, isThinking]);
+  }, [messages.length, isThinking, lastMessageLength]);
 
   function scrollToBottom() {
     const el = scrollContainerRef.current;
@@ -399,7 +533,11 @@ const ChatPane = forwardRef(function ChatPane(
             <div className="mx-auto max-w-3xl px-3 py-5 sm:px-6 sm:py-7">
               <div className="space-y-5">
                 <AnimatePresence initial={false}>
-                  {messages.map((m) => (
+                  {messages.map((m) => {
+                    const isPendingEmptyStream =
+                      m.role === "assistant" && m.isStreaming && !m.content;
+
+                    return (
                     <motion.div
                       key={m.id}
                       initial={{ opacity: 0, y: 8 }}
@@ -407,7 +545,15 @@ const ChatPane = forwardRef(function ChatPane(
                       transition={{ duration: 0.2, ease: "easeOut" }}
                       className="group"
                     >
-                      {editingId === m.id ? (
+                      {isPendingEmptyStream ? (
+                        <ThinkingMessage
+                          onPause={onPauseThinking}
+                          agentState={agentState}
+                          supervisorDecision={supervisorDecision}
+                          steps={m.agent_steps}
+                          startedAt={m.streamStartedAt}
+                        />
+                      ) : editingId === m.id ? (
                         <div className="rounded-2xl border border-border bg-card p-3.5 shadow-sm">
                           <Textarea
                             value={draft}
@@ -454,9 +600,13 @@ const ChatPane = forwardRef(function ChatPane(
                             quality_score={m.quality_score}
                             agent_steps={m.agent_steps}
                             source_heatmap={m.source_heatmap}
+                            isStreaming={Boolean(m.isStreaming)}
+                            thinkingDurationMs={m.thinkingDurationMs}
+                            onStopStreaming={onPauseThinking}
                           />
 
-                          {/* Subtle Hover-Only Action Strip */}
+                          {/* Subtle Hover-Only Action Strip (hidden while generating) */}
+                          {!m.isStreaming && Boolean(m.content) && (
                           <div
                             className={cn(
                               "mt-1 flex items-center gap-0.5 transition-opacity duration-150 opacity-85 sm:opacity-0 sm:group-hover:opacity-100",
@@ -533,19 +683,24 @@ const ChatPane = forwardRef(function ChatPane(
                               </>
                             )}
                           </div>
+                          )}
                         </div>
                       )}
                     </motion.div>
-                  ))}
+                    );
+                  })}
                 </AnimatePresence>
 
-                {isThinking && (
-                  <ThinkingMessage
-                    onPause={onPauseThinking}
-                    agentState={agentState}
-                    supervisorDecision={supervisorDecision}
-                  />
-                )}
+                {isThinking &&
+                  !messages.some(
+                    (m) => m.role === "assistant" && m.isStreaming && !m.content,
+                  ) && (
+                    <ThinkingMessage
+                      onPause={onPauseThinking}
+                      agentState={agentState}
+                      supervisorDecision={supervisorDecision}
+                    />
+                  )}
 
                 <div ref={bottomRef} className="h-1" />
               </div>

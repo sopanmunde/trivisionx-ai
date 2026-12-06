@@ -179,11 +179,15 @@ export default function AIAssistantUI({ isDemo = false }) {
   const searchRef = useRef(null);
   const touchStartRef = useRef({ x: 0, y: 0 });
   const chatAbortRef = useRef(null);
+  const streamRafRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (chatAbortRef.current) {
         chatAbortRef.current.abort();
+      }
+      if (streamRafRef.current) {
+        cancelAnimationFrame(streamRafRef.current);
       }
     };
   }, []);
@@ -681,6 +685,7 @@ export default function AIAssistantUI({ isDemo = false }) {
     }
 
     const asstMsgId = Math.random().toString(36).slice(2);
+    const streamStartedAt = Date.now();
     // Pre-create empty assistant placeholder so early supervisor/node/citation events attach reliably
     setConversations((prev) =>
       prev.map((c) => {
@@ -694,6 +699,8 @@ export default function AIAssistantUI({ isDemo = false }) {
               id: asstMsgId,
               role: "assistant",
               content: "",
+              isStreaming: true,
+              streamStartedAt,
               createdAt: new Date().toISOString(),
             },
           ],
@@ -701,15 +708,17 @@ export default function AIAssistantUI({ isDemo = false }) {
       }),
     );
 
-    if (selectedBot !== "Fast") {
-      setIsThinking(true);
-      setThinkingConvId(targetConvId);
-    }
+    setIsThinking(true);
+    setThinkingConvId(targetConvId);
     setIsResponding(true);
     setAgentState(null);
     setProviderSwitchEvent(null);
     setSupervisorDecision(null);
 
+    if (streamRafRef.current) {
+      cancelAnimationFrame(streamRafRef.current);
+      streamRafRef.current = null;
+    }
     if (chatAbortRef.current) {
       chatAbortRef.current.abort();
     }
@@ -755,8 +764,97 @@ export default function AIAssistantUI({ isDemo = false }) {
       const reader = response.body.getReader();
       const decoder = new TextDecoder("utf-8");
       let done = false;
-      let textContent = "";
+      let targetText = "";
+      let displayedText = "";
+      let firstTokenAt = null;
+      let streamFinished = false;
+      let pendingSources = null;
+      let pendingHeatmap = [];
       let buffer = "";
+
+      const finalizeStreamedMessage = () => {
+        if (streamRafRef.current) {
+          cancelAnimationFrame(streamRafRef.current);
+          streamRafRef.current = null;
+        }
+        const thinkDuration = firstTokenAt
+          ? Math.max(0, firstTokenAt - streamStartedAt)
+          : Math.max(0, Date.now() - streamStartedAt);
+
+        setConversations((prev) =>
+          prev.map((c) => {
+            if (c.id !== targetConvId) return c;
+            const msgs = (c.messages || []).map((m) =>
+              m.id === asstMsgId
+                ? {
+                    ...m,
+                    content: targetText || m.content,
+                    isStreaming: false,
+                    thinkingDurationMs: m.thinkingDurationMs ?? thinkDuration,
+                    sources: pendingSources ?? m.sources,
+                    source_heatmap: pendingHeatmap,
+                  }
+                : m,
+            );
+            return {
+              ...c,
+              messages: msgs,
+              preview: (targetText || c.preview || "").slice(0, 80),
+            };
+          }),
+        );
+        setAgentState(null);
+        setIsThinking(false);
+        setThinkingConvId(null);
+        setSupervisorDecision(null);
+        setIsResponding(false);
+        setProviderSwitchEvent(null);
+      };
+
+      const pumpFrame = () => {
+        streamRafRef.current = null;
+        if (abortController.signal.aborted) return;
+
+        const remaining = targetText.length - displayedText.length;
+        if (remaining > 0) {
+          const step = remaining <= 12 ? remaining : Math.max(8, Math.ceil(remaining / 6));
+          displayedText = targetText.slice(0, displayedText.length + step);
+          const thinkDuration = firstTokenAt
+            ? Math.max(0, firstTokenAt - streamStartedAt)
+            : null;
+
+          setConversations((prev) =>
+            prev.map((c) => {
+              if (c.id !== targetConvId) return c;
+              const msgs = (c.messages || []).map((m) =>
+                m.id === asstMsgId
+                  ? {
+                      ...m,
+                      content: displayedText,
+                      isStreaming: true,
+                      thinkingDurationMs: thinkDuration,
+                    }
+                  : m,
+              );
+              return { ...c, messages: msgs, preview: displayedText.slice(0, 80) };
+            }),
+          );
+
+          if (displayedText.length < targetText.length) {
+            streamRafRef.current = requestAnimationFrame(pumpFrame);
+          } else if (streamFinished) {
+            finalizeStreamedMessage();
+          }
+        } else if (streamFinished) {
+          finalizeStreamedMessage();
+        }
+      };
+
+      const ensurePump = () => {
+        if (!streamRafRef.current) {
+          streamRafRef.current = requestAnimationFrame(pumpFrame);
+        }
+      };
 
       while (!done) {
         const { value, done: readerDone } = await reader.read();
@@ -780,19 +878,14 @@ export default function AIAssistantUI({ isDemo = false }) {
             }
 
             if (data.type === "token" && data.data) {
+              if (firstTokenAt === null) {
+                firstTokenAt = Date.now();
+              }
               setIsThinking(false);
               setThinkingConvId(null);
 
-              textContent += data.data;
-              setConversations((prev) =>
-                prev.map((c) => {
-                  if (c.id !== targetConvId) return c;
-                  const msgs = (c.messages || []).map((m) =>
-                    m.id === asstMsgId ? { ...m, content: textContent } : m,
-                  );
-                  return { ...c, messages: msgs, preview: textContent.slice(0, 80) };
-                }),
-              );
+              targetText += data.data;
+              ensurePump();
             }
 
             if (data.node) {
@@ -868,27 +961,31 @@ export default function AIAssistantUI({ isDemo = false }) {
             }
 
             if (data.done) {
-              setConversations((prev) =>
-                prev.map((c) => {
-                  if (c.id !== targetConvId) return c;
-                  const msgs = (c.messages || []).map((m) =>
-                    m.id === asstMsgId ? { ...m, sources: data.sources ?? m.sources, source_heatmap: data.source_heatmap || [] } : m,
-                  );
-                  return { ...c, messages: msgs };
-                }),
-              );
-              setAgentState(null);
-              setIsThinking(false);
-              setThinkingConvId(null);
-              setSupervisorDecision(null);
-              setIsResponding(false);
-              setProviderSwitchEvent(null);
+              streamFinished = true;
+              pendingSources = data.sources ?? null;
+              pendingHeatmap = data.source_heatmap || [];
+              if (displayedText.length >= targetText.length && !streamRafRef.current) {
+                finalizeStreamedMessage();
+              } else {
+                ensurePump();
+              }
             }
           }
         }
       }
-      setIsResponding(false);
+      if (!streamFinished) {
+        streamFinished = true;
+        if (displayedText.length >= targetText.length && !streamRafRef.current) {
+          finalizeStreamedMessage();
+        } else {
+          ensurePump();
+        }
+      }
     } catch (error) {
+      if (streamRafRef.current) {
+        cancelAnimationFrame(streamRafRef.current);
+        streamRafRef.current = null;
+      }
       if (error?.name === "AbortError") {
         return;
       }
@@ -903,6 +1000,7 @@ export default function AIAssistantUI({ isDemo = false }) {
             m.id === asstMsgId
               ? {
                 ...m,
+                isStreaming: false,
                 content: m.content || (error?.message || "Sorry, I couldn't process your request. Please try again."),
               }
               : m,
@@ -941,10 +1039,28 @@ export default function AIAssistantUI({ isDemo = false }) {
   }
 
   function pauseThinking() {
+    if (streamRafRef.current) {
+      cancelAnimationFrame(streamRafRef.current);
+      streamRafRef.current = null;
+    }
     if (chatAbortRef.current) {
       chatAbortRef.current.abort();
       chatAbortRef.current = null;
     }
+    setConversations((prev) =>
+      prev.map((c) => ({
+        ...c,
+        messages: (c.messages || []).map((m) =>
+          m.isStreaming
+            ? {
+                ...m,
+                isStreaming: false,
+                content: m.content || "Generation stopped.",
+              }
+            : m,
+        ),
+      })),
+    );
     setIsThinking(false);
     setThinkingConvId(null);
     setIsResponding(false);

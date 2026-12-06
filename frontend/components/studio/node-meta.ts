@@ -285,7 +285,7 @@ export const DEFAULT_CATALOG_NODES: CatalogNode[] = [
   { type: "split_in_batches", label: "Split In Batches", category: "logic", description: "Batch array splitting & iteration.", default_config: { batch_size: 5 } },
   { type: "merge_branches", label: "Wait for all branches", category: "logic", description: "Combines parallel branch inputs.", default_config: { mode: "combine" } },
   { type: "python_transform", label: "Code Transform", category: "logic", description: "Isolated AST-safe Python script runner.", default_config: { code: "import json\nprint(json.dumps({'ok': True}))" } },
-  { type: "delay_wait", label: "Wait & Approve", category: "logic", description: "Send notification and wait for approval.", default_config: { seconds: 3 } },
+  { type: "delay_wait", label: "Wait / Delay", category: "logic", description: "Pause execution for a fixed duration.", default_config: { seconds: 3 } },
 
   { type: "slack_webhook", label: "Post to Slack", category: "integration", description: "Posts message to configured Slack channel.", default_config: { channel: "#ops-alerts", title: "{{ $json.title }}", message: "{{ $json.summary }}" } },
   { type: "teams_webhook", label: "Notify MS Teams", category: "integration", description: "Posts Adaptive Card to Teams.", default_config: { title: "{{ $json.title }}", message: "{{ $json.summary }}" } },
@@ -303,9 +303,9 @@ export const DEFAULT_CATALOG_NODES: CatalogNode[] = [
 export const DEFAULT_BLUEPRINTS: Blueprint[] = [
   {
     id: "bp_claim_investigation",
-    title: "AI Agent · Investigate & Slack Approval",
+    title: "AI Agent · Investigate & Slack Review",
     category: "Operations",
-    prompt: "On webhook refund claim, look up order history, investigate with AI Agent + Claude + Notion Policy + HTTP Tracker, parse JSON verdict, and ask Slack approval.",
+    prompt: "On webhook refund claim, look up order history, investigate with AI Agent + Claude + Notion Policy + HTTP Tracker, parse JSON verdict, and request Slack review.",
     trigger_type: "webhook",
     nodes: [
       { id: "n1", type: "webhook_inbound", label: "Claim Requested", category: "trigger", position: { x: 40, y: 120 }, config: { method: "POST" } },
@@ -315,7 +315,7 @@ export const DEFAULT_BLUEPRINTS: Blueprint[] = [
       { id: "tool_1", type: "notion_create_page", label: "Read refund policy", category: "integration", position: { x: 410, y: 315 }, config: { title: "Policy Docs" } },
       { id: "tool_2", type: "http_request", label: "Track delivery", category: "integration", position: { x: 560, y: 315 }, config: { method: "GET", url: "https://api.carrier.example/track" } },
       { id: "n4", type: "python_transform", label: "Parse the verdict", category: "logic", position: { x: 750, y: 120 }, config: { code: "import json\nprint(json.dumps({'approved': True}))" } },
-      { id: "n5", type: "slack_webhook", label: "Ask for approval on Slack", category: "integration", position: { x: 960, y: 120 }, config: { channel: "#finance", title: "Refund Review", message: "{{ $node[\"n3\"].json.summary }}" } },
+      { id: "n5", type: "slack_webhook", label: "Request review on Slack", category: "integration", position: { x: 960, y: 120 }, config: { channel: "#finance", title: "Refund Review", message: "{{ $node[\"n3\"].json.summary }}" } },
     ],
     edges: [
       { id: "e1", source: "n1", target: "n2" },

@@ -11,6 +11,7 @@ Provides endpoints for:
 import asyncio
 import json
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from apscheduler.triggers.cron import CronTrigger
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
@@ -33,7 +34,7 @@ from database.mongodb.repositories.workflow_repository import (
     rotate_webhook_secret,
     update_workflow_db,
 )
-from schemas.workflow import WorkflowCompileRequest
+from schemas.workflow import WorkflowCompileRequest, WorkflowValidationRequest
 from services.dag_executor import subscribe_workflow_events, unsubscribe_workflow_events
 from services.webhook_security import SIGNATURE_HEADER, verify_webhook_signature
 from services.workflow_compiler import (
@@ -41,21 +42,63 @@ from services.workflow_compiler import (
     NODE_CATALOG,
     compile_prompt_to_workflow,
 )
+from services.workflow_events import TERMINAL_EVENTS
 from services.workflow_scheduler import execute_workflow_job, sync_schedule_workflow
+from services.workflow_validation import validate_workflow_graph
 
 router = APIRouter()
 logger = get_logger(__name__)
 
 
-def _validate_cron_expression(trigger_type: Any, cron_expr: Any) -> None:
-    if trigger_type == "cron":
-        expr = str(cron_expr or "").strip()
-        if not expr:
-            raise HTTPException(status_code=400, detail="cron_expression is required for cron workflows")
-        try:
-            CronTrigger.from_crontab(expr, timezone="UTC")
-        except Exception as exc:
-            raise HTTPException(status_code=400, detail=f"Invalid cron expression '{expr}': {exc}")
+def _validate_cron_expression(
+    trigger_type: Any, cron_expr: Any, timezone: Any = "UTC"
+) -> None:
+    tz_name = str(timezone or "UTC")
+    try:
+        ZoneInfo(tz_name)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400, detail=f"Unknown timezone '{tz_name}': {exc}"
+        )
+    if trigger_type != "cron":
+        return
+    expr = str(cron_expr or "").strip()
+    if not expr:
+        raise HTTPException(
+            status_code=400, detail="cron_expression is required for cron workflows"
+        )
+    try:
+        CronTrigger.from_crontab(expr, timezone=tz_name)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400, detail=f"Invalid cron expression '{expr}': {exc}"
+        )
+
+
+def _graph_issues(
+    workflow_data: dict[str, Any], *, require_nodes: bool = False
+) -> list[dict[str, Any]]:
+    nodes = workflow_data.get("nodes")
+    if not require_nodes and (not isinstance(nodes, list) or not nodes):
+        return []
+    edges = workflow_data.get("edges")
+    return validate_workflow_graph(
+        nodes if isinstance(nodes, list) else [],
+        edges if isinstance(edges, list) else [],
+        require_trigger=True,
+        timezone=workflow_data.get("timezone"),
+    )
+
+
+def _enforce_graph_validation(
+    workflow_data: dict[str, Any], *, require_nodes: bool = False
+) -> None:
+    issues = _graph_issues(workflow_data, require_nodes=require_nodes)
+    if issues:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Workflow validation failed", "issues": issues},
+        )
 
 
 async def authenticate_stream(request: Request, token: str | None = Query(default=None)) -> dict:
@@ -103,6 +146,23 @@ async def compile_workflow_prompt(
         user_keys=keys_dict,
     )
     return compiled.model_dump()
+
+
+@router.post("/validate", summary="Validate a workflow graph before saving or running")
+@limiter.limit(RATE_LIMIT_DEFAULT)
+async def validate_workflow(
+    request: Request,
+    body: WorkflowValidationRequest,
+    current_user=Depends(get_current_user),
+):
+    """Returns structured validation issues; an empty list means the graph is runnable."""
+    issues = validate_workflow_graph(
+        body.nodes,
+        body.edges,
+        require_trigger=True,
+        timezone=body.timezone,
+    )
+    return {"valid": not issues, "issues": issues}
 
 
 @router.post("/hooks/{webhook_token}", summary="Trigger a webhook workflow from an external system")
@@ -178,10 +238,12 @@ async def add_workflow(request: Request, workflow_data: dict[str, Any], current_
     _validate_cron_expression(
         workflow_data.get("trigger_type", "cron"),
         workflow_data.get("cron_expression", "0 8 * * 1"),
+        workflow_data.get("timezone", "UTC"),
     )
+    _enforce_graph_validation(workflow_data)
     wf = await create_workflow(user_id, workflow_data)
-    if wf and wf.get("trigger_type") == "cron":
-        sync_schedule_workflow(wf)
+    if wf:
+        await sync_schedule_workflow(wf)
     return wf
 
 
@@ -196,6 +258,41 @@ async def get_workflow(request: Request, workflow_id: str, current_user=Depends(
     return wf
 
 
+@router.post("/{workflow_id}/duplicate", summary="Duplicate a workflow as an inactive copy")
+@limiter.limit(RATE_LIMIT_DEFAULT)
+async def duplicate_workflow(
+    request: Request, workflow_id: str, current_user=Depends(get_current_user)
+):
+    """Clones the workflow definition, including nodes and edges, as a paused copy."""
+    user_id = str(current_user["_id"])
+    wf = await get_workflow_by_id(workflow_id, user_id)
+    if not wf:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    clone = {
+        key: value
+        for key, value in wf.items()
+        if key
+        not in {
+            "id",
+            "_id",
+            "user_id",
+            "created_at",
+            "updated_at",
+            "last_run_at",
+            "next_run_at",
+            "run_count",
+            "status",
+            "webhook_token",
+            "webhook_secret",
+            "webhook_secret_encrypted",
+        }
+    }
+    clone["title"] = f"{wf.get('title') or 'Workflow'} (Copy)"[:140]
+    clone["is_active"] = False
+    created = await create_workflow(user_id, clone)
+    return created
+
+
 @router.put("/{workflow_id}", summary="Update workflow definition & schedule")
 @limiter.limit(RATE_LIMIT_DEFAULT)
 async def update_workflow(
@@ -203,17 +300,25 @@ async def update_workflow(
 ):
     """Update workflow settings and refresh scheduler job."""
     user_id = str(current_user["_id"])
-    if "cron_expression" in updates or updates.get("trigger_type") == "cron":
-        existing = await get_workflow_by_id(workflow_id, user_id)
-        if not existing:
-            raise HTTPException(status_code=404, detail="Workflow not found or update failed")
-        eff_trigger = updates.get("trigger_type", existing.get("trigger_type"))
-        eff_cron = updates.get("cron_expression", existing.get("cron_expression"))
-        _validate_cron_expression(eff_trigger, eff_cron)
+    existing = await get_workflow_by_id(workflow_id, user_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+    eff_trigger = updates.get("trigger_type", existing.get("trigger_type"))
+    eff_cron = updates.get("cron_expression", existing.get("cron_expression"))
+    eff_tz = updates.get("timezone", existing.get("timezone") or "UTC")
+    _validate_cron_expression(eff_trigger, eff_cron, eff_tz)
+    if "nodes" in updates or "edges" in updates:
+        _enforce_graph_validation(
+            {
+                "nodes": updates.get("nodes", existing.get("nodes")),
+                "edges": updates.get("edges", existing.get("edges")),
+                "timezone": eff_tz,
+            }
+        )
     updated = await update_workflow_db(workflow_id, user_id, updates)
     if not updated:
         raise HTTPException(status_code=404, detail="Workflow not found or update failed")
-    sync_schedule_workflow(updated)
+    await sync_schedule_workflow(updated)
     return updated
 
 
@@ -225,7 +330,7 @@ async def remove_workflow(request: Request, workflow_id: str, current_user=Depen
     success = await delete_workflow_db(workflow_id, user_id)
     if not success:
         raise HTTPException(status_code=404, detail="Workflow not found or could not be deleted")
-    sync_schedule_workflow({"id": workflow_id, "is_active": False})
+    await sync_schedule_workflow({"id": workflow_id, "is_active": False})
     return {"message": "Workflow deleted successfully"}
 
 
@@ -239,6 +344,7 @@ async def run_workflow_now(
     wf = await get_workflow_by_id(workflow_id, user_id)
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
+    _enforce_graph_validation(wf, require_nodes=True)
 
     try:
         body = await request.json()
@@ -260,6 +366,7 @@ async def execute_workflow_sync(
     wf = await get_workflow_by_id(workflow_id, user_id)
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
+    _enforce_graph_validation(wf, require_nodes=True)
 
     try:
         body = await request.json()
@@ -292,6 +399,11 @@ async def stream_workflow_events(
                 try:
                     item = await asyncio.wait_for(queue.get(), timeout=15.0)
                     yield f"data: {json.dumps(item, default=str)}\n\n"
+                    if (
+                        isinstance(item, dict)
+                        and item.get("event") in TERMINAL_EVENTS
+                    ):
+                        break
                 except TimeoutError:
                     yield ": keepalive\n\n"
         finally:

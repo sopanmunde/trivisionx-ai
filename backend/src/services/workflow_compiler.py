@@ -48,14 +48,14 @@ NODE_CATALOG: list[dict[str, Any]] = [
         "type": "email_received",
         "label": "Inbound Email",
         "category": "trigger",
-        "description": "Triggers when a new message matches your inbox filter rules.",
+        "description": "Receives forwarded email payloads through this workflow's signed webhook endpoint.",
         "default_config": {"label": "Inbox", "query": ""},
     },
     {
         "type": "github_event",
         "label": "GitHub PR / Push",
         "category": "trigger",
-        "description": "Listens for pull_request or push webhook events.",
+        "description": "Receives pull_request or push payloads through this workflow's signed webhook endpoint.",
         "default_config": {"events": ["pull_request.opened", "pull_request.synchronize"]},
     },
     {
@@ -263,6 +263,60 @@ NODE_CATALOG: list[dict[str, Any]] = [
         "default_config": {"note": "Explain this automation branch or credential note here.", "color": "amber"},
     },
 ]
+
+_NODE_RUNTIME_META: dict[str, dict[str, Any]] = {
+    "cron_schedule": {
+        "available": True,
+        "required_config": ["cron_expression"],
+        "dispatch": "scheduler",
+    },
+    "webhook_inbound": {
+        "available": True,
+        "required_config": [],
+        "dispatch": "webhook",
+    },
+    "document_uploaded": {
+        "available": True,
+        "required_config": [],
+        "dispatch": "event",
+    },
+    "email_received": {
+        "available": True,
+        "required_config": [],
+        "dispatch": "webhook",
+    },
+    "github_event": {
+        "available": True,
+        "required_config": [],
+        "dispatch": "webhook",
+    },
+    "manual_trigger": {
+        "available": True,
+        "required_config": [],
+        "dispatch": "manual",
+    },
+    "http_request": {
+        "available": True,
+        "required_config": ["url"],
+        "dispatch": "direct",
+    },
+    "gmail_send": {
+        "available": True,
+        "required_config": ["to"],
+        "dispatch": "direct",
+    },
+    "python_transform": {
+        "available": True,
+        "required_config": ["code"],
+        "dispatch": "direct",
+    },
+}
+
+for _catalog_node in NODE_CATALOG:
+    _catalog_node.update(_NODE_RUNTIME_META.get(_catalog_node["type"], {}))
+    _catalog_node.setdefault("available", True)
+    _catalog_node.setdefault("required_config", [])
+    _catalog_node.setdefault("dispatch", "direct")
 
 CATALOG_BY_TYPE: dict[str, dict[str, Any]] = {item["type"]: item for item in NODE_CATALOG}
 
@@ -716,17 +770,30 @@ async def compile_prompt_to_workflow(
     raw_nodes = compiled_dict.get("nodes", [])
     clean_nodes: list[WorkflowNode] = []
     valid_ids: set[str] = set()
+    compiler_errors: list[str] = []
 
     for i, rn in enumerate(raw_nodes[:14]):
         if not isinstance(rn, dict):
+            compiler_errors.append(f"Node #{i + 1} was not an object and was dropped.")
             continue
-        ntype = str(rn.get("type", "ai_agent_research"))
+        ntype = str(rn.get("type", ""))
         if ntype not in CATALOG_BY_TYPE:
-            ntype = "ai_agent_research"
+            compiler_errors.append(
+                f"Node '{rn.get('id') or i + 1}' used unsupported type '{ntype}' and was dropped."
+            )
+            continue
         meta = CATALOG_BY_TYPE[ntype]
         nid = str(rn.get("id") or f"node_{i+1}")
+        if nid in valid_ids:
+            compiler_errors.append(f"Duplicate node id '{nid}' was dropped.")
+            continue
         valid_ids.add(nid)
-        merged_cfg = {**meta.get("default_config", {}), **(rn.get("config") if isinstance(rn.get("config"), dict) else {})}
+        raw_config = rn.get("config")
+        default_config = meta.get("default_config")
+        merged_cfg: dict[str, Any] = {
+            **(default_config if isinstance(default_config, dict) else {}),
+            **(raw_config if isinstance(raw_config, dict) else {}),
+        }
         clean_nodes.append(WorkflowNode(
             id=nid,
             type=ntype,
@@ -740,6 +807,7 @@ async def compile_prompt_to_workflow(
     clean_edges: list[WorkflowEdge] = []
     for i, re_edge in enumerate(raw_edges):
         if not isinstance(re_edge, dict):
+            compiler_errors.append(f"Edge #{i + 1} was not an object and was dropped.")
             continue
         src = str(re_edge.get("source", ""))
         tgt = str(re_edge.get("target", ""))
@@ -752,15 +820,15 @@ async def compile_prompt_to_workflow(
                 target_handle=str(re_edge.get("target_handle") or "default"),
                 label=re_edge.get("label"),
             ))
+        else:
+            compiler_errors.append(
+                f"Edge '{re_edge.get('id') or i + 1}' referenced invalid endpoints and was dropped."
+            )
 
-    # Ensure linear linkage fallback if LLM omitted edges
     if not clean_edges and len(clean_nodes) > 1:
-        for i in range(len(clean_nodes) - 1):
-            clean_edges.append(WorkflowEdge(
-                id=f"edge_auto_{i+1}",
-                source=clean_nodes[i].id,
-                target=clean_nodes[i + 1].id,
-            ))
+        compiler_errors.append(
+            "Compiler produced no valid edges; add wires before saving or running this workflow."
+        )
 
     clean_nodes = _layout_dag(clean_nodes, clean_edges)
     req_creds = _build_credential_requirements(clean_nodes, user_integrations, active_providers)
@@ -771,6 +839,7 @@ async def compile_prompt_to_workflow(
         prompt_source=prompt,
         trigger_type=str(compiled_dict.get("trigger_type") or "manual"),
         cron_expression=str(compiled_dict.get("cron_expression") or "0 9 * * 1-5"),
+        timezone=str(compiled_dict.get("timezone") or "UTC"),
         event_type=str(compiled_dict.get("event_type") or "document_uploaded"),
         workflow_type=str(compiled_dict.get("workflow_type") or "research"),
         query_prompt=prompt,
@@ -779,5 +848,6 @@ async def compile_prompt_to_workflow(
         edges=clean_edges,
         variables={"source_prompt": prompt},
         required_credentials=req_creds,
+        compiler_errors=compiler_errors,
         compiler_notes=str(compiled_dict.get("compiler_notes") or "Compiled workflow DAG") + notes_suffix,
     )

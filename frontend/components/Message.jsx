@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
-import { Copy, Check, Volume2, VolumeX, ChevronDown, X, ShieldCheck } from "lucide-react";
+import { Copy, Check, Volume2, VolumeX, ChevronDown, X, ShieldCheck, Square } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 
 function extractNodeText(node) {
@@ -71,7 +71,19 @@ function CodeBlock({ children, className, ...props }) {
   );
 }
 
-export default function Message({ role, content, sources, quality_score, agent_steps, source_heatmap, onOpenAuditLogs, children }) {
+export default function Message({
+  role,
+  content,
+  sources,
+  quality_score,
+  agent_steps,
+  source_heatmap,
+  onOpenAuditLogs,
+  isStreaming = false,
+  thinkingDurationMs = null,
+  onStopStreaming = null,
+  children,
+}) {
   const isUser = role === "user";
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [audioInstance, setAudioInstance] = useState(null);
@@ -179,9 +191,21 @@ export default function Message({ role, content, sources, quality_score, agent_s
     >
       {/* AI avatar */}
       {!isUser && (
-        <div className="mt-1 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 shadow-sm">
+        <div
+          className={cls(
+            "mt-1 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200",
+            isStreaming
+              ? "border-emerald-500/45 bg-card shadow-[0_0_18px_-5px_rgba(16,185,129,0.5)]"
+              : "border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900",
+          )}
+        >
           <svg
-            className="w-[50%] h-[50%] text-zinc-700 dark:text-zinc-300"
+            className={cls(
+              "w-[50%] h-[50%] transition-colors",
+              isStreaming
+                ? "text-emerald-500"
+                : "text-zinc-700 dark:text-zinc-300",
+            )}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -200,10 +224,12 @@ export default function Message({ role, content, sources, quality_score, agent_s
 
       <div
         className={cls(
-          "text-[14px] sm:text-[15px] leading-relaxed max-w-[92%] sm:max-w-[85%] md:max-w-[78%] transition-colors duration-150",
+          "text-[14px] sm:text-[15px] leading-relaxed max-w-[92%] sm:max-w-[85%] md:max-w-[78%] transition-all duration-200",
           isUser
             ? "rounded-xl bg-muted px-3.5 sm:px-4 py-2 sm:py-2.5 text-foreground select-text"
-            : "rounded-xl border border-border bg-card px-3.5 sm:px-4 py-3 sm:py-3.5 text-card-foreground shadow-xs w-full"
+            : isStreaming
+              ? "relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-card px-3.5 sm:px-4 py-3 sm:py-3.5 text-card-foreground shadow-[0_0_28px_-10px_rgba(16,185,129,0.28)] w-full"
+              : "rounded-xl border border-border bg-card px-3.5 sm:px-4 py-3 sm:py-3.5 text-card-foreground shadow-xs w-full"
         )}
       >
         {content !== undefined ? (
@@ -211,6 +237,55 @@ export default function Message({ role, content, sources, quality_score, agent_s
             <span className="whitespace-pre-wrap break-words">{typeof content === 'string' ? content : JSON.stringify(content)}</span>
           ) : (
             <div className="prose prose-sm dark:prose-invert max-w-none break-words prose-p:my-2.5 prose-p:leading-relaxed prose-headings:font-semibold prose-headings:tracking-tight prose-li:my-1 prose-code:rounded-md prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-zinc-800 prose-code:font-mono prose-code:text-[12px] dark:prose-code:bg-zinc-800 dark:prose-code:text-zinc-200 prose-pre:my-0 prose-pre:p-0 prose-pre:bg-transparent prose-pre:shadow-none prose-blockquote:border-l-zinc-300 dark:prose-blockquote:border-l-zinc-600 prose-blockquote:text-zinc-500 dark:prose-blockquote:text-zinc-400 prose-table:text-[13px]">
+              {/* Compact Supervising Header Pill while generating or right after */}
+              {isStreaming && (agent_steps?.length > 0 || thinkingDurationMs !== null) && (
+                <div className="not-prose mb-2.5 flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-1.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setShowSteps(!showSteps)}
+                    className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    <span>
+                      Supervised
+                      {thinkingDurationMs !== null
+                        ? ` · ${(thinkingDurationMs / 1000).toFixed(2)}s`
+                        : ""}
+                    </span>
+                    {agent_steps?.length > 0 && (
+                      <>
+                        <span className="text-muted-foreground/70">
+                          ({agent_steps.length} step{agent_steps.length !== 1 ? "s" : ""})
+                        </span>
+                        <ChevronDown
+                          className={cls(
+                            "h-3 w-3 transition-transform duration-200",
+                            showSteps && "rotate-180",
+                          )}
+                        />
+                      </>
+                    )}
+                  </button>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Live
+                  </span>
+                </div>
+              )}
+
+              {isStreaming && showSteps && agent_steps && agent_steps.length > 0 && (
+                <div className="not-prose mb-3 space-y-1.5 rounded-lg border border-border/60 bg-muted/25 px-3 py-2 text-[11.5px]">
+                  {agent_steps.map((step, idx) => (
+                    <div key={idx} className="flex items-start gap-2">
+                      <span className="text-emerald-500 font-bold">✓</span>
+                      <span className="font-medium text-foreground/90">{step.node}</span>
+                      {step.output && (
+                        <span className="text-muted-foreground truncate">— {step.output}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeHighlight]}
@@ -246,6 +321,9 @@ export default function Message({ role, content, sources, quality_score, agent_s
                 {typeof content === 'string' ? content : JSON.stringify(content, null, 2)}
               </ReactMarkdown>
 
+              {/* Defer heavy metadata, pathway & audit bars until streaming completes */}
+              {!isStreaming ? (
+                <>
               {/* Citations Panel */}
               {sources && sources.length > 0 && (
                 <div className="mt-4 border-t border-zinc-200/50 dark:border-zinc-800/50 pt-3">
@@ -451,9 +529,16 @@ export default function Message({ role, content, sources, quality_score, agent_s
               )}
 
               <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2.5">
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-foreground bg-muted px-2 py-0.5 rounded border border-border">
-                  <ShieldCheck className="h-3 w-3 text-primary" /> Explainable AI Audited
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-foreground bg-muted px-2 py-0.5 rounded border border-border">
+                    <ShieldCheck className="h-3 w-3 text-primary" /> Explainable AI Audited
+                  </span>
+                  {thinkingDurationMs !== null && (
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      Supervised in {(thinkingDurationMs / 1000).toFixed(2)}s
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleSpeak}
@@ -468,6 +553,35 @@ export default function Message({ role, content, sources, quality_score, agent_s
                   </button>
                 </div>
               </div>
+                </>
+              ) : (
+                <>
+                  <div className="not-prose mt-3 flex items-center justify-between border-t border-border/50 pt-2.5 text-[11px]">
+                    <span className="inline-flex items-center gap-2 font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                      </span>
+                      Generating answer...
+                    </span>
+                    {onStopStreaming && (
+                      <button
+                        type="button"
+                        onClick={onStopStreaming}
+                        aria-label="Stop generation"
+                        className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-muted/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                      >
+                        <Square className="h-2.5 w-2.5 fill-current" />
+                        Stop
+                      </button>
+                    )}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] animate-pulse bg-gradient-to-r from-transparent via-emerald-500/75 to-transparent"
+                  />
+                </>
+              )}
             </div>
           )
         ) : (

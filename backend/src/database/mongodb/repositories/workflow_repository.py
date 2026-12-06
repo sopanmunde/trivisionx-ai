@@ -53,6 +53,7 @@ async def create_workflow(user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         "prompt_source": data.get("prompt_source", data.get("query_prompt", "")),
         "trigger_type": data.get("trigger_type", "cron"),  # 'cron' | 'event' | 'webhook' | 'manual'
         "cron_expression": data.get("cron_expression", "0 8 * * 1"),  # e.g., Every Monday at 8 AM
+        "timezone": data.get("timezone", "UTC"),
         "event_type": data.get("event_type", "document_uploaded"),  # 'document_uploaded' | 'query_completed'
         "workflow_type": data.get("workflow_type", "research"),
         "query_prompt": data.get("query_prompt", "Summarize newly uploaded document and extract key entities."),
@@ -163,6 +164,23 @@ async def update_workflow_db(workflow_id: str, user_id: str, updates: dict[str, 
     except Exception as e:
         logger.error(f"Failed to update workflow {workflow_id}: {e}")
         return None
+
+async def set_workflow_next_run(
+    workflow_id: str, next_run_at: datetime | None
+) -> None:
+    """Persists the scheduler's next fire time so the Studio can display it."""
+    try:
+        obj_id = ObjectId(workflow_id)
+    except (InvalidId, Exception):
+        return
+    try:
+        await _db()[COLLECTION_WORKFLOWS].update_one(
+            {"_id": obj_id},
+            {"$set": {"next_run_at": next_run_at, "updated_at": datetime.now(UTC)}},
+        )
+    except Exception as e:
+        logger.error(f"Failed to set next run for workflow {workflow_id}: {e}")
+
 
 async def delete_workflow_db(workflow_id: str, user_id: str) -> bool:
     """

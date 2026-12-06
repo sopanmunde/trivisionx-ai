@@ -124,6 +124,14 @@ class Settings(BaseSettings):
     REDIS_URL: str = ""
     REDIS_TTL_SECONDS: int = 3600
 
+    LOCAL_RESPONSE_ENABLED: bool = True
+    INTELLIGENCE_ROUTER_ENABLED: bool = True
+    RULE_FAST_PATH_ENABLED: bool = True
+    SEMANTIC_CACHE_ENABLED: bool = False
+    SEMANTIC_CACHE_TTL_SECONDS: int = 300
+    SEMANTIC_CACHE_SIMILARITY_THRESHOLD: float = 0.94
+    ROUTING_METRICS_ENABLED: bool = True
+
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
     SMTP_USERNAME: str = ""

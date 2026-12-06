@@ -13,8 +13,8 @@ import {
 import {
   Activity,
   Bot,
-  CheckCircle2,
   Copy,
+  FlaskConical,
   KeyRound,
   Layers,
   Loader2,
@@ -24,10 +24,12 @@ import {
   RefreshCw,
   Save,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Trash2,
   Webhook,
+  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,7 +41,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -49,6 +50,13 @@ import {
 } from "@/components/ui/select";
 import { API_BASE_URL } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import {
+  eventName,
+  isTerminalRunEvent,
+  nodeStatusPatch,
+  normalizeNodeStatus,
+  runStateFromTerminal,
+} from "@/lib/workflow-events";
 import { streamWorkflowEvents } from "@/lib/workflow-stream";
 import { NodeCatalogPanel } from "./studio/NodeCatalogPanel";
 import { StudioNodeBrandIcon } from "./studio/node-icons";
@@ -67,12 +75,15 @@ import type {
   CredentialRequirement,
   NodeSnapshot,
   NodeStatus,
+  RunState,
   StudioNodeData,
   WorkflowDraft,
   WorkflowEdgeSpec,
   WorkflowLog,
   WorkflowNodeSpec,
   WorkflowStreamEvent,
+  WorkflowValidationIssue,
+  WorkflowValidationResponse,
 } from "./studio/types";
 import { WorkflowCanvas } from "./studio/WorkflowCanvas";
 
@@ -86,6 +97,7 @@ type StoredWorkflow = {
   prompt_source?: string;
   trigger_type?: string;
   cron_expression?: string;
+  timezone?: string;
   event_type?: string;
   workflow_type?: string;
   query_prompt?: string;
@@ -301,6 +313,7 @@ export function AutomationStudio({
     DEFAULT_BLUEPRINTS[0].trigger_type
   );
   const [cronExpression, setCronExpression] = useState<string>("0 9 * * 1-5");
+  const [workflowTimezone, setWorkflowTimezone] = useState<string>("UTC");
 
   const [prompt, setPrompt] = useState<string>(initialPrompt);
   const [provider, setProvider] = useState<string>("anthropic");
@@ -313,12 +326,15 @@ export function AutomationStudio({
   const [isCompiling, setIsCompiling] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
+  const [isValidating, setIsValidating] = useState(false);
+  const [isDuplicating, setIsDuplicating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Ready — canvas-first workspace"
   );
-  const [runState, setRunState] = useState<"idle" | "running" | "success" | "error">(
-    "idle"
-  );
+  const [runState, setRunState] = useState<RunState>("idle");
+  const [validationIssues, setValidationIssues] = useState<
+    WorkflowValidationIssue[]
+  >([]);
 
   const [pickerContext, setPickerContext] = useState<PickerContext | null>(null);
   const [pickerQuery, setPickerQuery] = useState("");
@@ -437,9 +453,11 @@ export function AutomationStudio({
       setWorkflowTitle(bp.title);
       setWorkflowTrigger(bp.trigger_type || "webhook");
       if (bp.cron_expression) setCronExpression(bp.cron_expression);
+      setWorkflowTimezone("UTC");
       setNodes(toFlowNodes(bp.nodes));
       setEdges(toFlowEdges(bp.edges));
       setSnapshots([]);
+      setValidationIssues([]);
       setRunState("idle");
       setStatusMessage(`Loaded blueprint: ${bp.title}`);
     },
@@ -453,14 +471,19 @@ export function AutomationStudio({
       setWorkflowTitle(draft.title || "Compiled Workflow");
       setWorkflowTrigger(draft.trigger_type || "manual");
       if (draft.cron_expression) setCronExpression(draft.cron_expression);
+      setWorkflowTimezone(draft.timezone || "UTC");
       setNodes(toFlowNodes(draft.nodes || []));
       setEdges(toFlowEdges(draft.edges || []));
       setCredentials(draft.required_credentials || []);
       setSnapshots([]);
+      setValidationIssues([]);
       setRunState("idle");
+      const compilerErrors = draft.compiler_errors || [];
       setStatusMessage(
-        draft.compiler_notes ||
-          `Compiled ${(draft.nodes || []).length} nodes across ${(draft.edges || []).length} wires.`
+        compilerErrors.length > 0
+          ? `Compiled with ${compilerErrors.length} warning(s): ${compilerErrors[0]}`
+          : draft.compiler_notes ||
+              `Compiled ${(draft.nodes || []).length} nodes across ${(draft.edges || []).length} wires.`
       );
     },
     [setEdges, setNodes]
@@ -527,6 +550,7 @@ export function AutomationStudio({
         prompt_source: prompt,
         trigger_type: workflowTrigger || "webhook",
         cron_expression: cronExpression || "0 9 * * 1-5",
+        timezone: workflowTimezone || "UTC",
         model_provider: provider,
         workflow_type: "custom_dag",
         is_active: true,
@@ -549,12 +573,28 @@ export function AutomationStudio({
       });
 
       if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as
+          | {
+              detail?: {
+                message?: string;
+                issues?: WorkflowValidationIssue[];
+              };
+              issues?: WorkflowValidationIssue[];
+            }
+          | null;
+        const issues =
+          payload?.detail?.issues ?? payload?.issues ?? [];
+        if (issues.length > 0) {
+          setValidationIssues(issues);
+          throw new Error(`Validation failed: ${issues[0].message}`);
+        }
         throw new Error(`Save failed (${response.status})`);
       }
 
       const saved = (await response.json()) as StoredWorkflow;
       setActiveWorkflowId(saved.id);
       setActiveBlueprintId(null);
+      setValidationIssues([]);
       if (saved.webhook_token) {
         setWebhookUrl(`${API_BASE_URL}/workflows/hooks/${saved.webhook_token}`);
       }
@@ -579,6 +619,7 @@ export function AutomationStudio({
     provider,
     workflowTitle,
     workflowTrigger,
+    workflowTimezone,
   ]);
 
   const handleLoadSavedWorkflow = useCallback(
@@ -589,9 +630,11 @@ export function AutomationStudio({
         setActiveWorkflowId(null);
         setActiveBlueprintId(null);
         setWorkflowTitle("Untitled Workflow");
+        setWorkflowTimezone("UTC");
         setNodes([]);
         setEdges([]);
         setSnapshots([]);
+        setValidationIssues([]);
         setRunState("idle");
         setStatusMessage("Started blank canvas.");
         return;
@@ -616,6 +659,7 @@ export function AutomationStudio({
         setWorkflowTitle(wf.title || "Loaded Workflow");
         setWorkflowTrigger(wf.trigger_type || "webhook");
         if (wf.cron_expression) setCronExpression(wf.cron_expression);
+        setWorkflowTimezone(wf.timezone || "UTC");
         if (wf.prompt_source) setPrompt(wf.prompt_source);
         if (wf.model_provider) setProvider(wf.model_provider);
         setNodes(toFlowNodes(wf.nodes || []));
@@ -624,6 +668,7 @@ export function AutomationStudio({
           setWebhookUrl(`${API_BASE_URL}/workflows/hooks/${wf.webhook_token}`);
         }
         setSnapshots([]);
+        setValidationIssues([]);
         setRunState("idle");
         setStatusMessage(`Loaded: ${wf.title}`);
         void fetchLogs(wf.id);
@@ -662,99 +707,93 @@ export function AutomationStudio({
     }
   }, [activeWorkflowId, loadWorkflowList, setEdges, setNodes]);
 
-  const applyLocalGreenTracePreview = useCallback(() => {
-    setRunState("running");
-    setStatusMessage("Tracing execution path across nodes & AI sub-pods...");
-    setNodes((prev) =>
-      prev.map((n) => ({ ...n, data: { ...n.data, status: "running" } }))
+  const applySimulationPreview = useCallback(() => {
+    if (nodes.length === 0) {
+      setStatusMessage("Add at least one node before simulating.");
+      return;
+    }
+    setRunState("simulation");
+    setStatusMessage(
+      "Simulation preview — nodes are highlighted amber and no integrations were invoked."
     );
-
-    setTimeout(() => {
-      const synthSnapshots: NodeSnapshot[] = [];
-      setNodes((prev) =>
-        prev.map((n, idx) => {
-          const durationMs = 110 + idx * 45;
-          synthSnapshots.push({
-            node_id: n.id,
-            label: n.data.label,
-            type: n.data.nodeType,
-            category: n.data.category,
-            status: "success",
-            duration_ms: durationMs,
-            input_json: { trigger: workflowTrigger, step: n.id },
-            output_json: {
-              ok: true,
-              node: n.data.label,
-              model: n.data.config?.model || provider,
-            },
-          });
-          return {
-            ...n,
-            data: {
-              ...n.data,
-              status: "success",
-              durationMs,
-            },
-          };
-        })
-      );
-      setSnapshots(synthSnapshots);
-      setRunState("success");
-      setStatusMessage("Executed — all nodes & wires illuminated green");
-    }, 320);
-  }, [provider, setNodes, workflowTrigger]);
+    const synthSnapshots: NodeSnapshot[] = nodes.map((n, idx) => ({
+      node_id: n.id,
+      label: n.data.label,
+      type: n.data.nodeType,
+      category: n.data.category,
+      status: "simulated",
+      simulated: true,
+      duration_ms: 110 + idx * 45,
+      input_json: { trigger: workflowTrigger, step: n.id, simulated: true },
+      output_json: {
+        simulated: true,
+        node: n.data.label,
+        model: n.data.config?.model || provider,
+      },
+    }));
+    setNodes((prev) =>
+      prev.map((n, idx) => ({
+        ...n,
+        data: {
+          ...n.data,
+          status: "simulated",
+          durationMs: 110 + idx * 45,
+        },
+      }))
+    );
+    setSnapshots(synthSnapshots);
+  }, [nodes, provider, setNodes, workflowTrigger]);
 
   const applyStreamEvent = useCallback(
     (evt: WorkflowStreamEvent) => {
-      if (evt.event === "node_start" && evt.node_id) {
+      const event = eventName(evt);
+      const patch = nodeStatusPatch(evt);
+      if (patch && evt.node_id) {
         setNodes((prev) =>
           prev.map((n) =>
             n.id === evt.node_id
-              ? { ...n, data: { ...n.data, status: "running" } }
+              ? { ...n, data: { ...n.data, ...patch } }
               : n
           )
         );
-      } else if (evt.event === "node_complete" && evt.node_id) {
-        const nextStatus: NodeStatus =
-          evt.status === "error" ? "error" : "success";
+        return;
+      }
+
+      if (!isTerminalRunEvent(event)) return;
+
+      if (Array.isArray(evt.node_snapshots)) {
+        setSnapshots(evt.node_snapshots);
+        const statusById = new Map(
+          evt.node_snapshots.map((s) => [s.node_id, s])
+        );
         setNodes((prev) =>
-          prev.map((n) =>
-            n.id === evt.node_id
-              ? {
-                  ...n,
-                  data: {
-                    ...n.data,
-                    status: nextStatus,
-                    durationMs: evt.duration_ms,
-                  },
-                }
-              : n
-          )
+          prev.map((n) => {
+            const snap = statusById.get(n.id);
+            if (!snap) return n;
+            return {
+              ...n,
+              data: {
+                ...n.data,
+                status: normalizeNodeStatus(snap.status),
+                durationMs: snap.duration_ms,
+              },
+            };
+          })
         );
-      } else if (evt.event === "workflow_complete") {
-        if (Array.isArray(evt.node_snapshots)) {
-          setSnapshots(evt.node_snapshots);
-          const statusById = new Map(
-            evt.node_snapshots.map((s) => [s.node_id, s])
-          );
-          setNodes((prev) =>
-            prev.map((n) => {
-              const snap = statusById.get(n.id);
-              if (!snap) return n;
-              return {
-                ...n,
-                data: {
-                  ...n.data,
-                  status: snap.status === "error" ? "error" : "success",
-                  durationMs: snap.duration_ms,
-                },
-              };
-            })
-          );
-        }
-        setRunState(evt.status === "error" ? "error" : "success");
-        setIsExecuting(false);
-        setStatusMessage("Live workflow execution completed.");
+      }
+
+      setRunState(runStateFromTerminal(event));
+      setIsExecuting(false);
+      if (event === "run_completed") {
+        setStatusMessage("Workflow execution completed.");
+      } else if (event === "run_failed") {
+        setStatusMessage(
+          evt.error
+            ? `Workflow run failed: ${String(evt.error)}`
+            : "Workflow run failed."
+        );
+      } else {
+        setStatusMessage("Workflow run cancelled.");
       }
     },
     [setNodes]
@@ -766,7 +805,10 @@ export function AutomationStudio({
     const token =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!token) {
-      applyLocalGreenTracePreview();
+      setRunState("idle");
+      setStatusMessage(
+        "Sign in to execute workflows for real — use Simulate for a visual preview."
+      );
       return;
     }
 
@@ -783,7 +825,10 @@ export function AutomationStudio({
     const wfId = activeWorkflowId || (await saveWorkflow());
     if (!wfId) {
       setIsExecuting(false);
-      applyLocalGreenTracePreview();
+      setRunState("error");
+      setStatusMessage(
+        "Could not save the workflow before running. Sign in and retry."
+      );
       return;
     }
 
@@ -796,8 +841,15 @@ export function AutomationStudio({
       token,
       signal: controller.signal,
       onEvent: applyStreamEvent,
-    }).catch(() => {
-      // Stream closes after completion
+    }).catch((err) => {
+      if (controller.signal.aborted) return;
+      setIsExecuting(false);
+      setRunState("error");
+      setStatusMessage(
+        err instanceof Error
+          ? `Workflow stream disconnected: ${err.message}`
+          : "Workflow stream disconnected."
+      );
     });
 
     try {
@@ -817,7 +869,6 @@ export function AutomationStudio({
       setStatusMessage("Workflow triggered — streaming real-time steps...");
       setTimeout(() => {
         void fetchLogs(wfId);
-        setIsExecuting(false);
       }, 1500);
     } catch (err) {
       setIsExecuting(false);
@@ -828,7 +879,6 @@ export function AutomationStudio({
     }
   }, [
     activeWorkflowId,
-    applyLocalGreenTracePreview,
     applyStreamEvent,
     fetchLogs,
     nodes.length,
@@ -849,21 +899,114 @@ export function AutomationStudio({
             ...n,
             data: {
               ...n.data,
-              status: snap
-                ? snap.status === "error"
-                  ? "error"
-                  : "success"
-                : "success",
+              status: snap ? normalizeNodeStatus(snap.status) : "idle",
               durationMs: snap?.duration_ms ?? n.data.durationMs,
             },
           };
         })
       );
-      setRunState(log.status === "error" ? "error" : "success");
-      setStatusMessage("Replayed snapshot onto canvas nodes & wires.");
+      setRunState(
+        log.status === "error"
+          ? "error"
+          : log.status === "cancelled"
+            ? "idle"
+            : "success"
+      );
+      setStatusMessage("Replayed saved execution snapshot onto the canvas.");
     },
     [setNodes]
   );
+
+  const handleValidate = useCallback(async () => {
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    if (!token) {
+      setStatusMessage("Sign in to validate workflows against the backend.");
+      return;
+    }
+    if (nodes.length === 0) {
+      setStatusMessage("Add at least one node before validating.");
+      return;
+    }
+
+    setIsValidating(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/workflows/validate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(),
+        },
+        body: JSON.stringify({
+          nodes: toNodeSpecs(nodes),
+          edges: toEdgeSpecs(edges),
+          timezone: workflowTimezone || "UTC",
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Validation request failed (${response.status})`);
+      }
+      const result = (await response.json()) as WorkflowValidationResponse;
+      const issues = result.issues || [];
+      setValidationIssues(issues);
+      setStatusMessage(
+        result.valid
+          ? "Workflow graph is valid and runnable."
+          : `Validation found ${issues.length} issue(s).`
+      );
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Validation unavailable offline."
+      );
+    } finally {
+      setIsValidating(false);
+    }
+  }, [edges, nodes, workflowTimezone]);
+
+  const handleDuplicateWorkflow = useCallback(async () => {
+    if (!activeWorkflowId) {
+      setStatusMessage("Save the workflow before duplicating it.");
+      return;
+    }
+
+    setIsDuplicating(true);
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/workflows/${activeWorkflowId}/duplicate`,
+        { method: "POST", headers: authHeaders() }
+      );
+      if (!response.ok) {
+        throw new Error(`Duplicate failed (${response.status})`);
+      }
+      const clone = (await response.json()) as StoredWorkflow;
+      setActiveWorkflowId(clone.id);
+      setActiveBlueprintId(null);
+      setWorkflowTitle(clone.title || "Workflow (Copy)");
+      if (clone.trigger_type) setWorkflowTrigger(clone.trigger_type);
+      if (clone.cron_expression) setCronExpression(clone.cron_expression);
+      setWorkflowTimezone(clone.timezone || "UTC");
+      setNodes(toFlowNodes(clone.nodes || []));
+      setEdges(toFlowEdges(clone.edges || []));
+      setSnapshots([]);
+      setValidationIssues([]);
+      setRunState("idle");
+      setStatusMessage(`Duplicated as "${clone.title}" (paused copy).`);
+      await loadWorkflowList();
+      void fetchLogs(clone.id);
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Failed to duplicate workflow."
+      );
+    } finally {
+      setIsDuplicating(false);
+    }
+  }, [
+    activeWorkflowId,
+    fetchLogs,
+    loadWorkflowList,
+    setEdges,
+    setNodes,
+  ]);
 
   const handleRotateWebhook = useCallback(async () => {
     const wfId = activeWorkflowId || (await saveWorkflow());
@@ -1167,7 +1310,9 @@ export function AutomationStudio({
       const agentStatus = statusMap.get(edge.target);
       const podStatus = statusMap.get(edge.source);
       if (
-        (agentStatus === "success" || agentStatus === "running") &&
+        (agentStatus === "success" ||
+          agentStatus === "running" ||
+          agentStatus === "simulated") &&
         (!podStatus || podStatus === "idle")
       ) {
         statusMap.set(edge.source, agentStatus);
@@ -1193,6 +1338,9 @@ export function AutomationStudio({
       const isSubNode = edges.some(
         (e) => e.source === node.id && isSubnodeHandle(e.targetHandle)
       );
+      const catalogEntry = catalog.find(
+        (item) => item.type === node.data.nodeType
+      );
 
       return {
         ...node,
@@ -1204,6 +1352,8 @@ export function AutomationStudio({
           hasMemoryEdge,
           hasToolEdge,
           isSubNode,
+          available: catalogEntry?.available !== false,
+          requiredConfig: catalogEntry?.required_config ?? [],
           onQuickAdd: (sourceNodeId, sourceHandle) => {
             setPickerQuery("");
             setPickerCategory("all");
@@ -1225,6 +1375,7 @@ export function AutomationStudio({
       };
     });
   }, [
+    catalog,
     edges,
     handleDeleteNode,
     handleDuplicateNode,
@@ -1245,8 +1396,11 @@ export function AutomationStudio({
       const srcStatus = subnodeEffectiveStatus.get(edge.source) || "idle";
       const tgtStatus = subnodeEffectiveStatus.get(edge.target) || "idle";
       const active = srcStatus === "running" || tgtStatus === "running";
+      const simulated =
+        !active && (srcStatus === "simulated" || tgtStatus === "simulated");
       const executed =
         !active &&
+        !simulated &&
         (srcStatus === "success" || tgtStatus === "success") &&
         (isSubnode
           ? tgtStatus === "success"
@@ -1260,6 +1414,7 @@ export function AutomationStudio({
           isSubnode,
           active,
           executed,
+          simulated,
           onInsertOnEdge: (edgeId) => {
             setPickerQuery("");
             setPickerContext({ kind: "main", insertEdgeId: edgeId });
@@ -1382,12 +1537,46 @@ export function AutomationStudio({
               type="button"
               size="sm"
               variant="outline"
-              onClick={applyLocalGreenTracePreview}
+              onClick={applySimulationPreview}
               className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
-              title="Preview active green execution trace"
+              title="Preview the execution path without calling integrations"
             >
-              <CheckCircle2 className="size-3.5 text-emerald-500" />
-              <span className="hidden sm:inline">Preview Trace</span>
+              <FlaskConical className="size-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Simulate</span>
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={isValidating || nodes.length === 0}
+              onClick={() => void handleValidate()}
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+              title="Validate workflow graph before saving or running"
+            >
+              {isValidating ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="size-3.5" />
+              )}
+              <span className="hidden lg:inline">Validate</span>
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!activeWorkflowId || isDuplicating}
+              onClick={() => void handleDuplicateWorkflow()}
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+              title="Duplicate the saved workflow as a paused copy"
+            >
+              {isDuplicating ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+              <span className="hidden lg:inline">Duplicate</span>
             </Button>
 
             <Button
@@ -1478,6 +1667,15 @@ export function AutomationStudio({
             </SelectContent>
           </Select>
 
+          <Input
+            value={workflowTimezone}
+            onChange={(e) => setWorkflowTimezone(e.target.value)}
+            aria-label="Workflow timezone"
+            placeholder="UTC"
+            title="IANA timezone, e.g. America/New_York"
+            className="h-8 w-[116px] rounded-xl bg-background/70 font-mono text-xs"
+          />
+
           <div className="relative min-w-0 w-full sm:min-w-[220px] sm:flex-1">
             <Sparkles className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -1555,9 +1753,11 @@ export function AutomationStudio({
                     ? "bg-emerald-500"
                     : runState === "running"
                       ? "bg-emerald-400 animate-pulse"
-                      : runState === "error"
-                        ? "bg-destructive"
-                        : "bg-zinc-400"
+                      : runState === "simulation"
+                        ? "bg-amber-400"
+                        : runState === "error"
+                          ? "bg-destructive"
+                          : "bg-zinc-400"
                 )}
               />
               <span className="font-medium text-foreground">
@@ -1567,7 +1767,9 @@ export function AutomationStudio({
                     ? "Running"
                     : runState === "success"
                       ? "Executed"
-                      : "Error"}
+                      : runState === "simulation"
+                        ? "Simulated"
+                        : "Error"}
               </span>
               <span className="text-border">·</span>
               <span className="inline-flex items-center gap-1 font-mono">
@@ -1588,6 +1790,37 @@ export function AutomationStudio({
               <div className="hidden items-center gap-1.5 rounded-full border border-border/75 bg-card/80 px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm backdrop-blur-md xl:flex">
                 <Activity className="size-3 text-muted-foreground" />
                 <span className="max-w-[260px] truncate">{statusMessage}</span>
+              </div>
+            )}
+
+            {validationIssues.length > 0 && (
+              <div className="pointer-events-auto flex max-w-md items-start gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-700 shadow-sm backdrop-blur-md dark:text-amber-300">
+                <ShieldCheck className="mt-0.5 size-3 shrink-0" />
+                <div className="min-w-0">
+                  <span className="font-medium">
+                    {validationIssues.length} validation issue
+                    {validationIssues.length === 1 ? "" : "s"}
+                  </span>
+                  <ul className="mt-0.5 list-disc space-y-0.5 pl-3.5">
+                    {validationIssues.slice(0, 3).map((issue, idx) => (
+                      <li
+                        key={`${issue.code}-${idx}`}
+                        className="max-w-[300px] truncate"
+                        title={issue.message}
+                      >
+                        {issue.message}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Dismiss validation issues"
+                  onClick={() => setValidationIssues([])}
+                  className="ml-1 rounded p-0.5 transition-colors hover:bg-amber-500/20"
+                >
+                  <X className="size-3" />
+                </button>
               </div>
             )}
           </div>

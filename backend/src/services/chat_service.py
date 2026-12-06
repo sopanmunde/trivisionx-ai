@@ -26,12 +26,14 @@ from agents.langgraph.graph import get_graph
 from agents.langgraph.nodes.supervisor_node import supervisor_node
 from agents.langgraph.nodes.utils import extract_text
 from core.config import settings
+from core.llm_errors import provider_error_message
 from core.llm_factory import current_user_id, current_user_keys, get_llm
 from core.logger import get_logger
 from database.mongodb.repositories.chat_repository import (
     insert_message,
     touch_conversation,
 )
+from intelligence.pre_llm_router import get_router
 from rag.memory.conversation_memory import get_conversation_history
 from streaming import (
     sse_citations_event,
@@ -178,6 +180,43 @@ async def record_token_usage(
         logger.warning(f"Failed to record token usage in DB: {e}")
 
 
+async def _route_before_llm(
+    *,
+    query: str,
+    conversation_id: str | None,
+    user_id: str,
+    filename: str | None,
+    is_voice: bool,
+    model_provider: str | None,
+    model_name: str | None,
+    workflow_type: str,
+):
+    """Return a local/cache decision when the intelligence layer handles the turn."""
+    if not settings.INTELLIGENCE_ROUTER_ENABLED:
+        return None
+    if not settings.LOCAL_RESPONSE_ENABLED and not settings.SEMANTIC_CACHE_ENABLED:
+        return None
+    try:
+        decision = await get_router().decide(
+            message=query,
+            conversation_id=conversation_id,
+            user_id=user_id,
+            has_attachment=bool(filename),
+            is_voice=is_voice,
+            model_provider=model_provider,
+            model_name=model_name,
+            workflow_type=workflow_type,
+        )
+    except Exception as e:
+        logger.warning(
+            f"[Intelligence] Router error, falling through to existing flow: {e}"
+        )
+        return None
+    if decision and decision.response and decision.route in ("local", "cache"):
+        return decision
+    return None
+
+
 async def _stream_chat_response_impl(
     query: str,
     user_id: str,
@@ -207,6 +246,49 @@ async def _stream_chat_response_impl(
     req_start = time.monotonic()
 
     try:
+        decision = await _route_before_llm(
+            query=query,
+            conversation_id=conversation_id,
+            user_id=user_id,
+            filename=filename,
+            is_voice=is_voice,
+            model_provider=model_provider,
+            model_name=model_name,
+            workflow_type=workflow_type,
+        )
+        if decision is not None:
+            yield sse_token_event(decision.response or "")
+
+            if conversation_id:
+                now_iso = datetime.now(UTC).isoformat()
+                try:
+                    await insert_message(
+                        conversation_id=conversation_id,
+                        user_id=user_id,
+                        role="assistant",
+                        content=decision.response or "",
+                        sources=[],
+                        agent_steps=[
+                            {
+                                "node": "intelligence",
+                                "status": "completed",
+                                "started_at": now_iso,
+                                "completed_at": now_iso,
+                                "output": (
+                                    f"Answered locally via {decision.route} "
+                                    f"({decision.reason_code})."
+                                ),
+                            }
+                        ],
+                        source_heatmap=[],
+                    )
+                    await touch_conversation(conversation_id, user_id)
+                except Exception as e:
+                    logger.error(f"Failed to persist local assistant message: {e}")
+
+            yield sse_done_event([])
+            return
+
         uid_token = current_user_id.set(user_id)
         try:
             user_keys_list = await get_user_decrypted_keys(user_id)
@@ -250,7 +332,7 @@ async def _stream_chat_response_impl(
                     SystemMessage,
                 )
 
-                from core.llm_factory import get_fallback_providers, is_quota_error
+                from core.llm_factory import get_fallback_providers
                 from core.logger import get_logger as _get_logger
 
                 qlog = _get_logger("chat_service.quick")
@@ -326,12 +408,7 @@ async def _stream_chat_response_impl(
                             continue
 
                         had_provider_error = True
-                        if is_quota_error(e):
-                            err_msg = "AI quota exhausted on all available providers. Please check your billing plans."
-                        elif "503" in str(e) or "unavailable" in str(e).lower():
-                            err_msg = "AI provider experiencing high demand. Please try again."
-                        else:
-                            err_msg = f"AI provider error: {str(e)[:160]}"
+                        err_msg = provider_error_message(e)
                         break
 
                 if had_provider_error:
@@ -560,6 +637,8 @@ async def _stream_chat_response_impl(
             "testing", "data_analysis", "execution",
         )
 
+        fatal_error: str | None = None
+
         try:
             async for event in graph.astream_events(initial_state, version="v2"):
                 kind = event.get("event", "")
@@ -614,6 +693,13 @@ async def _stream_chat_response_impl(
                             yield sse_citations_event(cits)
 
                     elif name == "reporter":
+                        report_errors = output.get("errors") or []
+                        if report_errors:
+                            fatal_error = str(report_errors[-1])
+                            run_steps[name]["status"] = "failed"
+                            run_steps[name]["error"] = fatal_error
+                            continue
+
                         final_text = output.get("final_output", streamed_text)
                         final_citations = output.get("citations", final_citations)
 
@@ -650,6 +736,34 @@ async def _stream_chat_response_impl(
                         str(data.get("to", "")),
                         str(data.get("reason", "")),
                     )
+
+            if fatal_error:
+                yield sse_error_event(fatal_error)
+                try:
+                    from database.mongodb.repositories.audit_log_repository import (
+                        insert_audit_log,
+                    )
+                    await insert_audit_log({
+                        "user_id": user_id,
+                        "conversation_id": conversation_id,
+                        "query": query,
+                        "mode": mode,
+                        "workflow_type": resolved_workflow_type,
+                        "provider": model_provider or settings.DEFAULT_LLM_PROVIDER,
+                        "model": model_name or "default",
+                        "steps": list(run_steps.values()),
+                        "citations": final_citations,
+                        "source_heatmap": [],
+                        "response_length": 0,
+                        "status": "failed",
+                        "error": fatal_error,
+                        "timestamp": datetime.now(UTC).isoformat(),
+                    })
+                except Exception as audit_err:
+                    logger.error(
+                        f"Failed to write failed agent mode audit log: {audit_err}"
+                    )
+                return
 
             source_counts = {}
             for cit in final_citations:

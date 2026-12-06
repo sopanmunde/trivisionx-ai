@@ -250,6 +250,7 @@ export function NodeCatalogPanel({
                           node.type,
                           node.category
                         );
+                        const unavailable = node.available === false;
                         return (
                           <motion.div
                             key={node.type}
@@ -259,16 +260,32 @@ export function NodeCatalogPanel({
                           >
                             <button
                               type="button"
-                              draggable
+                              draggable={!unavailable}
+                              disabled={unavailable}
+                              title={
+                                unavailable
+                                  ? "Not available in the workflow runtime"
+                                  : undefined
+                              }
                               onDragStart={(e) => {
+                                if (unavailable) {
+                                  e.preventDefault();
+                                  return;
+                                }
                                 e.dataTransfer.setData(
                                   "application/trivision-node",
                                   JSON.stringify(node)
                                 );
                                 e.dataTransfer.effectAllowed = "move";
                               }}
-                              onClick={() => onAddNode(node)}
-                              className="group relative flex w-full flex-col items-center rounded-xl border border-border/75 bg-background/55 p-2.5 text-center transition-colors hover:border-foreground/30 hover:bg-accent/55 hover:shadow-sm"
+                              onClick={() => {
+                                if (!unavailable) onAddNode(node);
+                              }}
+                              className={cn(
+                                "group relative flex w-full flex-col items-center rounded-xl border border-border/75 bg-background/55 p-2.5 text-center transition-colors hover:border-foreground/30 hover:bg-accent/55 hover:shadow-sm",
+                                unavailable &&
+                                  "cursor-not-allowed opacity-50 hover:border-border/75 hover:bg-background/55"
+                              )}
                             >
                               <span className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-muted/80 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
                                 <Plus className="size-2.5" />
@@ -289,6 +306,11 @@ export function NodeCatalogPanel({
                                 <span className="rounded-md bg-muted/70 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground">
                                   {SHAPE_LABEL[spec.shape]}
                                 </span>
+                                {unavailable && (
+                                  <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 font-mono text-[9px] text-destructive">
+                                    Unavailable
+                                  </span>
+                                )}
                               </div>
                             </button>
                           </motion.div>

@@ -1,5 +1,14 @@
 export type NodeCategory = "trigger" | "ai" | "logic" | "integration";
-export type NodeStatus = "idle" | "running" | "success" | "error" | "skipped";
+export type NodeStatus =
+  | "idle"
+  | "running"
+  | "success"
+  | "error"
+  | "skipped"
+  | "cancelled"
+  | "simulated";
+
+export type RunState = "idle" | "running" | "success" | "error" | "simulation";
 
 export type NodeShape =
   | "trigger_d"
@@ -29,6 +38,8 @@ export type StudioNodeData = Record<string, unknown> & {
   hasMemoryEdge?: boolean;
   hasToolEdge?: boolean;
   isSubNode?: boolean;
+  available?: boolean;
+  requiredConfig?: string[];
   onQuickAdd?: (sourceNodeId: string, sourceHandle?: string) => void;
   onAttachSubPort?: (agentNodeId: string, targetPort: "model" | "memory" | "tools") => void;
   onDeleteNode?: (nodeId: string) => void;
@@ -71,6 +82,7 @@ export type WorkflowDraft = {
   prompt_source: string;
   trigger_type: string;
   cron_expression: string;
+  timezone?: string;
   event_type: string;
   workflow_type: string;
   query_prompt: string;
@@ -80,6 +92,7 @@ export type WorkflowDraft = {
   variables: Record<string, unknown>;
   required_credentials?: CredentialRequirement[];
   compiler_notes?: string;
+  compiler_errors?: string[];
 };
 
 export type NodeSnapshot = {
@@ -92,6 +105,7 @@ export type NodeSnapshot = {
   input_json?: unknown;
   output_json?: unknown;
   error?: string;
+  simulated?: boolean;
 };
 
 export type WorkflowLog = {
@@ -113,6 +127,21 @@ export type CatalogNode = {
   category: NodeCategory;
   description: string;
   default_config: Record<string, unknown>;
+  available?: boolean;
+  required_config?: string[];
+  dispatch?: string;
+};
+
+export type WorkflowValidationIssue = {
+  code: string;
+  message: string;
+  node_id?: string | null;
+  edge_id?: string | null;
+};
+
+export type WorkflowValidationResponse = {
+  valid: boolean;
+  issues: WorkflowValidationIssue[];
 };
 
 export type Blueprint = {
@@ -129,7 +158,8 @@ export type Blueprint = {
 export type CatalogResponse = { nodes: CatalogNode[]; blueprints: Blueprint[] };
 
 export type WorkflowStreamEvent = {
-  event: string;
+  event?: string;
+  type?: string;
   workflow_id?: string;
   node_id?: string;
   label?: string;

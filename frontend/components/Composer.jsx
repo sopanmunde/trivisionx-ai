@@ -92,7 +92,7 @@ function getActionIcon(action) {
   return null;
 }
 
-const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "research", selectedBot = "Fast", onNavigateTo, onAddNewSkill }, ref) {
+const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "agent", selectedBot = "Fast", onNavigateTo, onAddNewSkill }, ref) {
   const [value, setValue] = useState("");
   const [sending, setSending] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -678,7 +678,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
     <div className="px-3 pb-2 pt-1 relative">
       {/* Active action badge above composer */}
       <AnimatePresence>
-        {activeAction && (
+        {activeAction && activeAction !== "agent" && (
           <div className="flex justify-center mb-1.5">
             <motion.div
               initial={{ opacity: 0, y: 4, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -905,7 +905,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
                 onClick={() => { setActiveAction("agent"); setMode("agent"); }}
                 className={cn(
                   "px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11px] font-semibold rounded-lg transition-all cursor-pointer select-none leading-none",
-                  activeAction === "agent"
+                  mode !== "quick"
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs border border-zinc-200 dark:border-zinc-800"
                     : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                 )}>Agent</button>
@@ -913,7 +913,7 @@ const Composer = forwardRef(function Composer({ onSend, busy, defaultMode = "res
                 onClick={() => { setActiveAction(null); setMode("quick"); }}
                 className={cn(
                   "px-2 sm:px-2.5 py-1 text-[10.5px] sm:text-[11px] font-semibold rounded-lg transition-all cursor-pointer select-none leading-none",
-                  !activeAction || activeAction !== "agent"
+                  mode === "quick"
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs border border-zinc-200 dark:border-zinc-800"
                     : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                 )}>Chat</button>

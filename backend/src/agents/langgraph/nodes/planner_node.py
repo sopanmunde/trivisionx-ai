@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from agents.langgraph.nodes.utils import safe_dispatch_custom_event
 from agents.langgraph.state import AgentState
+from core.llm_errors import provider_switch_reason
 from core.llm_factory import get_llm
 from core.logger import get_logger
 
@@ -190,22 +191,19 @@ async def planner_node(state: AgentState) -> dict:
                 break
 
         except Exception as e:
-            err_msg = str(e).lower()
             logger.error(f"[Planner] provider '{attempt_provider}' error: {e}")
             has_more = attempt_idx < len(fallback_providers) - 1
             if has_more:
                 next_prov = fallback_providers[attempt_idx + 1]
                 logger.warning(f"[Planner] failing over: {attempt_provider} -> {next_prov}")
 
-                reason = "Error"
-                if "quota" in err_msg or "429" in err_msg:
-                    reason = "Quota exhausted"
-                elif "503" in err_msg or "unavailable" in err_msg:
-                    reason = "Service unavailable"
-
                 await safe_dispatch_custom_event(
                     "provider_switch",
-                    {"from": attempt_provider, "to": next_prov, "reason": reason}
+                    {
+                        "from": attempt_provider,
+                        "to": next_prov,
+                        "reason": provider_switch_reason(e),
+                    },
                 )
                 continue
             plan = []

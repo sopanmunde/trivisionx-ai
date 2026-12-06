@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 
 from agents.langgraph.nodes.utils import extract_text, safe_dispatch_custom_event
 from agents.langgraph.state import AgentState
+from core.llm_errors import provider_error_message, provider_switch_reason
 from core.llm_factory import get_fallback_providers, get_llm
 from core.logger import get_logger
 
@@ -159,12 +160,25 @@ async def summarizer_node(state: AgentState) -> dict:
             else:
                 llm = get_llm(provider=attempt_provider, model_name=attempt_model, temperature=0.3)
 
-            response = await llm.ainvoke(messages)
-            summary_text = extract_text(response.content)
+            stream_fn = getattr(llm, "astream", None)
+            if callable(stream_fn):
+                stream_iter = stream_fn(messages)
+                if hasattr(stream_iter, "__aiter__"):
+                    parts: list[str] = []
+                    async for chunk in stream_iter:
+                        piece = extract_text(getattr(chunk, "content", chunk))
+                        if piece:
+                            parts.append(piece)
+                    summary_text = "".join(parts)
+                else:
+                    response = await llm.ainvoke(messages)
+                    summary_text = extract_text(response.content)
+            else:
+                response = await llm.ainvoke(messages)
+                summary_text = extract_text(response.content)
             break
         except Exception as e:
             last_error = e
-            err_msg = str(e).lower()
             logger.error(f"[Summarizer] provider '{attempt_provider}' error: {e}")
             has_more = attempt_idx < len(fallback_providers) - 1
 
@@ -172,32 +186,27 @@ async def summarizer_node(state: AgentState) -> dict:
                 next_prov = fallback_providers[attempt_idx + 1]
                 logger.warning(f"[Summarizer] failing over: {attempt_provider} -> {next_prov}")
 
-                reason = "Error"
-                if "quota" in err_msg or "429" in err_msg:
-                    reason = "Quota exhausted"
-                elif "503" in err_msg or "unavailable" in err_msg:
-                    reason = "Service unavailable"
-
                 await safe_dispatch_custom_event(
                     "provider_switch",
-                    {"from": attempt_provider, "to": next_prov, "reason": reason}
+                    {
+                        "from": attempt_provider,
+                        "to": next_prov,
+                        "reason": provider_switch_reason(e),
+                    },
                 )
                 continue
 
             break
 
+    errors = list(state.get("errors", []))
     if not summary_text and last_error is not None:
-        err = str(last_error).lower()
-        if "quota" in err or "429" in err:
-            summary_text = "AI quota exhausted on all available providers. Please check your billing plans."
-        elif "503" in err or "unavailable" in err:
-            summary_text = "The AI provider is experiencing high demand. Please try again."
-        else:
-            summary_text = f"AI provider error: {str(last_error)[:100]}"
+        summary_text = provider_error_message(last_error)
+        errors.append(summary_text)
 
     logger.info(f"[Summarizer] Generated {len(summary_text)} chars")
 
     return {
         "summary": summary_text,
+        "errors": errors,
         "current_node": "summarizer",
     }

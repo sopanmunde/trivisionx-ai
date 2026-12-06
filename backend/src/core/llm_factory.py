@@ -14,6 +14,7 @@ from langchain_core.callbacks import AsyncCallbackHandler
 from langchain_core.language_models.chat_models import BaseChatModel
 
 from core.config import settings
+from core.llm_errors import classify_llm_error, key_is_plausible, validate_api_key
 from core.logger import get_logger
 
 logger = get_logger(__name__)
@@ -174,14 +175,18 @@ def _resolve_provider(provider: str, model: str) -> str:
 
 
 def _require_api_key(env_var: str, provider_name: str, api_key: str | None = None) -> str:
-    if api_key:
-        return api_key
-    key = getattr(settings, env_var, "") or ""
+    supplied_key = bool(api_key)
+    key = (api_key or getattr(settings, env_var, "") or "").strip()
     if not key:
         raise RuntimeError(
             f"{env_var} is not set. "
             f"Add it to your .env file to use {provider_name}."
         )
+    provider = provider_name.lower().split()[0]
+    problem = validate_api_key(provider, key)
+    if problem:
+        source = f"{provider_name} API key" if supplied_key else env_var
+        raise RuntimeError(f"{source} is invalid for {provider_name}: {problem}")
     return key
 
 
@@ -310,16 +315,21 @@ def _build_custom(model: str, temperature: float, streaming: bool, api_key: str 
     )
 
 
+def _provider_has_key(provider: str, env_value: str) -> bool:
+    user_key = (current_user_keys.get() or {}).get(provider)
+    candidate = user_key or env_value
+    return bool(candidate) and key_is_plausible(provider, candidate)
+
+
 def get_available_providers() -> dict:
     """Return which providers are configured (env or active user BYOK key)."""
-    user_keys = current_user_keys.get() or {}
     return {
-        "openai":    bool(settings.OPENAI_API_KEY or user_keys.get("openai")),
-        "anthropic": bool(settings.ANTHROPIC_API_KEY or user_keys.get("anthropic")),
-        "google":    bool(settings.GOOGLE_API_KEY or user_keys.get("google")),
-        "groq":      bool(settings.GROQ_API_KEY or user_keys.get("groq")),
-        "mistral":   bool(settings.MISTRAL_API_KEY or user_keys.get("mistral")),
-        "cohere":    bool(settings.COHERE_API_KEY or user_keys.get("cohere")),
+        "openai":    _provider_has_key("openai", settings.OPENAI_API_KEY),
+        "anthropic": _provider_has_key("anthropic", settings.ANTHROPIC_API_KEY),
+        "google":    _provider_has_key("google", settings.GOOGLE_API_KEY),
+        "groq":      _provider_has_key("groq", settings.GROQ_API_KEY),
+        "mistral":   _provider_has_key("mistral", settings.MISTRAL_API_KEY),
+        "cohere":    _provider_has_key("cohere", settings.COHERE_API_KEY),
         "ollama":    bool(settings.OLLAMA_ENDPOINT),
         "lmstudio":  bool(settings.LMSTUDIO_ENDPOINT),
         "vllm":      bool(settings.VLLM_ENDPOINT),
@@ -350,5 +360,4 @@ def get_fallback_providers(primary_provider: str) -> list[str]:
 
 def is_quota_error(exc: Exception) -> bool:
     """Detect quota / rate-limit / resource-exhausted errors across providers."""
-    msg = str(exc).lower()
-    return any(kw in msg for kw in ("429", "quota", "resource_exhausted", "rate_limit", "rate limit"))
+    return classify_llm_error(exc) == "quota"

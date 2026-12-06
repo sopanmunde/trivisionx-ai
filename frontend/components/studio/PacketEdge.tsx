@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 export type PacketEdgeData = Record<string, unknown> & {
   active?: boolean;
   executed?: boolean;
+  simulated?: boolean;
   isSubnode?: boolean;
   edgeLabel?: string;
   onInsertOnEdge?: (edgeId: string) => void;
@@ -36,6 +37,7 @@ export const PacketEdge = memo(function PacketEdge({
 
   const active = Boolean(data?.active);
   const executed = Boolean(data?.executed);
+  const simulated = Boolean(data?.simulated);
   const isSubnode = Boolean(data?.isSubnode);
   const displayLabel =
     typeof data?.edgeLabel === "string" && data.edgeLabel.trim()
@@ -54,21 +56,24 @@ export const PacketEdge = memo(function PacketEdge({
     curvature: isSubnode ? 0.42 : 0.35,
   });
 
-  const isHighlighted = active || executed;
-  const strokeClass = active
-    ? "!stroke-emerald-500"
-    : executed
-      ? "!stroke-emerald-500/90"
-      : selected || hovered
-        ? "!stroke-foreground/75"
-        : isSubnode
-          ? "!stroke-zinc-400/80 dark:!stroke-zinc-500/80"
-          : "!stroke-zinc-400/75 dark:!stroke-zinc-600";
+  const isHighlighted = active || executed || simulated;
+  const strokeClass = simulated
+    ? "!stroke-amber-500/90"
+    : active
+      ? "!stroke-emerald-500"
+      : executed
+        ? "!stroke-emerald-500/90"
+        : selected || hovered
+          ? "!stroke-foreground/75"
+          : isSubnode
+            ? "!stroke-zinc-400/80 dark:!stroke-zinc-500/80"
+            : "!stroke-zinc-400/75 dark:!stroke-zinc-600";
 
   return (
     <g
       data-edge-active={active ? "true" : "false"}
       data-edge-executed={executed ? "true" : "false"}
+      data-edge-simulated={simulated ? "true" : "false"}
       data-edge-subnode={isSubnode ? "true" : "false"}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -88,8 +93,12 @@ export const PacketEdge = memo(function PacketEdge({
           d={edgePath}
           fill="none"
           strokeWidth={isSubnode ? 5 : 6}
-          className="!stroke-emerald-500/20 pointer-events-none"
-          strokeDasharray={isSubnode ? "7 5" : undefined}
+          className={
+            simulated
+              ? "!stroke-amber-500/20 pointer-events-none"
+              : "!stroke-emerald-500/20 pointer-events-none"
+          }
+          strokeDasharray={isSubnode || simulated ? "7 5" : undefined}
         />
       )}
 
@@ -138,7 +147,9 @@ export const PacketEdge = memo(function PacketEdge({
             <span
               className={cn(
                 "rounded-full border border-border bg-card/95 px-2 py-0.5 text-[10px] font-medium text-muted-foreground shadow-xs",
-                isHighlighted && "border-emerald-500/50 text-emerald-500"
+                simulated
+                  ? "border-amber-500/50 text-amber-600 dark:text-amber-400"
+                  : isHighlighted && "border-emerald-500/50 text-emerald-500"
               )}
             >
               {displayLabel}

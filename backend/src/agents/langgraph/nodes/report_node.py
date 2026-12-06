@@ -100,5 +100,6 @@ async def report_node(state: AgentState) -> dict:
     return {
         "final_output": final_output,
         "quality_score": quality_score,
+        "errors": list(state.get("errors", [])),
         "current_node": "reporter",
     }

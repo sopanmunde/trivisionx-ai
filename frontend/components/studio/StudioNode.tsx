@@ -31,6 +31,12 @@ function getStatusClasses(
   if (status === "error") {
     return "border-destructive ring-2 ring-destructive/25";
   }
+  if (status === "simulated") {
+    return "border-amber-500 border-dashed ring-2 ring-amber-500/25";
+  }
+  if (status === "cancelled") {
+    return "border-muted-foreground/60 border-dashed opacity-80";
+  }
   if (selected) {
     return "border-foreground/60 ring-2 ring-primary/25 shadow-md";
   }

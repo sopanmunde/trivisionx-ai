@@ -56,6 +56,7 @@ class WorkflowCompileResponse(BaseModel):
     prompt_source: str
     trigger_type: str
     cron_expression: str = "0 9 * * 1-5"
+    timezone: str = "UTC"
     event_type: str = "document_uploaded"
     workflow_type: str = "research"
     query_prompt: str
@@ -64,6 +65,7 @@ class WorkflowCompileResponse(BaseModel):
     edges: list[WorkflowEdge]
     variables: dict[str, Any] = Field(default_factory=dict)
     required_credentials: list[CredentialRequirement] = Field(default_factory=list)
+    compiler_errors: list[str] = Field(default_factory=list)
     compiler_notes: str = ""
 
 
@@ -72,6 +74,7 @@ class WorkflowCreatePayload(BaseModel):
     description: str = ""
     trigger_type: str = "cron"
     cron_expression: str = "0 8 * * 1"
+    timezone: str = "UTC"
     event_type: str = "document_uploaded"
     workflow_type: str = "research"
     query_prompt: str = "Summarize newly uploaded document and extract key entities."
@@ -82,3 +85,21 @@ class WorkflowCreatePayload(BaseModel):
     variables: dict[str, Any] = Field(default_factory=dict)
     error_workflow_id: str | None = None
     is_active: bool = True
+
+
+class WorkflowValidationIssue(BaseModel):
+    code: str
+    message: str
+    node_id: str | None = None
+    edge_id: str | None = None
+
+
+class WorkflowValidationRequest(BaseModel):
+    nodes: list[dict[str, Any]] = Field(default_factory=list)
+    edges: list[dict[str, Any]] = Field(default_factory=list)
+    timezone: str | None = None
+
+
+class WorkflowValidationResponse(BaseModel):
+    valid: bool
+    issues: list[WorkflowValidationIssue] = Field(default_factory=list)
