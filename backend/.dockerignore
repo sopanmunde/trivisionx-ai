@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.log
+scratch
+workspace
+.git
+.gitignore
+tests

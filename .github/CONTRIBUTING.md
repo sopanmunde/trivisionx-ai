@@ -162,7 +162,7 @@ Maintaining code quality is critical. Please verify that your changes pass tests
 If you are contributing to the frontend, please respect the established design principles:
 * **Framer Motion / Magic UI**: Ensure that UI updates feel premium, using smooth transitions, loading skeletons, and subtle micro-interactions.
 * **Responsive Web Design**: All views must support full mobile layout adaptations.
-* **Tailwind CSS**: Maintain consistency with the configured colors, spacing, and design tokens defined in [tailwind.config.ts](../frontend/tailwind.config.ts).
+* **Tailwind CSS**: Maintain consistency with the configured colors, spacing, and design tokens defined in [globals.css](../frontend/app/globals.css).
 
 ---
 

@@ -12,3 +12,7 @@ wheels/
 
 node_modules/
 .opencode/memory.json
+.next/
+.pytest_cache/
+.ruff_cache/
+*.log

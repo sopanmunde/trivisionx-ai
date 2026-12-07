@@ -10,7 +10,14 @@ from typing import Any, overload
 from bson import ObjectId
 from bson.errors import InvalidId
 
-from core.constants import COLLECTION_WORKFLOW_LOGS, COLLECTION_WORKFLOWS
+from core.constants import (
+    COLLECTION_WORKFLOW_APPROVALS,
+    COLLECTION_WORKFLOW_DOCUMENTS,
+    COLLECTION_WORKFLOW_EXECUTIONS,
+    COLLECTION_WORKFLOW_LOGS,
+    COLLECTION_WORKFLOW_VERSIONS,
+    COLLECTION_WORKFLOWS,
+)
 from core.logger import get_logger
 from core.security import decrypt_secret, encrypt_secret
 from database.mongodb.connection import get_database
@@ -28,24 +35,67 @@ def _serialize(doc: None, *, include_webhook_secret: bool = False) -> None: ...
 def _serialize(doc: dict[str, Any], *, include_webhook_secret: bool = False) -> dict[str, Any]: ...
 
 
-def _serialize(doc: dict[str, Any] | None, *, include_webhook_secret: bool = False) -> dict[str, Any] | None:
+_ALLOWED_WORKFLOW_UPDATES = frozenset({
+    "title",
+    "description",
+    "prompt_source",
+    "trigger_type",
+    "cron_expression",
+    "timezone",
+    "event_type",
+    "workflow_type",
+    "query_prompt",
+    "model_provider",
+    "creation_mode",
+    "schema_version",
+    "current_doc_id",
+    "nodes",
+    "edges",
+    "variables",
+    "credential_refs",
+    "approval_policy",
+    "execution_policy",
+    "error_workflow_id",
+    "is_active",
+    "version",
+})
+
+
+def _serialize(
+    doc: dict[str, Any] | None, *, include_webhook_secret: bool = False
+) -> dict[str, Any] | None:
     if not doc:
         return None
-    doc["id"] = str(doc["_id"])
-    del doc["_id"]
-    encrypted_secret = doc.pop("webhook_secret_encrypted", None)
+    out = dict(doc)
+    out["id"] = str(out["_id"])
+    del out["_id"]
+    encrypted_secret = out.pop("webhook_secret_encrypted", None)
     if include_webhook_secret and encrypted_secret:
-        doc["webhook_secret"] = decrypt_secret(encrypted_secret)
+        out["webhook_secret"] = decrypt_secret(encrypted_secret)
+    nodes = out.get("nodes") or []
+    out.setdefault("schema_version", 2 if nodes else 1)
+    out.setdefault("creation_mode", "legacy" if not nodes else "manual")
+    out.setdefault("current_doc_id", None)
+    out.setdefault("credential_refs", {})
+    out.setdefault(
+        "approval_policy",
+        {"require_before_sensitive_actions": True},
+    )
+    out.setdefault(
+        "execution_policy",
+        {"max_retries": 3, "node_timeout_seconds": 60, "allow_parallel": False},
+    )
     for date_field in ["created_at", "updated_at", "last_run_at", "next_run_at"]:
-        if isinstance(doc.get(date_field), datetime):
-            doc[date_field] = doc[date_field].isoformat()
-    return doc
+        if isinstance(out.get(date_field), datetime):
+            out[date_field] = out[date_field].isoformat()
+    return out
 
 async def create_workflow(user_id: str, data: dict[str, Any]) -> dict[str, Any]:
     """
     Creates a new automation workflow definition.
     """
     now = datetime.now(UTC)
+    nodes = data.get("nodes", [])
     doc = {
         "user_id": user_id,
         "title": data.get("title", "Untitled Automation"),
@@ -58,9 +108,21 @@ async def create_workflow(user_id: str, data: dict[str, Any]) -> dict[str, Any]:
         "workflow_type": data.get("workflow_type", "research"),
         "query_prompt": data.get("query_prompt", "Summarize newly uploaded document and extract key entities."),
         "model_provider": data.get("model_provider", "google"),
-        "nodes": data.get("nodes", []),
+        "schema_version": int(data.get("schema_version", 2)),
+        "creation_mode": data.get("creation_mode", "manual" if nodes else "legacy"),
+        "current_doc_id": data.get("current_doc_id"),
+        "nodes": nodes,
         "edges": data.get("edges", []),
         "variables": data.get("variables", {}),
+        "credential_refs": data.get("credential_refs", {}),
+        "approval_policy": data.get(
+            "approval_policy",
+            {"require_before_sensitive_actions": True},
+        ),
+        "execution_policy": data.get(
+            "execution_policy",
+            {"max_retries": 3, "node_timeout_seconds": 60, "allow_parallel": False},
+        ),
         "error_workflow_id": data.get("error_workflow_id"),
         "webhook_token": data.get("webhook_token") or secrets.token_urlsafe(24),
         "webhook_secret_encrypted": encrypt_secret(secrets.token_urlsafe(32)),
@@ -77,6 +139,7 @@ async def create_workflow(user_id: str, data: dict[str, Any]) -> dict[str, Any]:
     doc["_id"] = res.inserted_id
     return _serialize(doc, include_webhook_secret=True)
 
+
 async def get_user_workflows(user_id: str) -> list[dict[str, Any]]:
     """
     Returns all workflow automations for a given user.
@@ -84,6 +147,7 @@ async def get_user_workflows(user_id: str) -> list[dict[str, Any]]:
     cursor = _db()[COLLECTION_WORKFLOWS].find({"user_id": user_id}).sort("created_at", -1)
     docs = await cursor.to_list(length=200)
     return [_serialize(d) for d in docs]
+
 
 async def get_workflow_by_id(workflow_id: str, user_id: str | None = None) -> dict[str, Any] | None:
     """
@@ -152,18 +216,27 @@ async def update_workflow_db(workflow_id: str, user_id: str, updates: dict[str, 
     """
     try:
         obj_id = ObjectId(workflow_id)
-        clean_updates = {k: v for k, v in updates.items() if k not in ["_id", "id", "user_id"]}
+        clean_updates = {
+            k: v
+            for k, v in updates.items()
+            if k in _ALLOWED_WORKFLOW_UPDATES and "." not in k and not k.startswith("$")
+        }
         clean_updates["updated_at"] = datetime.now(UTC)
+
+        update_ops: dict[str, Any] = {"$set": clean_updates}
+        if any(field in clean_updates for field in ("nodes", "edges", "current_doc_id")):
+            update_ops["$inc"] = {"version": 1}
 
         res = await _db()[COLLECTION_WORKFLOWS].find_one_and_update(
             {"_id": obj_id, "user_id": user_id},
-            {"$set": clean_updates},
+            update_ops,
             return_document=True,
         )
         return _serialize(res)
     except Exception as e:
         logger.error(f"Failed to update workflow {workflow_id}: {e}")
         return None
+
 
 async def set_workflow_next_run(
     workflow_id: str, next_run_at: datetime | None
@@ -181,7 +254,6 @@ async def set_workflow_next_run(
     except Exception as e:
         logger.error(f"Failed to set next run for workflow {workflow_id}: {e}")
 
-
 async def delete_workflow_db(workflow_id: str, user_id: str) -> bool:
     """
     Deletes a workflow definition and cascades deletion to its execution logs.
@@ -191,6 +263,10 @@ async def delete_workflow_db(workflow_id: str, user_id: str) -> bool:
         res = await _db()[COLLECTION_WORKFLOWS].delete_one({"_id": obj_id, "user_id": user_id})
         if res.deleted_count > 0:
             await _db()[COLLECTION_WORKFLOW_LOGS].delete_many({"workflow_id": workflow_id, "user_id": user_id})
+            await _db()[COLLECTION_WORKFLOW_VERSIONS].delete_many({"workflow_id": workflow_id, "user_id": user_id})
+            await _db()[COLLECTION_WORKFLOW_DOCUMENTS].delete_many({"workflow_id": workflow_id, "user_id": user_id})
+            await _db()[COLLECTION_WORKFLOW_EXECUTIONS].delete_many({"workflow_id": workflow_id, "user_id": user_id})
+            await _db()[COLLECTION_WORKFLOW_APPROVALS].delete_many({"workflow_id": workflow_id, "user_id": user_id})
         return res.deleted_count > 0
     except Exception as e:
         logger.error(f"Failed to delete workflow {workflow_id}: {e}")

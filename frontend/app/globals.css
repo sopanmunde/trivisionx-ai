@@ -193,17 +193,6 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  html.landing-zigzag-scroll {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  html.landing-zigzag-scroll::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 :root {
   --background: #fafafa;
   --foreground: hsl(0 0% 4%);

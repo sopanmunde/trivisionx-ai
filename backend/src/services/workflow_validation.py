@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from apscheduler.triggers.cron import CronTrigger
 
+from services.composio_service import CURATED_ACTIONS_BY_SLUG
 from services.workflow_compiler import CATALOG_BY_TYPE
 
 MAX_NODES = 200
@@ -229,6 +230,27 @@ def validate_workflow_graph(
                     )
                 )
         _validate_cron_node(node_id, node_type, config, issues)
+        if node_type == "composio_action":
+            slug = str(config.get("action_slug") or "").strip().upper()
+            app_slug = str(config.get("app") or "").strip().lower()
+            known = CURATED_ACTIONS_BY_SLUG.get(slug)
+            if known and app_slug and known["app"] != app_slug:
+                issues.append(
+                    _issue(
+                        "composio_app_mismatch",
+                        f"Node '{node_id}' action '{slug}' belongs to '{known['app']}', not '{app_slug}'.",
+                        node_id=node_id,
+                    )
+                )
+            args = config.get("arguments")
+            if args is not None and not isinstance(args, (dict, str)):
+                issues.append(
+                    _issue(
+                        "invalid_composio_arguments",
+                        f"Node '{node_id}' composio arguments must be an object.",
+                        node_id=node_id,
+                    )
+                )
 
     if require_trigger and trigger_count == 0:
         issues.append(

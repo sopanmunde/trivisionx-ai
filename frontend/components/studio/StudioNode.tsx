@@ -601,7 +601,11 @@ export const StudioNode = memo(function StudioNode({
             />
           )}
 
-          <StudioNodeBrandIcon nodeType={data.nodeType} className="size-8" />
+          <StudioNodeBrandIcon
+            nodeType={data.nodeType}
+            app={typeof data.config?.app === "string" ? data.config.app : undefined}
+            className="size-8"
+          />
 
           {isRunning ? (
             <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">

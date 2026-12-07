@@ -127,6 +127,7 @@ async def google_login(request: Request):
         "provider": "google",
         "redirect_uri": redirect_uri,
         "created_at": now,
+        "expires_at": now + timedelta(minutes=15),
     })
 
     state_payload = {

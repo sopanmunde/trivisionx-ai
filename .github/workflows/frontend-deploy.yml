@@ -47,7 +47,10 @@ jobs:
       - name: Build and Push Docker Image
         if: steps.azure.outputs.configured == 'true'
         run: |
-          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }} -f frontend/Dockerfile frontend/
+          docker build \
+            --build-arg NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api' }} \
+            -t ${{ secrets.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }} \
+            -f frontend/Dockerfile frontend/
           docker push ${{ secrets.ACR_LOGIN_SERVER }}/frontend:${{ github.sha }}
 
       - name: Log in to Azure CLI

@@ -29,18 +29,28 @@ Streams LangGraph supervisor routing, intermediate stage events, citation packet
 
 ---
 
-## 3. Visual Automation Studio & Workflows (`/api/workflows`)
+## 3. Intelligent Automation Studio & Workflows (`/api/workflows`)
 
 - `GET /api/workflows/catalog` — Returns canonical studio node definitions (`nodes`) and blueprint workflow presets (`blueprints`).
-- `POST /api/workflows/compile` — Compiles a natural-language `prompt` (with optional `provider` and `model`) into a typed node/edge workflow draft (`WorkflowCompileRequest`). **Requires auth.**
-- `GET /api/workflows` · `POST /api/workflows` — List or create saved visual workflows and cron triggers.
-- `GET /api/workflows/{workflow_id}` · `PUT /api/workflows/{workflow_id}` · `DELETE /api/workflows/{workflow_id}` — Inspect, update nodes/edges/schedules, or remove a saved workflow.
-- `POST /api/workflows/{workflow_id}/run` — Queue asynchronous background workflow execution.
-- `POST /api/workflows/{workflow_id}/execute` — Execute workflow synchronously and return step-by-step `node_snapshots` for immediate Studio Data I/O inspection.
-- `GET /api/workflows/{workflow_id}/stream` — Server-Sent Events stream emitting `node_start`, `node_complete`, and `workflow_complete` events in real time (`?token=` or Bearer header).
-- `GET /api/workflows/{workflow_id}/logs` — Retrieve historical workflow runs and snapshot payloads.
-- `POST /api/workflows/hooks/{webhook_token}` — Public incoming webhook endpoint verifying optional `HMAC-SHA256` signatures before queuing workflow runs.
-- `POST /api/workflows/{workflow_id}/webhook/rotate` — Generate and return a fresh HMAC webhook signing secret.
+- **Mode A Guided Planning & 16-Section Approval Gate**:
+  - `POST /api/workflows/ai/clarify` — Analyze natural-language automation prompt and return structured clarifying questions.
+  - `POST /api/workflows/ai/plan` — Generate structured execution plan and 16-section editable draft documentation in `workflow_documents`.
+  - `GET /api/workflows/ai/docs/{doc_id}` · `PUT /api/workflows/ai/docs/{doc_id}` — Fetch or update 16-section documentation (edits reset prior approval).
+  - `POST /api/workflows/ai/docs/{doc_id}/approve` — Explicitly approve architecture documentation before compilation.
+  - `POST /api/workflows/ai/generate` — Compile an approved `doc_id` (enforces `409` if unapproved) into a validated DAG.
+- **Mode B Builder & Non-Destructive Copilot**:
+  - `POST /api/workflows/ai/copilot` — Non-destructive graph guidance and reviewable diff optimization suggestions.
+  - `POST /api/workflows/compile` · `POST /api/workflows/validate` — Compile prompt (optionally gated by `approved_doc_id`) or validate DAG structure/cron/handles.
+  - `GET /api/workflows` · `POST /api/workflows` — List or create v2 workflows (`WorkflowCreatePayload` with auto-saved initial `workflow_versions` snapshot).
+  - `GET /api/workflows/{workflow_id}` · `PUT /api/workflows/{workflow_id}` · `POST /api/workflows/{workflow_id}/duplicate` · `DELETE /api/workflows/{workflow_id}` — Manage workflows (allowlisted `WorkflowUpdatePayload`, auto-versioning, cascade deletion).
+  - `GET /api/workflows/{workflow_id}/versions` · `POST /api/workflows/{workflow_id}/versions/{version}/restore` — Browse or restore immutable version snapshots.
+- **Durable Executions, HITL Approvals, Streaming & Webhooks**:
+  - `POST /api/workflows/{workflow_id}/run` · `POST /api/workflows/{workflow_id}/execute` — Run live or `dry_run=true` with optional `idempotency_key`.
+  - `GET /api/workflows/executions` · `GET /api/workflows/executions/{execution_id}` · `POST /api/workflows/executions/{execution_id}/cancel` — List, inspect checkpoints/snapshots, or cancel runs.
+  - `GET /api/workflows/approvals` · `POST /api/workflows/approvals/{approval_id}/decide` — Inspect pending HITL checkpoints and `approved`/`rejected` resume decisions.
+  - `GET /api/workflows/{workflow_id}/stream` — Server-Sent Events stream (`?run_id=` replay supported) emitting `node_started`, `node_completed`, `approval_required`, `run_paused_approval`, `run_completed`, and `run_failed`.
+  - `GET /api/workflows/{workflow_id}/logs` — Retrieve legacy workflow run logs.
+  - `POST /api/workflows/hooks/{webhook_token}` · `POST /api/workflows/{workflow_id}/webhook/rotate` — Trigger webhook flows (strict non-empty HMAC-SHA256 + optional timestamp anti-replay) or rotate signing secret.
 
 ---
 

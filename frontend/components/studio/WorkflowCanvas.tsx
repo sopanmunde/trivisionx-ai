@@ -9,7 +9,9 @@ import {
   MiniMap,
   Panel,
   ReactFlow,
+  type Connection,
   type Edge,
+  type IsValidConnection,
   type Node,
   type OnConnect,
   type OnEdgesChange,
@@ -23,7 +25,9 @@ import {
   PanelLeft,
   PanelRight,
   Plus,
+  Redo2,
   StickyNote,
+  Undo2,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -57,6 +61,10 @@ export function WorkflowCanvas({
   onAutoLayout,
   onAddStickyNote,
   onQuickAddBlank,
+  onUndo,
+  onRedo,
+  canUndo = false,
+  canRedo = false,
   isCatalogOpen,
   onToggleCatalog,
   isInspectorOpen,
@@ -74,6 +82,10 @@ export function WorkflowCanvas({
   onAutoLayout?: () => void;
   onAddStickyNote?: () => void;
   onQuickAddBlank?: () => void;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
   isCatalogOpen?: boolean;
   onToggleCatalog?: () => void;
   isInspectorOpen?: boolean;
@@ -123,6 +135,54 @@ export function WorkflowCanvas({
     [rfInstance, onDropNode]
   );
 
+  const checkValidConnection = useCallback<IsValidConnection<StudioFlowEdge>>(
+    (connection: Edge | Connection) => {
+      if (!connection.source || !connection.target) return false;
+      if (connection.source === connection.target) return false;
+
+      const duplicate = edges.some(
+        (e) =>
+          e.source === connection.source &&
+          e.target === connection.target &&
+          (e.sourceHandle || "default") === (connection.sourceHandle || "default") &&
+          (e.targetHandle || "default") === (connection.targetHandle || "default")
+      );
+      if (duplicate) return false;
+
+      const srcNode = nodes.find((n) => n.id === connection.source);
+      const tgtNode = nodes.find((n) => n.id === connection.target);
+      if (connection.targetHandle === "model") {
+        if (!srcNode?.data.nodeType.startsWith("llm_model_")) return false;
+      }
+      if (
+        connection.targetHandle === "model" ||
+        connection.targetHandle === "memory" ||
+        connection.targetHandle === "tools"
+      ) {
+        if (!tgtNode?.data.nodeType.startsWith("ai_agent_")) return false;
+      }
+
+      // BFS cycle check: prevent connection that would create a directed cycle
+      const adj = new Map<string, string[]>();
+      for (const e of edges) {
+        const list = adj.get(e.source) || [];
+        list.push(e.target);
+        adj.set(e.source, list);
+      }
+      const stack = [connection.target];
+      const visited = new Set<string>();
+      while (stack.length > 0) {
+        const curr = stack.pop()!;
+        if (curr === connection.source) return false;
+        if (visited.has(curr)) continue;
+        visited.add(curr);
+        for (const nxt of adj.get(curr) || []) stack.push(nxt);
+      }
+      return true;
+    },
+    [edges, nodes]
+  );
+
   return (
     <div
       ref={wrapperRef}
@@ -143,6 +203,7 @@ export function WorkflowCanvas({
           animated: false,
         }}
         connectionMode={ConnectionMode.Loose}
+        isValidConnection={checkValidConnection}
         onInit={(instance) => setRfInstance(instance)}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
@@ -308,6 +369,40 @@ export function WorkflowCanvas({
             >
               <ZoomIn className="size-3.5" />
             </Button>
+
+            {(onUndo || onRedo) && (
+              <>
+                <Separator orientation="vertical" className="mx-0.5 h-4" />
+                {onUndo && (
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    disabled={!canUndo}
+                    title="Undo (Ctrl+Z)"
+                    aria-label="Undo change"
+                    onClick={onUndo}
+                    className="rounded-xl"
+                  >
+                    <Undo2 className="size-3.5" />
+                  </Button>
+                )}
+                {onRedo && (
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    disabled={!canRedo}
+                    title="Redo (Ctrl+Shift+Z)"
+                    aria-label="Redo change"
+                    onClick={onRedo}
+                    className="rounded-xl"
+                  >
+                    <Redo2 className="size-3.5" />
+                  </Button>
+                )}
+              </>
+            )}
 
             <Separator orientation="vertical" className="mx-0.5 h-4" />
 

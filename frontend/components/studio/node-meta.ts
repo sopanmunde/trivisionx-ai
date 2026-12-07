@@ -180,6 +180,13 @@ const SHAPE_MAP: Record<string, NodeVisualSpec> = {
     accentHex: "#10b981",
     badgeClass: "bg-muted text-foreground border-border",
   },
+  composio_action: {
+    shape: "action_tile",
+    tag: "Composio App",
+    subtitle: "OAuth app action",
+    accentHex: "#10b981",
+    badgeClass: "bg-emerald-500/12 text-emerald-400 border-emerald-500/30",
+  },
   teams_webhook: {
     shape: "action_tile",
     tag: "MS Teams",
@@ -288,6 +295,7 @@ export const DEFAULT_CATALOG_NODES: CatalogNode[] = [
   { type: "delay_wait", label: "Wait / Delay", category: "logic", description: "Pause execution for a fixed duration.", default_config: { seconds: 3 } },
 
   { type: "slack_webhook", label: "Post to Slack", category: "integration", description: "Posts message to configured Slack channel.", default_config: { channel: "#ops-alerts", title: "{{ $json.title }}", message: "{{ $json.summary }}" } },
+  { type: "composio_action", label: "Composio App Action", category: "integration", description: "Runs OAuth-connected Gmail, Slack, Notion, GitHub, Jira & 500+ app actions.", default_config: { app: "gmail", action_slug: "GMAIL_FETCH_EMAILS", connected_account_id: "", arguments: { query: "is:unread", max_results: 10 } } },
   { type: "teams_webhook", label: "Notify MS Teams", category: "integration", description: "Posts Adaptive Card to Teams.", default_config: { title: "{{ $json.title }}", message: "{{ $json.summary }}" } },
   { type: "gmail_send", label: "Send Email", category: "integration", description: "Dispatches SMTP / Gmail digest.", default_config: { to: "", subject: "Workflow Digest", body: "{{ $json.summary }}" } },
   { type: "jira_create_issue", label: "Create Jira Issue", category: "integration", description: "Opens structured Jira issue.", default_config: { summary: "{{ $json.title }}", description: "{{ $json.summary }}", issue_type: "Task" } },
@@ -353,4 +361,237 @@ export const DEFAULT_BLUEPRINTS: Blueprint[] = [
       { id: "e8", source: "n6", target: "n7" },
     ],
   },
+  {
+    id: "bp_composio_email_slack",
+    title: "Daily Gmail Unread Digest -> Slack (Composio)",
+    category: "Composio OAuth",
+    prompt: "Every morning at 9am fetch unread Gmail messages via Composio, summarize key action items with AI, pause for approval, and post summary to Slack #general.",
+    trigger_type: "cron",
+    cron_expression: "0 9 * * *",
+    nodes: [
+      { id: "n1", type: "cron_schedule", label: "Daily 09:00 UTC", category: "trigger", position: { x: 40, y: 150 }, config: { cron_expression: "0 9 * * *", timezone: "UTC" } },
+      { id: "n2", type: "composio_action", label: "Fetch Unread Gmail", category: "integration", position: { x: 260, y: 150 }, config: { app: "gmail", action_slug: "GMAIL_FETCH_EMAILS", arguments: { query: "is:unread", max_results: 10 } } },
+      { id: "n3", type: "llm_structured_extract", label: "Summarize Unread Emails", category: "ai", position: { x: 490, y: 150 }, config: { provider: "google", instruction: "Summarize unread emails into urgent action items and executive bullets." } },
+      { id: "n4", type: "composio_action", label: "Post Summary to Slack", category: "integration", position: { x: 730, y: 150 }, requires_approval: true, config: { app: "slack", action_slug: "SLACK_SEND_MESSAGE", arguments: { channel: "#general", text: "{{ $node[\"n3\"].json.summary }}" } } },
+    ],
+    edges: [
+      { id: "e1", source: "n1", target: "n2" },
+      { id: "e2", source: "n2", target: "n3" },
+      { id: "e3", source: "n3", target: "n4" },
+    ],
+  },
 ];
+
+export type NodeFieldType =
+  | "text"
+  | "textarea"
+  | "number"
+  | "select"
+  | "boolean"
+  | "string_array"
+  | "json";
+
+export type NodeFieldSchema = {
+  key: string;
+  label: string;
+  type: NodeFieldType;
+  required?: boolean;
+  placeholder?: string;
+  options?: Array<{ label: string; value: string }>;
+  min?: number;
+  max?: number;
+  step?: number;
+  help?: string;
+};
+
+export const NODE_FIELD_SCHEMAS: Record<string, NodeFieldSchema[]> = {
+  cron_schedule: [
+    { key: "cron_expression", label: "Cron Expression", type: "text", required: true, placeholder: "0 9 * * 1-5" },
+    { key: "timezone", label: "Timezone (IANA)", type: "text", placeholder: "UTC" },
+  ],
+  webhook_inbound: [
+    {
+      key: "method",
+      label: "HTTP Method",
+      type: "select",
+      options: [
+        { label: "POST", value: "POST" },
+        { label: "PUT", value: "PUT" },
+      ],
+    },
+    {
+      key: "auth_mode",
+      label: "Auth Mode",
+      type: "select",
+      options: [
+        { label: "HMAC-SHA256 Token", value: "token" },
+        { label: "HMAC + Timestamp", value: "timestamp_hmac" },
+      ],
+    },
+  ],
+  github_event: [
+    { key: "events", label: "Subscribed Events", type: "string_array", placeholder: "pull_request.opened, push" },
+  ],
+  email_received: [
+    { key: "label", label: "Mailbox Label", type: "text", placeholder: "Inbox" },
+    { key: "query", label: "Filter Query", type: "text", placeholder: "subject:invoice" },
+  ],
+  document_uploaded: [
+    { key: "file_types", label: "Allowed Extensions", type: "string_array", placeholder: ".pdf, .docx" },
+  ],
+  ai_agent_research: [
+    {
+      key: "provider",
+      label: "Default Provider",
+      type: "select",
+      options: [
+        { label: "Google Gemini", value: "google" },
+        { label: "Anthropic Claude", value: "anthropic" },
+        { label: "OpenAI GPT", value: "openai" },
+        { label: "Groq Llama", value: "groq" },
+      ],
+    },
+    { key: "query", label: "Agent Instruction", type: "textarea", required: true, placeholder: "{{ $json.prompt }}" },
+  ],
+  ai_agent_coding: [
+    {
+      key: "provider",
+      label: "Default Provider",
+      type: "select",
+      options: [
+        { label: "Anthropic Claude", value: "anthropic" },
+        { label: "OpenAI GPT", value: "openai" },
+        { label: "Google Gemini", value: "google" },
+      ],
+    },
+    { key: "query", label: "Audit / Coding Task", type: "textarea", required: true },
+  ],
+  ai_agent_analyst: [
+    {
+      key: "provider",
+      label: "Default Provider",
+      type: "select",
+      options: [
+        { label: "OpenAI GPT", value: "openai" },
+        { label: "Google Gemini", value: "google" },
+        { label: "Anthropic Claude", value: "anthropic" },
+      ],
+    },
+    { key: "query", label: "Analysis Prompt", type: "textarea", required: true },
+  ],
+  llm_structured_extract: [
+    { key: "instruction", label: "Extraction Instruction", type: "textarea", required: true },
+    { key: "fields", label: "Output Fields", type: "string_array", placeholder: "priority, category, summary" },
+  ],
+  rag_knowledge_search: [
+    { key: "query", label: "Semantic Query", type: "text", required: true },
+    { key: "top_k", label: "Top K Results", type: "number", min: 1, max: 20, step: 1 },
+  ],
+  if_condition: [
+    { key: "left", label: "Left Expression", type: "text", required: true, placeholder: "{{ $json.priority }}" },
+    {
+      key: "operator",
+      label: "Operator",
+      type: "select",
+      options: [
+        { label: "Equals (==)", value: "equals" },
+        { label: "Not Equals (!=)", value: "not_equals" },
+        { label: "Contains", value: "contains" },
+        { label: "Not Contains", value: "not_contains" },
+        { label: "Greater Than (>)", value: "gt" },
+        { label: "Less Than (<)", value: "lt" },
+        { label: "Regex Match", value: "regex" },
+        { label: "Is Empty", value: "is_empty" },
+        { label: "Is Not Empty", value: "is_not_empty" },
+      ],
+    },
+    { key: "right", label: "Comparison Value", type: "text", placeholder: "high" },
+  ],
+  switch_router: [
+    { key: "field", label: "Switch Value", type: "text", required: true, placeholder: "{{ $json.category }}" },
+    { key: "cases", label: "Branch Cases", type: "string_array", placeholder: "urgent, normal, low" },
+  ],
+  split_in_batches: [
+    { key: "batch_size", label: "Batch Size", type: "number", min: 1, max: 500, step: 1 },
+  ],
+  delay_wait: [
+    { key: "seconds", label: "Delay Seconds", type: "number", min: 0, max: 30, step: 1 },
+  ],
+  python_transform: [
+    { key: "code", label: "Python Transform (`data` -> `result`)", type: "textarea", required: true },
+  ],
+  slack_webhook: [
+    { key: "channel", label: "Channel", type: "text", placeholder: "#ops-alerts" },
+    { key: "title", label: "Message Title", type: "text" },
+    { key: "message", label: "Message Body", type: "textarea", required: true },
+  ],
+  composio_action: [
+    {
+      key: "app",
+      label: "Composio App Toolkit",
+      type: "select",
+      required: true,
+      options: [
+        { label: "Gmail (gmail)", value: "gmail" },
+        { label: "Slack (slack)", value: "slack" },
+        { label: "Notion (notion)", value: "notion" },
+        { label: "GitHub (github)", value: "github" },
+        { label: "Jira (jira)", value: "jira" },
+      ],
+    },
+    { key: "action_slug", label: "Composio Action Slug", type: "text", required: true, placeholder: "GMAIL_FETCH_EMAILS" },
+    { key: "connected_account_id", label: "Connected Account ID (optional override)", type: "text", placeholder: "Auto-uses your active Composio connection" },
+    { key: "arguments", label: "Action Arguments (JSON / $json refs)", type: "json", required: true },
+  ],
+  teams_webhook: [
+    { key: "title", label: "Card Title", type: "text" },
+    { key: "message", label: "Message Body", type: "textarea", required: true },
+  ],
+  gmail_send: [
+    { key: "to", label: "Recipient Email", type: "text", required: true, placeholder: "team@company.com" },
+    { key: "subject", label: "Subject", type: "text", required: true },
+    { key: "body", label: "Email Body", type: "textarea", required: true },
+  ],
+  jira_create_issue: [
+    { key: "summary", label: "Issue Summary", type: "text", required: true },
+    { key: "description", label: "Issue Description", type: "textarea" },
+    {
+      key: "issue_type",
+      label: "Issue Type",
+      type: "select",
+      options: [
+        { label: "Task", value: "Task" },
+        { label: "Bug", value: "Bug" },
+        { label: "Story", value: "Story" },
+      ],
+    },
+  ],
+  notion_create_page: [
+    { key: "title", label: "Page Title", type: "text", required: true },
+    { key: "content", label: "Markdown Content", type: "textarea" },
+  ],
+  confluence_publish: [
+    { key: "title", label: "Page Title", type: "text", required: true },
+    { key: "content", label: "Content", type: "textarea" },
+  ],
+  http_request: [
+    {
+      key: "method",
+      label: "HTTP Method",
+      type: "select",
+      options: [
+        { label: "POST", value: "POST" },
+        { label: "GET", value: "GET" },
+        { label: "PUT", value: "PUT" },
+        { label: "PATCH", value: "PATCH" },
+        { label: "DELETE", value: "DELETE" },
+      ],
+    },
+    { key: "url", label: "Target URL (HTTPS/Public)", type: "text", required: true, placeholder: "https://api.example.com/hook" },
+    { key: "body", label: "JSON Payload / Expression", type: "json" },
+    { key: "ignore_http_errors", label: "Ignore Non-2xx Status", type: "boolean" },
+  ],
+  sticky_note: [
+    { key: "note", label: "Annotation Note", type: "textarea" },
+  ],
+};

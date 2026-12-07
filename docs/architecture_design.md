@@ -80,25 +80,30 @@ flowchart TD
 
 ---
 
-## 4. Built-In Visual Automation Studio & DAG Engine
+## 4. Built-In Intelligent Automation Studio & DAG Engine
 
-TriVisionX includes an end-to-end node-based automation engine (`workflow_compiler.py`, `dag_executor.py`, `workflow_routes.py`, `workflow_scheduler.py`):
+TriVisionX includes a dual-mode Intelligent Automation Studio (`workflow_planner.py`, `workflow_compiler.py`, `dag_executor.py`, `workflow_routes.py`, `workflow_scheduler.py`):
+
+- **Mode A (AI-Powered Guided Workflow Studio)**: Natural-language prompt -> contextual clarifying questions (`POST /api/workflows/ai/clarify`) -> editable 16-section Markdown & structured specification (`POST /api/workflows/ai/plan`, `PUT /api/workflows/ai/docs/{id}`) -> explicit operator approval gate (`POST /api/workflows/ai/docs/{id}/approve`) -> allowlisted DAG generation (`POST /api/workflows/ai/generate`) -> validation & save/deploy.
+- **Mode B (Manual Visual Builder + Non-Destructive Copilot)**: Visual React Flow builder (`frontend/components/studio/`) with typed schema inspectors (`NODE_FIELD_SCHEMAS`), connection/cycle validation, Undo/Redo, Copy/Paste, JSON Import/Export, immutable version rollback (`workflow_versions`), and a non-destructive AI Copilot & Optimizer (`POST /api/workflows/ai/copilot`) proposing reviewable diff patches.
 
 ```mermaid
 flowchart LR
-    Prompt["Natural Language Prompt"] -->|POST /api/workflows/compile| Compiler["Workflow Compiler"]
-    Compiler --> Canvas["Interactive Studio Canvas (trigger_d · agent_wide · sub_circle · wait_stadium · tiles)"]
-    Webhook["HMAC Signed Webhook / Cron Job"] --> Executor["Topological DAG Executor"]
-    Canvas -->|Save & Run| Executor
-    Executor -->|Bind target_handle: model/memory/tools| Agent["AI Agent Sub-Pods (Claude · Gemini · GPT-4o · RAG)"]
-    Executor -->|GET /api/workflows/:id/stream| Trace["Live Emerald Canvas Trace & JSON Snapshots"]
+    ModeSelect["Mode Selection"] -->|Mode A| Clarify["Clarify + 16-Section Spec"]
+    Clarify -->|Explicit Approval Gate| Compiler["Allowlisted DAG Compiler"]
+    ModeSelect -->|Mode B| Canvas["Manual Builder + Copilot Diffs"]
+    Compiler --> Canvas
+    Webhook["HMAC + Timestamp Webhook / Cron"] --> Executor["Durable DAG Executor"]
+    Canvas -->|Save, Dry Run & Execute| Executor
+    Executor -->|HITL Gate| Approvals["Approvals Inbox -> Pause / Resume"]
+    Executor -->|GET /api/workflows/:id/stream?run_id=| Trace["Execution Monitor & SSE Replay"]
 ```
 
-### Node Semantics & Execution
-- **D-Pill Triggers (`trigger_d`)**: `webhook_inbound`, `cron_schedule`, `github_event`, `email_received`, `document_uploaded`, `manual_trigger`.
-- **AI Agent Hubs (`agent_wide`) & Sub-Pods (`sub_circle`)**: Edges targeting `model`, `memory`, or `tools` attach LLM providers (`llm_model_google`, `llm_model_anthropic`, `llm_model_openai`, `llm_model_groq`, `llm_model_ollama`), vector RAG searches, or HTTP/app integrations directly onto the connected AI Agent runtime.
-- **Human-in-the-Loop Wait Capsules (`wait_stadium`)**: Support pause/approval workflows (`delay_wait`) before downstream dispatches.
-- **Control Flow & Sandbox (`action_tile`, `branch_tile`, `switch_tile`, `merge_tile`)**: Supports `if_condition` true/false routing, `switch_router`, `merge_branches` fan-in synchronization, and AST-safe `python_transform` sandbox execution.
+### Node Semantics, Governance & Execution
+- **D-Pill Triggers (`trigger_d`)**: `webhook_inbound` (requiring non-empty HMAC-SHA256 signature verification), `cron_schedule` (timezone-aware), `github_event`, `email_received`, `document_uploaded` (triggered on both standard and streaming document uploads), `manual_trigger`.
+- **AI Agent Hubs (`agent_wide`) & Sub-Pods (`sub_circle`)**: Edges targeting `model`, `memory`, or `tools` attach LLM providers (`llm_model_*`), bound Pinecone `rag_knowledge_search` (`user:{user_id}` namespace), or external tools directly onto the connected AI Agent runtime and log Brain telemetry.
+- **Human-in-the-Loop Checkpoints & Durable Runs (`workflow_executions`, `workflow_approvals`)**: Per-node `requires_approval`, `disabled`, `retry_count`, `timeout_seconds`, and `credential_ref` policies pause durable executions (`PAUSED_APPROVAL`) until approved or rejected via the Approvals Inbox, with cancellation and SSE `run_id` replay.
+- **Control Flow & Sandbox (`action_tile`, `branch_tile`, `switch_tile`, `merge_tile`)**: Supports `if_condition` true/false routing with ReDoS guards, `switch_router` (`case_N` / `default` handles), `merge_branches` fan-in synchronization, `python_transform` passing `$json` out-of-band without AST string interpolation, and SSRF-validated external HTTP requests with manual redirect validation.
 
 ---
 

@@ -4,6 +4,7 @@ src/services/workflow_compiler.py — Single-Prompt-to-DAG Workflow Compiler
 Converts a single natural-language prompt into an executable n8n-grade node/edge DAG
 aligned with TriVisionX's LangGraph agents, logic routers, and app integrations.
 """
+import asyncio
 import json
 import re
 from collections import deque
@@ -193,6 +194,18 @@ NODE_CATALOG: list[dict[str, Any]] = [
         "default_config": {"channel": "#ops-alerts", "title": "{{ $json.title }}", "message": "{{ $json.summary }}"},
     },
     {
+        "type": "composio_action",
+        "label": "Composio App Action",
+        "category": "integration",
+        "description": "Executes an OAuth-connected Composio action across 500+ apps (Gmail, Slack, Notion, GitHub, Jira).",
+        "default_config": {
+            "app": "gmail",
+            "action_slug": "GMAIL_FETCH_EMAILS",
+            "connected_account_id": "",
+            "arguments": {"query": "is:unread", "max_results": 10},
+        },
+    },
+    {
         "type": "teams_webhook",
         "label": "MS Teams Card",
         "category": "integration",
@@ -309,6 +322,11 @@ _NODE_RUNTIME_META: dict[str, dict[str, Any]] = {
         "available": True,
         "required_config": ["code"],
         "dispatch": "direct",
+    },
+    "composio_action": {
+        "available": True,
+        "required_config": ["app", "action_slug"],
+        "dispatch": "composio",
     },
 }
 
@@ -473,6 +491,18 @@ def _build_credential_requirements(nodes: list[WorkflowNode], user_integrations:
         elif ntype == "confluence_publish" and "confluence" not in seen:
             seen.add("confluence")
             reqs.append(CredentialRequirement(key="confluence", label="Confluence API", category="Integration", configured=bool((user_integrations.get("confluence") or {}).get("enabled"))))
+        elif ntype == "composio_action":
+            app_slug = str(n.config.get("app") or "").lower().strip()
+            comp_key = f"composio:{app_slug}"
+            if app_slug and comp_key not in seen:
+                seen.add(comp_key)
+                connected_map = user_integrations.get("composio_connected_apps") or {}
+                reqs.append(CredentialRequirement(
+                    key=comp_key,
+                    label=f"Composio {app_slug.title()} OAuth",
+                    category="Composio OAuth",
+                    configured=bool(connected_map.get(app_slug)),
+                ))
     return reqs
 
 
@@ -743,24 +773,30 @@ async def compile_prompt_to_workflow(
         "Use n8n expressions like {{ $node[\"n2\"].json.summary }} in downstream configs. Include 3 to 7 connected nodes."
     )
 
-    try:
-        from langchain_core.messages import HumanMessage, SystemMessage
-
-        from core.llm_factory import current_user_keys, get_llm
-
-        token = current_user_keys.set(user_keys or {})
+    if (active_providers and provider in active_providers) or (user_keys and provider in user_keys):
         try:
-            llm = get_llm(provider=provider or "google", model_name=model or "", temperature=0.15, streaming=False)
-            ai_msg = await llm.ainvoke([SystemMessage(content=system_prompt), HumanMessage(content=prompt)])
-            content = ai_msg.content if isinstance(ai_msg.content, str) else str(ai_msg.content)
-            parsed = _extract_json_block(content)
-            if parsed and isinstance(parsed.get("nodes"), list) and len(parsed["nodes"]) >= 2:
-                compiled_dict = parsed
-                notes_suffix = f" (LLM-synthesized via {provider or 'default'})"
-        finally:
-            current_user_keys.reset(token)
-    except Exception as exc:
-        logger.info(f"[WorkflowCompiler] Using deterministic fallback compiler ({exc})")
+            from langchain_core.messages import HumanMessage, SystemMessage
+
+            from core.llm_factory import current_user_keys, get_llm
+
+            token = current_user_keys.set(user_keys or {})
+            try:
+                llm = get_llm(provider=provider or "google", model_name=model or "", temperature=0.15, streaming=False)
+                ai_msg = await asyncio.wait_for(
+                    llm.ainvoke([SystemMessage(content=system_prompt), HumanMessage(content=prompt)]),
+                    timeout=10.0,
+                )
+                content = ai_msg.content if isinstance(ai_msg.content, str) else str(ai_msg.content)
+                parsed = _extract_json_block(content)
+                if parsed and isinstance(parsed.get("nodes"), list) and len(parsed["nodes"]) >= 2:
+                    compiled_dict = parsed
+                    notes_suffix = f" (LLM-synthesized via {provider or 'default'})"
+            finally:
+                current_user_keys.reset(token)
+        except Exception as exc:
+            logger.info(f"[WorkflowCompiler] Using deterministic fallback compiler ({exc})")
+            notes_suffix = " (Instant deterministic compiler)"
+    else:
         notes_suffix = " (Instant deterministic compiler)"
 
     if not compiled_dict:
@@ -851,3 +887,117 @@ async def compile_prompt_to_workflow(
         compiler_errors=compiler_errors,
         compiler_notes=str(compiled_dict.get("compiler_notes") or "Compiled workflow DAG") + notes_suffix,
     )
+
+
+def compile_structured_plan_to_dag(
+    *,
+    structured_plan: dict[str, Any],
+    prompt: str,
+    provider: str = "google",
+    user_integrations: dict[str, Any] | None = None,
+    active_providers: set[str] | None = None,
+) -> WorkflowCompileResponse:
+    """Converts a validated StructuredAutomationPlan (with Composio steps) into a React Flow DAG."""
+    user_integrations = user_integrations or {}
+    active_providers = active_providers or set()
+    trig = structured_plan.get("trigger") or {}
+    trigger_type = str(trig.get("type") or "manual")
+    cron_expr = str(trig.get("cron_expression") or "0 9 * * *")
+    tz = str(trig.get("timezone") or "UTC")
+    event_type = str(trig.get("event_type") or "document_uploaded")
+
+    trigger_node_map = {
+        "cron": ("cron_schedule", "Cron Schedule", {"cron_expression": cron_expr, "timezone": tz}),
+        "webhook": ("webhook_inbound", "Webhook Trigger", {"method": "POST", "auth_mode": "token"}),
+        "event": ("document_uploaded", "Document Uploaded", {"file_types": [".pdf", ".docx", ".md"]}),
+        "manual": ("manual_trigger", "Manual Trigger", {}),
+    }
+    trig_type, trig_label, trig_cfg = trigger_node_map.get(trigger_type, trigger_node_map["manual"])
+    if isinstance(trig.get("config"), dict) and trig["config"]:
+        trig_cfg = {**trig_cfg, **trig["config"]}
+
+    nodes: list[WorkflowNode] = [
+        WorkflowNode(
+            id="trigger_1",
+            type=trig_type,
+            label=trig_label,
+            category="trigger",
+            config=trig_cfg,
+            description=f"Triggers workflow ({trigger_type}).",
+        )
+    ]
+    edges: list[WorkflowEdge] = []
+    prev_id = "trigger_1"
+    wf_type = "research"
+
+    for idx, step in enumerate(structured_plan.get("steps") or [], 1):
+        nid = str(step.get("node_id") or f"step_{idx}")
+        kind = str(step.get("kind") or "composio_action")
+        raw_type = str(step.get("node_type") or ("composio_action" if kind == "composio_action" else "llm_structured_extract"))
+        if raw_type not in CATALOG_BY_TYPE:
+            raw_type = "composio_action" if kind == "composio_action" else "ai_agent_research"
+        meta = CATALOG_BY_TYPE[raw_type]
+        if raw_type == "ai_agent_coding":
+            wf_type = "coding"
+        elif raw_type == "ai_agent_analyst":
+            wf_type = "data_analysis"
+
+        inputs = dict(step.get("inputs") or {})
+        if raw_type == "composio_action":
+            cfg = {
+                "app": str(step.get("app") or "gmail").lower(),
+                "action_slug": str(step.get("action_slug") or "GMAIL_FETCH_EMAILS").upper(),
+                "connected_account_id": str(inputs.pop("connected_account_id", "") or ""),
+                "arguments": inputs,
+            }
+            if cfg["app"] in (user_integrations.get("composio_connected_accounts") or {}):
+                cfg["connected_account_id"] = str(user_integrations["composio_connected_accounts"][cfg["app"]])
+        else:
+            cfg = {
+                **(meta.get("default_config") or {}),
+                **inputs,
+                **({"provider": provider} if raw_type.startswith("ai_agent_") or raw_type == "llm_structured_extract" else {}),
+            }
+
+        nodes.append(
+            WorkflowNode(
+                id=nid,
+                type=raw_type,
+                label=str(step.get("label") or meta["label"])[:120],
+                category=meta["category"],
+                config=cfg,
+                requires_approval=bool(step.get("requires_approval", False)),
+                retry_count=2 if raw_type == "composio_action" else 0,
+                description=f"{step.get('app', 'system').title()}: {step.get('action_slug', raw_type)}",
+            )
+        )
+        edges.append(
+            WorkflowEdge(
+                id=f"e_{prev_id}_{nid}",
+                source=prev_id,
+                target=nid,
+            )
+        )
+        prev_id = nid
+
+    nodes = _layout_dag(nodes, edges)
+    req_creds = _build_credential_requirements(nodes, user_integrations, active_providers)
+    return WorkflowCompileResponse(
+        title=str(structured_plan.get("title") or "Composio Automation")[:140],
+        description=str(structured_plan.get("summary") or f"Generated from prompt: {prompt[:160]}"),
+        prompt_source=prompt,
+        trigger_type=trigger_type,
+        cron_expression=cron_expr,
+        timezone=tz,
+        event_type=event_type,
+        workflow_type=wf_type,
+        query_prompt=prompt,
+        model_provider=provider or "google",
+        nodes=nodes,
+        edges=edges,
+        variables={"source_prompt": prompt},
+        required_credentials=req_creds,
+        compiler_errors=[],
+        compiler_notes="Compiled from approved LangGraph + Composio plan.",
+    )
+

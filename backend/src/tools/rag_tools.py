@@ -43,7 +43,12 @@ async def search_knowledge_base(query: str, user_id: str = "", top_k: int = 6) -
     top_k = max(1, min(top_k, 20))
     from core.llm_factory import current_user_id
     bound_uid = current_user_id.get()
-    effective_user_id = bound_uid or user_id.strip()
+    requested_uid = (user_id or "").strip()
+    if bound_uid and requested_uid and requested_uid != bound_uid:
+        logger.warning(
+            "[search_knowledge_base] Ignoring caller-supplied user_id override in bound user context"
+        )
+    effective_user_id = bound_uid or requested_uid
     if not effective_user_id:
         return "Error: Authenticated user context is required to search the knowledge base."
 
@@ -118,7 +123,13 @@ async def query_user_workspace(
         Formatted string listing workspace items with their details.
     """
     from core.llm_factory import current_user_id
-    effective_user_id = current_user_id.get() or (user_id or "").strip()
+    bound_uid = current_user_id.get()
+    requested_uid = (user_id or "").strip()
+    if bound_uid and requested_uid and requested_uid != bound_uid:
+        logger.warning(
+            "[query_user_workspace] Ignoring caller-supplied user_id override in bound user context"
+        )
+    effective_user_id = bound_uid or requested_uid
     if not effective_user_id:
         return "Error: user_id is required to query workspace data."
 

@@ -30,7 +30,10 @@ def _get_workspace_root() -> Path:
     workspace = getattr(settings, "CODE_EXECUTION_WORKSPACE", "./workspace")
     base_root = Path(workspace).resolve()
     uid = re.sub(r"[^a-zA-Z0-9_-]", "", current_user_id.get() or "")
-    root = (base_root / uid).resolve() if uid else base_root
+    segment = uid if uid else "_default"
+    root = (base_root / segment).resolve()
+    if root != base_root and base_root not in root.parents:
+        raise ValueError("Resolved workspace escapes base directory")
     root.mkdir(parents=True, exist_ok=True)
     return root
 

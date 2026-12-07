@@ -8,6 +8,7 @@ export const TERMINAL_RUN_EVENTS = [
   "run_completed",
   "run_failed",
   "run_cancelled",
+  "run_paused_approval",
 ] as const;
 
 export type TerminalRunEvent = (typeof TERMINAL_RUN_EVENTS)[number];
@@ -51,7 +52,7 @@ export function normalizeNodeStatus(status?: string | null): NodeStatus {
 }
 
 export function runStateFromTerminal(event: string): RunState {
-  if (event === "run_completed") return "success";
+  if (event === "run_completed" || event === "run_paused_approval") return "success";
   if (event === "run_failed") return "error";
   return "idle";
 }

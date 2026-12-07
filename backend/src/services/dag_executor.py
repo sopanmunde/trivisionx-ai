@@ -14,16 +14,22 @@ from typing import Any
 import httpx
 
 from core.logger import get_logger
+from services.composio_service import is_destructive_composio_action
 from services.expression_resolver import evaluate_condition, resolve_value
 from services.workflow_events import (
+    APPROVAL_REQUIRED,
     NODE_COMPLETED,
     NODE_FAILED,
     NODE_SKIPPED,
     NODE_STARTED,
+    RUN_CANCELLED,
     RUN_COMPLETED,
     RUN_FAILED,
+    RUN_PAUSED_APPROVAL,
     RUN_STARTED,
+    STATUS_CANCELLED,
     STATUS_FAILED,
+    STATUS_PAUSED_APPROVAL,
     STATUS_SUCCESS,
 )
 from services.workflow_validation import validate_workflow_graph, validation_summary
@@ -31,8 +37,9 @@ from tools.web_tools import validate_public_url
 
 logger = get_logger(__name__)
 
-# In-memory SSE subscribers keyed by workflow_id
+# In-memory SSE subscribers keyed by workflow_id + replay ring buffer keyed by run/workflow id
 _WORKFLOW_EVENT_SUBSCRIBERS: dict[str, list[asyncio.Queue]] = {}
+_WORKFLOW_EVENT_BUFFERS: dict[str, deque[dict[str, Any]]] = {}
 
 
 def subscribe_workflow_events(workflow_id: str) -> asyncio.Queue:
@@ -51,16 +58,42 @@ def unsubscribe_workflow_events(workflow_id: str, q: asyncio.Queue) -> None:
         _WORKFLOW_EVENT_SUBSCRIBERS.pop(workflow_id, None)
 
 
-async def emit_workflow_event(workflow_id: str, event_type: str, payload: dict[str, Any]) -> None:
+async def emit_workflow_event(
+    workflow_id: str,
+    event_type: str,
+    payload: dict[str, Any],
+    *,
+    run_id: str | None = None,
+) -> None:
+    msg = {
+        "event": event_type,
+        "workflow_id": workflow_id,
+        **({"run_id": run_id} if run_id else {}),
+        "timestamp": datetime.now(UTC).isoformat(),
+        **payload,
+    }
+    buf_key = f"{workflow_id}:{run_id}" if run_id else workflow_id
+    buf = _WORKFLOW_EVENT_BUFFERS.setdefault(buf_key, deque(maxlen=200))
+    buf.append(msg)
+    if len(_WORKFLOW_EVENT_BUFFERS) > 250:
+        oldest_key = next(iter(_WORKFLOW_EVENT_BUFFERS))
+        _WORKFLOW_EVENT_BUFFERS.pop(oldest_key, None)
+
     subs = _WORKFLOW_EVENT_SUBSCRIBERS.get(workflow_id)
     if not subs:
         return
-    msg = {"event": event_type, "workflow_id": workflow_id, "timestamp": datetime.now(UTC).isoformat(), **payload}
     for q in list(subs):
         try:
             q.put_nowait(msg)
         except asyncio.QueueFull:
             pass
+
+
+def get_buffered_workflow_events(
+    workflow_id: str, run_id: str | None = None
+) -> list[dict[str, Any]]:
+    buf_key = f"{workflow_id}:{run_id}" if run_id else workflow_id
+    return list(_WORKFLOW_EVENT_BUFFERS.get(buf_key, ()))
 
 
 def _build_topological_order(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -132,12 +165,21 @@ async def _run_ai_agent_node(
     mode = mode_map.get(node_type, "research")
     provider = str(cfg.get("provider") or model_provider or "google")
     query = str(cfg.get("query") or cfg.get("instruction") or input_data.get("prompt") or fallback_prompt)
+    mem_ctx = str(cfg.get("memory_context") or "").strip()
+    attached_tools = cfg.get("attached_tools") or []
+    effective_query = query
+    if mem_ctx:
+        effective_query = f"{query}\n\n[Attached Memory Context]\n{mem_ctx[:2000]}"
+    if attached_tools:
+        tool_names = ", ".join(str(t) for t in attached_tools if t)
+        if tool_names:
+            effective_query = f"{effective_query}\n[Attached Tools: {tool_names}]"
 
     try:
         from agents.langgraph.graph import get_graph
         graph = get_graph(mode)
         initial_state = {
-            "query": query,
+            "query": effective_query,
             "conversation_id": None,
             "user_id": user_id,
             "filename": input_data.get("filename"),
@@ -146,12 +188,12 @@ async def _run_ai_agent_node(
             "workflow_type": mode,
             "selected_llm_provider": provider,
             "selected_llm_model": str(cfg.get("model") or ""),
-            "requires_context": False,
+            "requires_context": bool(mem_ctx),
             "is_voice": False,
             "history": [],
             "messages": [],
             "plan": [],
-            "retrieved_docs": [],
+            "retrieved_docs": ([{"content": mem_ctx[:1000]}] if mem_ctx else []),
             "citations": [],
             "summary": "",
             "final_output": "",
@@ -193,10 +235,47 @@ async def _execute_single_node(
     user_id: str | None,
     user_integrations: dict[str, Any],
     workflow: dict[str, Any],
+    *,
+    dry_run: bool = False,
 ) -> dict[str, Any]:
     ntype = str(node.get("type", ""))
     raw_cfg = node.get("config") or {}
-    cfg = resolve_value(raw_cfg, context)
+    if ntype == "python_transform":
+        raw_code = raw_cfg.get("code")
+        cfg = resolve_value({k: v for k, v in raw_cfg.items() if k != "code"}, context)
+        if raw_code is not None:
+            cfg["code"] = raw_code
+    else:
+        cfg = resolve_value(raw_cfg, context)
+
+    if dry_run and ntype in (
+        "slack_webhook",
+        "teams_webhook",
+        "notion_create_page",
+        "confluence_publish",
+        "jira_create_issue",
+        "gmail_send",
+        "http_request",
+        "composio_action",
+    ):
+        redacted_cfg = {
+            k: v
+            for k, v in cfg.items()
+            if k not in {"webhookUrl", "apiKey", "apiToken", "headers", "connected_account_id"}
+        }
+        action_name = (
+            f"{cfg.get('app') or 'composio'}:{cfg.get('action_slug') or ntype}"
+            if ntype == "composio_action"
+            else ntype
+        )
+        return {
+            "dispatched": False,
+            "dry_run": True,
+            "simulated": True,
+            "action": action_name,
+            "would_send": redacted_cfg,
+            "summary": f"[Dry Run] Simulated {action_name} without external side effects.",
+        }
 
     # 1. Triggers pass through initial trigger payload
     if ntype in ("cron_schedule", "webhook_inbound", "document_uploaded", "email_received", "github_event", "manual_trigger"):
@@ -239,10 +318,13 @@ async def _execute_single_node(
 
             from core.llm_factory import get_llm
             llm = get_llm(provider=provider, temperature=0.1, streaming=False)
-            resp = await llm.ainvoke([
-                SystemMessage(content="Return ONLY valid JSON with keys: priority (high|medium|low), category (string), summary (string), title (string)."),
-                HumanMessage(content=f"Instruction: {instruction}\n\nPayload:\n{text_blob}"),
-            ])
+            resp = await asyncio.wait_for(
+                llm.ainvoke([
+                    SystemMessage(content="Return ONLY valid JSON with keys: priority (high|medium|low), category (string), summary (string), title (string)."),
+                    HumanMessage(content=f"Instruction: {instruction}\n\nPayload:\n{text_blob}"),
+                ]),
+                timeout=12.0,
+            )
             raw_txt = resp.content if isinstance(resp.content, str) else str(resp.content)
             start, end = raw_txt.find("{"), raw_txt.rfind("}")
             if start != -1 and end > start:
@@ -265,16 +347,20 @@ async def _execute_single_node(
         top_k = int(cfg.get("top_k") or 5)
         try:
             from rag.retrieval.semantic_search import semantic_search
+            from rag.vectorstores.pinecone_store import user_namespace
+
+            ns = user_namespace(user_id) if user_id else None
             docs = await semantic_search(
                 query=q,
                 top_k=top_k,
                 filter={"user_id": user_id} if user_id else None,
-                namespace=f"user_{user_id}" if user_id else None,
+                namespace=ns,
             )
             matches = [{"content": d.page_content[:400], "metadata": d.metadata} for d in docs]
-            return {"query": q, "count": len(matches), "matches": matches, "summary": f"Found {len(matches)} memory chunks."}
+            return {"query": q, "count": len(matches), "matches": matches, "namespace": ns, "summary": f"Found {len(matches)} memory chunks."}
         except Exception as exc:
-            return {"query": q, "count": 0, "matches": [], "summary": f"RAG search unavailable: {str(exc)[:120]}"}
+            logger.warning(f"[DAGExecutor] RAG search failed: {exc}")
+            return {"query": q, "count": 0, "matches": [], "error": str(exc)[:120], "summary": f"RAG search unavailable: {str(exc)[:120]}"}
 
     # 5. Conditional Logic
     if ntype == "if_condition":
@@ -292,8 +378,19 @@ async def _execute_single_node(
     if ntype == "switch_router":
         field_val = str(cfg.get("field") or "")
         cases = cfg.get("cases") or []
-        matched = next((str(c) for c in cases if str(c).lower() == field_val.lower()), "default")
-        return {**input_data, "_branch": matched, "matched_case": matched}
+        matched_idx = next(
+            (idx for idx, c in enumerate(cases) if str(c).lower() == field_val.lower()),
+            None,
+        )
+        matched_val = str(cases[matched_idx]) if matched_idx is not None else "default"
+        branch_handle = f"case_{matched_idx}" if matched_idx is not None else "default"
+        return {
+            **input_data,
+            "_branch": branch_handle,
+            "_branch_node_type": "switch_router",
+            "matched_case": matched_val,
+            "matched_index": matched_idx,
+        }
 
     if ntype == "split_in_batches":
         items = input_data.get("items") or [input_data]
@@ -321,13 +418,26 @@ async def _execute_single_node(
         return {**input_data, "waited_seconds": seconds}
 
     if ntype == "python_transform":
-        code = str(cfg.get("code") or "print('ok')")
-        try:
-            from tools.code_tools import python_code_executor
-            res_txt = await python_code_executor.ainvoke({"code": code, "timeout": 15})
-            return {**input_data, "code_output": res_txt, "summary": str(res_txt)[:500]}
-        except Exception as exc:
-            return {**input_data, "code_error": str(exc)}
+        code = str(cfg.get("code") or "result = {'ok': True}")
+        timeout_sec = int(cfg.get("timeout") or node.get("timeout_seconds") or 10)
+        from tools.code_tools import run_python_transform
+
+        ok, transform_res = await run_python_transform(code, input_data, timeout=timeout_sec)
+        if not ok:
+            raise RuntimeError(str(transform_res.get("error") or "Python transform failed"))
+        result_val = transform_res.get("result")
+        stdout_val = transform_res.get("stdout", "")
+        summary_txt = (
+            json.dumps(result_val, default=str)[:500]
+            if result_val is not None
+            else (stdout_val[:500] or "Python transform completed.")
+        )
+        return {
+            **input_data,
+            "transform_result": result_val,
+            "code_output": stdout_val,
+            "summary": summary_txt,
+        }
 
     # 6. App Connectors & Delivery Integrations
     if ntype == "slack_webhook":
@@ -339,7 +449,9 @@ async def _execute_single_node(
         if not url:
             return {"dispatched": False, "skipped": True, "reason": "Slack webhook URL not configured", "preview_message": msg}
         res = await send_slack_webhook(url, title, msg, channel_name=str(cfg.get("channel") or "#automation-alerts"))
-        return {"dispatched": bool(res.get("success")), **res}
+        if not res.get("success"):
+            raise RuntimeError(str(res.get("error") or "Slack webhook delivery failed"))
+        return {"dispatched": True, **res}
 
     if ntype == "teams_webhook":
         from services.third_party_integrations import send_teams_webhook
@@ -350,7 +462,9 @@ async def _execute_single_node(
         if not url:
             return {"dispatched": False, "skipped": True, "reason": "Teams webhook URL not configured"}
         res = await send_teams_webhook(url, title, msg)
-        return {"dispatched": bool(res.get("success")), **res}
+        if not res.get("success"):
+            raise RuntimeError(str(res.get("error") or "Teams webhook delivery failed"))
+        return {"dispatched": True, **res}
 
     if ntype == "notion_create_page":
         from services.third_party_integrations import publish_to_notion
@@ -365,7 +479,9 @@ async def _execute_single_node(
             query=str(cfg.get("title") or workflow.get("title") or "Workflow Output"),
             report_text=str(cfg.get("content") or input_data.get("summary") or ""),
         )
-        return {"dispatched": bool(res.get("success")), **res}
+        if not res.get("success"):
+            raise RuntimeError(str(res.get("error") or "Notion publish failed"))
+        return {"dispatched": True, **res}
 
     if ntype == "confluence_publish":
         from services.third_party_integrations import publish_to_confluence
@@ -380,7 +496,9 @@ async def _execute_single_node(
             query=str(cfg.get("title") or workflow.get("title") or "Workflow Output"),
             report_text=str(cfg.get("content") or input_data.get("summary") or ""),
         )
-        return {"dispatched": bool(res.get("success")), **res}
+        if not res.get("success"):
+            raise RuntimeError(str(res.get("error") or "Confluence publish failed"))
+        return {"dispatched": True, **res}
 
     if ntype == "jira_create_issue":
         from services.third_party_integrations import create_jira_issue
@@ -396,7 +514,9 @@ async def _execute_single_node(
             description=str(cfg.get("description") or input_data.get("summary") or ""),
             issue_type=str(cfg.get("issue_type") or jira.get("defaultIssueType") or "Task"),
         )
-        return {"dispatched": bool(res.get("success")), **res}
+        if not res.get("success"):
+            raise RuntimeError(str(res.get("error") or "Jira issue creation failed"))
+        return {"dispatched": True, **res}
 
     if ntype == "gmail_send":
         from services.email_service import send_real_email
@@ -406,7 +526,9 @@ async def _execute_single_node(
         if not to_addr:
             return {"dispatched": False, "skipped": True, "reason": "Recipient email 'to' is empty"}
         ok = await send_real_email(to_addr, subj, body)
-        return {"dispatched": ok, "to": to_addr, "subject": subj}
+        if not ok:
+            raise RuntimeError("Email delivery failed")
+        return {"dispatched": True, "to": to_addr, "subject": subj}
 
     if ntype == "task_create" and user_id:
         from database.mongodb.repositories.task_repository import create_task
@@ -442,16 +564,54 @@ async def _execute_single_node(
         url = str(cfg.get("url") or "").strip()
         ok, reason = await validate_public_url(url)
         if not ok:
-            raise ValueError(f"SSRF check blocked HTTP request URL '{url}': {reason}")
+            raise ValueError(f"SSRF check blocked HTTP request URL: {reason}")
         method = str(cfg.get("method") or "POST").upper()
         body_payload = cfg.get("body") if isinstance(cfg.get("body"), dict) else {"data": cfg.get("body")}
-        async with httpx.AsyncClient(timeout=12.0) as client:
-            res = await client.request(method, url, json=body_payload if method != "GET" else None)
+        timeout_sec = float(cfg.get("timeout") or node.get("timeout_seconds") or 12.0)
+        headers = cfg.get("headers") if isinstance(cfg.get("headers"), dict) else None
+        async with httpx.AsyncClient(timeout=timeout_sec, follow_redirects=False) as client:
+            res = await client.request(
+                method,
+                url,
+                headers=headers,
+                json=body_payload if method not in ("GET", "HEAD") else None,
+            )
             try:
                 parsed_body = res.json()
             except Exception:
                 parsed_body = res.text[:800]
+            if not res.is_success and not cfg.get("ignore_http_errors"):
+                raise RuntimeError(f"HTTP request failed with status {res.status_code}")
             return {"status_code": res.status_code, "ok": res.is_success, "response": parsed_body}
+
+    if ntype == "composio_action":
+        from services.composio_service import execute_composio_action
+
+        if not user_id:
+            raise PermissionError("Authenticated user_id is required to execute Composio actions.")
+        app_slug = str(cfg.get("app") or "").lower().strip()
+        action_slug = str(cfg.get("action_slug") or "").upper().strip()
+        raw_args = cfg.get("arguments")
+        if isinstance(raw_args, str):
+            try:
+                parsed_args = json.loads(raw_args)
+                raw_args = parsed_args if isinstance(parsed_args, dict) else {"input": raw_args}
+            except Exception:
+                raw_args = {"input": raw_args}
+        elif not isinstance(raw_args, dict):
+            raw_args = {
+                k: v
+                for k, v in cfg.items()
+                if k not in {"app", "action_slug", "connected_account_id"}
+            }
+        return await execute_composio_action(
+            user_id=user_id,
+            app_slug=app_slug,
+            action_slug=action_slug,
+            arguments=raw_args,
+            connected_account_id=str(cfg.get("connected_account_id") or "").strip() or None,
+            dry_run=False,
+        )
 
     return {**input_data, "summary": input_data.get("summary") or f"Executed {ntype}"}
 
@@ -460,6 +620,11 @@ async def run_dag_workflow(
     workflow: dict[str, Any],
     trigger_source: str = "manual",
     payload: dict[str, Any] | None = None,
+    *,
+    dry_run: bool = False,
+    execution_id: str | None = None,
+    resume_checkpoint: dict[str, Any] | None = None,
+    approved_node_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     """
     Executes a DAG workflow definition (nodes + edges) with topological ordering,
@@ -556,25 +721,80 @@ async def run_dag_workflow(
         **(payload or {}),
     }
 
-    node_outputs: dict[str, dict[str, Any]] = {}
-    node_snapshots: list[dict[str, Any]] = []
-    executed_steps: list[dict[str, Any]] = []
-    active_branches: dict[str, str] = {}
-    skipped_nodes: set[str] = set()
+    ckpt = resume_checkpoint or {}
+    node_outputs: dict[str, dict[str, Any]] = dict(ckpt.get("node_outputs") or {})
+    node_snapshots: list[dict[str, Any]] = list(ckpt.get("node_snapshots") or [])
+    executed_steps: list[dict[str, Any]] = list(ckpt.get("execution_steps") or [])
+    active_branches: dict[str, str] = dict(ckpt.get("active_branches") or {})
+    skipped_nodes: set[str] = set(ckpt.get("skipped_nodes") or [])
+    completed_node_ids: set[str] = set(ckpt.get("completed_node_ids") or [])
+    approved_set: set[str] = set(approved_node_ids or ())
     overall_status = STATUS_SUCCESS
-    last_summary = ""
+    last_summary = str(ckpt.get("last_summary") or "")
     run_error: str | None = None
+    pending_approval: dict[str, Any] | None = None
+
+    if execution_id:
+        try:
+            from database.mongodb.repositories.workflow_execution_repository import (
+                update_execution_record,
+            )
+            await update_execution_record(
+                execution_id,
+                {"status": "RUNNING", "dry_run": dry_run},
+            )
+        except Exception:
+            pass
 
     await emit_workflow_event(
         wf_id,
         RUN_STARTED,
-        {"trigger_source": trigger_source, "node_count": len(ordered_nodes)},
+        {
+            "trigger_source": trigger_source,
+            "node_count": len(ordered_nodes),
+            "dry_run": dry_run,
+            "resumed": bool(resume_checkpoint),
+        },
+        run_id=execution_id,
     )
 
     try:
         for node in ordered_nodes:
             nid = node["id"]
+            if nid in completed_node_ids:
+                continue
+
+            if execution_id:
+                try:
+                    from database.mongodb.repositories.workflow_execution_repository import (
+                        get_execution_record,
+                    )
+                    exec_doc = await get_execution_record(execution_id)
+                    if exec_doc and exec_doc.get("cancel_requested"):
+                        overall_status = STATUS_CANCELLED
+                        run_error = "Execution cancelled by user"
+                        break
+                except Exception:
+                    pass
+
             if node.get("type") == "sticky_note":
+                completed_node_ids.add(nid)
+                continue
+            if node.get("disabled"):
+                skipped_nodes.add(nid)
+                completed_node_ids.add(nid)
+                snap = {
+                    "node_id": nid,
+                    "label": node.get("label", nid),
+                    "type": node.get("type"),
+                    "category": node.get("category"),
+                    "status": "skipped",
+                    "duration_ms": 0,
+                    "input_json": {},
+                    "output_json": {"skipped": True, "reason": "Node disabled"},
+                }
+                node_snapshots.append(snap)
+                await emit_workflow_event(wf_id, NODE_SKIPPED, snap, run_id=execution_id)
                 continue
             inc = incoming_edges.get(nid, [])
 
@@ -583,20 +803,46 @@ async def run_dag_workflow(
             sub_inc = [e for e in inc if str(e.get("target_handle") or "default") in ("model", "memory", "tools")]
 
             effective_node = node
+            attached_memories: list[str] = []
+            attached_tools: list[str] = []
             for sub_edge in sub_inc:
                 src = sub_edge.get("source")
                 th = str(sub_edge.get("target_handle") or "")
-                if src and src in node_outputs and th == "model":
-                    sub_json = node_outputs[src].get("json", {})
-                    if isinstance(sub_json, dict) and sub_json.get("provider"):
-                        effective_node = {
-                            **node,
-                            "config": {
-                                **(node.get("config") or {}),
-                                "provider": sub_json["provider"],
-                                "model": sub_json.get("model") or (node.get("config") or {}).get("model", ""),
-                            },
-                        }
+                if not src or src not in node_outputs:
+                    continue
+                sub_json = node_outputs[src].get("json", {})
+                if not isinstance(sub_json, dict):
+                    continue
+                if th == "model" and sub_json.get("provider"):
+                    effective_node = {
+                        **effective_node,
+                        "config": {
+                            **(effective_node.get("config") or {}),
+                            "provider": sub_json["provider"],
+                            "model": sub_json.get("model") or (effective_node.get("config") or {}).get("model", ""),
+                        },
+                    }
+                elif th == "memory":
+                    mem_summary = str(sub_json.get("summary") or "")
+                    matches = sub_json.get("matches") or []
+                    if matches:
+                        chunk_txt = "\n".join(str(m.get("content") or "") for m in matches if isinstance(m, dict))
+                        if chunk_txt:
+                            attached_memories.append(chunk_txt)
+                    elif mem_summary:
+                        attached_memories.append(mem_summary)
+                elif th == "tools":
+                    attached_tools.append(str(sub_json.get("summary") or sub_json.get("title") or src))
+
+            if attached_memories or attached_tools:
+                effective_node = {
+                    **effective_node,
+                    "config": {
+                        **(effective_node.get("config") or {}),
+                        **({"memory_context": "\n\n".join(attached_memories)} if attached_memories else {}),
+                        **({"attached_tools": attached_tools} if attached_tools else {}),
+                    },
+                }
 
             # Check branch activation: if node has primary incoming edges, at least one must be active & unskipped
             if primary_inc:
@@ -607,14 +853,21 @@ async def run_dag_workflow(
                     if not src or src in skipped_nodes or src not in node_outputs:
                         continue
                     src_handle = str(edge.get("source_handle") or "default")
+                    src_out = node_outputs[src].get("json", {})
                     src_branch = active_branches.get(src)
-                    if src_branch is not None and src_handle != "default" and src_handle != src_branch:
-                        continue
+                    if src_branch is not None:
+                        is_switch = isinstance(src_out, dict) and src_out.get("_branch_node_type") == "switch_router"
+                        if is_switch:
+                            if src_handle != src_branch and src_handle not in ("out", "top_out"):
+                                continue
+                        elif src_handle != "default" and src_handle != src_branch:
+                            continue
                     any_active_path = True
                     upstream_payloads.append(node_outputs[src]["json"])
 
                 if not any_active_path:
                     skipped_nodes.add(nid)
+                    completed_node_ids.add(nid)
                     snap = {
                         "node_id": nid,
                         "label": node.get("label", nid),
@@ -626,7 +879,7 @@ async def run_dag_workflow(
                         "output_json": {"skipped": True, "reason": "Inactive branch"},
                     }
                     node_snapshots.append(snap)
-                    await emit_workflow_event(wf_id, NODE_SKIPPED, snap)
+                    await emit_workflow_event(wf_id, NODE_SKIPPED, snap, run_id=execution_id)
                     continue
                 node_input = upstream_payloads[-1] if len(upstream_payloads) == 1 else {
                     k: v for p in upstream_payloads for k, v in p.items()
@@ -634,10 +887,91 @@ async def run_dag_workflow(
             else:
                 node_input = trigger_payload
 
+            approval_policy = workflow.get("approval_policy")
+            require_sensitive = (
+                approval_policy.get("require_before_sensitive_actions", True)
+                if isinstance(approval_policy, dict)
+                else True
+            )
+            is_destructive_composio = (
+                node.get("type") == "composio_action"
+                and require_sensitive
+                and is_destructive_composio_action(str((node.get("config") or {}).get("action_slug") or ""))
+            )
+            if (
+                not dry_run
+                and (bool(node.get("requires_approval")) or is_destructive_composio)
+                and nid not in approved_set
+            ):
+                node_cfg = node.get("config") or {}
+                action_label = (
+                    str(node_cfg.get("action_slug") or "composio_action")
+                    if node.get("type") == "composio_action"
+                    else str(node.get("type") or "sensitive_action")
+                )
+                approval_payload = {
+                    "workflow_id": wf_id,
+                    "execution_id": execution_id or wf_id,
+                    "user_id": user_id or "",
+                    "node_id": nid,
+                    "node_label": node.get("label", nid),
+                    "action": action_label,
+                    "params_summary": {
+                        k: v
+                        for k, v in node_cfg.items()
+                        if k not in {"webhookUrl", "apiKey", "apiToken", "connected_account_id"}
+                    },
+                    "audit_ref": workflow.get("current_doc_id") or "",
+                }
+                try:
+                    from database.mongodb.repositories.workflow_execution_repository import (
+                        create_approval_record,
+                        update_execution_record,
+                    )
+                    created_appr = await create_approval_record(approval_payload)
+                    pending_approval = created_appr or {**approval_payload, "status": "pending"}
+                    if execution_id:
+                        await update_execution_record(
+                            execution_id,
+                            {
+                                "status": "PAUSED_APPROVAL",
+                                "checkpoint": {
+                                    "paused_node_id": nid,
+                                    "node_outputs": node_outputs,
+                                    "node_snapshots": node_snapshots,
+                                    "executed_steps": executed_steps,
+                                    "active_branches": active_branches,
+                                    "skipped_nodes": list(skipped_nodes),
+                                    "completed_node_ids": list(completed_node_ids),
+                                    "last_summary": last_summary,
+                                },
+                                "completed_node_ids": list(completed_node_ids),
+                                "node_snapshots": node_snapshots,
+                                "execution_steps": executed_steps,
+                            },
+                        )
+                except Exception as appr_err:
+                    logger.warning(f"[DAGExecutor] Approval record persistence skipped ({appr_err})")
+                    pending_approval = {**approval_payload, "status": "pending"}
+
+                overall_status = STATUS_PAUSED_APPROVAL
+                await emit_workflow_event(
+                    wf_id,
+                    APPROVAL_REQUIRED,
+                    {
+                        "node_id": nid,
+                        "label": node.get("label", nid),
+                        "approval": pending_approval,
+                    },
+                    run_id=execution_id,
+                )
+                break
+
             await emit_workflow_event(
                 wf_id,
                 NODE_STARTED,
                 {"node_id": nid, "label": node.get("label", nid)},
+                run_id=execution_id,
             )
 
             context = {
@@ -647,19 +981,24 @@ async def run_dag_workflow(
             }
 
             retries = max(0, min(3, int(effective_node.get("retry_count") or 0)))
+            timeout_sec = max(1, min(300, int(effective_node.get("timeout_seconds") or 60)))
             node_start = time.time()
             out_json: dict[str, Any] | None = None
             node_err: str | None = None
 
             for attempt in range(retries + 1):
                 try:
-                    out_json = await _execute_single_node(
-                        node=effective_node,
-                        input_data=node_input,
-                        context=context,
-                        user_id=user_id,
-                        user_integrations=user_integrations,
-                        workflow=workflow,
+                    out_json = await asyncio.wait_for(
+                        _execute_single_node(
+                            node=effective_node,
+                            input_data=node_input,
+                            context=context,
+                            user_id=user_id,
+                            user_integrations=user_integrations,
+                            workflow=workflow,
+                            dry_run=dry_run,
+                        ),
+                        timeout=float(timeout_sec),
                     )
                     node_err = None
                     break
@@ -669,6 +1008,25 @@ async def run_dag_workflow(
                         await asyncio.sleep(0.5 * (2 ** attempt))
 
             n_dur = int((time.time() - node_start) * 1000)
+
+            if execution_id:
+                try:
+                    from database.mongodb.repositories.workflow_execution_repository import (
+                        record_node_execution,
+                    )
+                    await record_node_execution({
+                        "execution_id": execution_id,
+                        "workflow_id": wf_id,
+                        "user_id": user_id or "",
+                        "node_id": nid,
+                        "node_type": node.get("type"),
+                        "status": "failed" if node_err else "success",
+                        "duration_ms": n_dur,
+                        "retry_count": retries,
+                        "error": node_err,
+                    })
+                except Exception:
+                    pass
 
             if node_err is not None:
                 snap = {
@@ -684,12 +1042,13 @@ async def run_dag_workflow(
                 }
                 node_snapshots.append(snap)
                 executed_steps.append({"node": node.get("label", nid), "status": "failed", "output": node_err[:200]})
-                await emit_workflow_event(wf_id, NODE_FAILED, snap)
+                await emit_workflow_event(wf_id, NODE_FAILED, snap, run_id=execution_id)
                 if not node.get("continue_on_fail"):
                     overall_status = STATUS_FAILED
                     run_error = node_err
                     break
                 skipped_nodes.add(nid)
+                completed_node_ids.add(nid)
                 continue
 
             out_json = out_json or {}
@@ -697,15 +1056,40 @@ async def run_dag_workflow(
                 active_branches[nid] = str(out_json["_branch"])
 
             node_outputs[nid] = {"json": out_json}
+            completed_node_ids.add(nid)
             if out_json.get("summary"):
                 last_summary = str(out_json["summary"])
+
+            # Brain telemetry recording for AI nodes
+            if user_id and (
+                str(node.get("type") or "").startswith("ai_agent_")
+                or node.get("type") == "llm_structured_extract"
+            ):
+                try:
+                    from database.mongodb.repositories.brain_repository import (
+                        log_telemetry_event_db,
+                    )
+                    await log_telemetry_event_db(
+                        user_id,
+                        {
+                            "provider": str((effective_node.get("config") or {}).get("provider") or workflow.get("model_provider") or "google"),
+                            "model": str((effective_node.get("config") or {}).get("model") or "workflow-agent"),
+                            "latency": n_dur,
+                            "status": 200,
+                            "tokensIn": max(0, len(json.dumps(node_input, default=str)) // 4),
+                            "tokensOut": max(0, len(json.dumps(out_json, default=str)) // 4),
+                        },
+                    )
+                except Exception:
+                    pass
 
             snap = {
                 "node_id": nid,
                 "label": node.get("label", nid),
                 "type": node.get("type"),
                 "category": node.get("category"),
-                "status": "success",
+                "status": "simulated" if out_json.get("simulated") else "success",
+                "simulated": bool(out_json.get("simulated")),
                 "duration_ms": n_dur,
                 "input_json": node_input,
                 "output_json": out_json,
@@ -713,11 +1097,11 @@ async def run_dag_workflow(
             node_snapshots.append(snap)
             executed_steps.append({
                 "node": node.get("label", nid),
-                "status": "completed",
+                "status": "simulated" if out_json.get("simulated") else "completed",
                 "duration_ms": n_dur,
                 "output": str(out_json.get("summary") or json.dumps(out_json, default=str))[:200],
             })
-            await emit_workflow_event(wf_id, NODE_COMPLETED, snap)
+            await emit_workflow_event(wf_id, NODE_COMPLETED, snap, run_id=execution_id)
     finally:
         current_user_keys.reset(keys_tok)
         current_user_id.reset(uid_tok)
@@ -725,19 +1109,61 @@ async def run_dag_workflow(
     total_ms = int((time.time() - start_ts) * 1000)
     log_payload = {
         "workflow_id": wf_id,
+        "execution_id": execution_id,
         "user_id": user_id,
         "workflow_title": workflow.get("title"),
         "trigger_source": trigger_source,
+        "dry_run": dry_run,
         "query_prompt": workflow.get("query_prompt") or workflow.get("prompt_source") or "",
         "status": overall_status,
-        "output_summary": (last_summary[:500] if last_summary else ("Execution completed." if overall_status == STATUS_SUCCESS else (run_error or "Failed"))),
+        "approval_required": pending_approval,
+        "output_summary": (
+            f"Paused awaiting operator approval at '{pending_approval.get('node_label')}'."
+            if overall_status == STATUS_PAUSED_APPROVAL and pending_approval
+            else (last_summary[:500] if last_summary else ("Execution completed." if overall_status == STATUS_SUCCESS else (run_error or "Failed")))
+        ),
         "error": run_error,
         "execution_steps": executed_steps,
         "node_snapshots": node_snapshots,
         "duration_ms": total_ms,
         "executed_at": datetime.now(UTC).isoformat(),
     }
-    terminal_event = RUN_COMPLETED if overall_status == STATUS_SUCCESS else RUN_FAILED
+
+    if execution_id and overall_status != STATUS_PAUSED_APPROVAL:
+        try:
+            from database.mongodb.repositories.workflow_execution_repository import (
+                update_execution_record,
+            )
+            exec_status = (
+                "CANCELLED"
+                if overall_status == STATUS_CANCELLED
+                else ("COMPLETED" if overall_status == STATUS_SUCCESS else "FAILED")
+            )
+            await update_execution_record(
+                execution_id,
+                {
+                    "status": exec_status,
+                    "completed_node_ids": list(completed_node_ids),
+                    "node_snapshots": node_snapshots,
+                    "execution_steps": executed_steps,
+                    "output_summary": log_payload["output_summary"],
+                    "error": run_error,
+                    "duration_ms": total_ms,
+                    "completed_at": datetime.now(UTC),
+                },
+            )
+        except Exception:
+            pass
+
+    terminal_event = (
+        RUN_PAUSED_APPROVAL
+        if overall_status == STATUS_PAUSED_APPROVAL
+        else (
+            RUN_CANCELLED
+            if overall_status == STATUS_CANCELLED
+            else (RUN_COMPLETED if overall_status == STATUS_SUCCESS else RUN_FAILED)
+        )
+    )
     await emit_workflow_event(
         wf_id,
         terminal_event,
@@ -745,7 +1171,27 @@ async def run_dag_workflow(
             "status": overall_status,
             "duration_ms": total_ms,
             "error": run_error,
+            "approval_required": pending_approval,
             "node_snapshots": node_snapshots,
         },
+        run_id=execution_id,
     )
+    if user_id:
+        try:
+            from database.mongodb.repositories.audit_log_repository import (
+                insert_audit_log,
+            )
+            await insert_audit_log({
+                "user_id": user_id,
+                "mode": "workflow_execution",
+                "workflow_id": wf_id,
+                "execution_id": execution_id,
+                "query": str(workflow.get("title") or wf_id),
+                "trigger_source": trigger_source,
+                "dry_run": dry_run,
+                "status": overall_status,
+                "duration_ms": total_ms,
+            })
+        except Exception:
+            pass
     return log_payload

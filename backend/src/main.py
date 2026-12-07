@@ -89,13 +89,13 @@ async def drain_inflight_requests(timeout: float):
     logger.info("In-flight requests successfully drained.")
 
 
-from api.conversations import router as conversations_router
 from api.routes.audio_routes import router as audio_router
 from api.routes.audit_routes import router as audit_router
 from api.routes.auth_routes import router as auth_router
 from api.routes.brain_routes import router as brain_router
 from api.routes.chat_routes import router as chat_router
 from api.routes.contact_routes import router as contact_router
+from api.routes.conversations_routes import router as conversations_router
 from api.routes.email_routes import router as email_router
 from api.routes.event_routes import router as event_router
 from api.routes.github_auth import router as github_auth_router
@@ -268,7 +268,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CompressionMiddleware,
         minimum_size=1000,
-        exclude_paths=["/api/chat/", "/api/documents/upload/stream"],
+        exclude_paths=["/api/chat/", "/api/documents/upload/stream", "/api/workflows/"],
     )
     app.add_middleware(GracefulShutdownMiddleware)
     app.add_middleware(

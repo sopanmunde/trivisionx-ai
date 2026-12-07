@@ -8,6 +8,7 @@ import {
   Globe,
   ListTree,
   Mail,
+  Plug,
   Repeat,
   StickyNote,
   Webhook,
@@ -19,11 +20,22 @@ import {
  */
 export function StudioNodeBrandIcon({
   nodeType,
+  app,
   className = "size-7",
 }: {
   nodeType: string;
+  app?: string;
   className?: string;
 }) {
+  if (nodeType === "composio_action") {
+    const cleanApp = (app || "").toLowerCase();
+    if (cleanApp === "slack") return <StudioNodeBrandIcon nodeType="slack_webhook" className={className} />;
+    if (cleanApp === "notion") return <StudioNodeBrandIcon nodeType="notion_create_page" className={className} />;
+    if (cleanApp === "github") return <StudioNodeBrandIcon nodeType="github_event" className={className} />;
+    if (cleanApp === "jira") return <StudioNodeBrandIcon nodeType="jira_create_issue" className={className} />;
+    if (cleanApp === "gmail") return <Mail className={`${className} text-rose-500`} />;
+    return <Plug className={`${className} text-emerald-500`} />;
+  }
   // 1. Minimalist n8n-style AI Agent Robot Head
   if (nodeType.startsWith("ai_agent_")) {
     return (

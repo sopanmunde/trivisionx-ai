@@ -21,7 +21,7 @@ description: Use when working in frontend/app (App Router) and frontend/componen
 
 ## Styling & assets
 - Tailwind v4 with design tokens in `frontend/app/globals.css`; use `cn()` from `frontend/lib/utils.ts`.
-- Fonts are defined in `frontend/lib/fonts.ts` (Inter + JetBrains Mono).
+- Fonts are defined in `frontend/app/layout.tsx` (Geist + Geist Mono).
 
 ## Verify
 ```powershell

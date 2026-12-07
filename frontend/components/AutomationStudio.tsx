@@ -12,22 +12,31 @@ import {
 } from "@xyflow/react";
 import {
   Activity,
+  ArrowLeft,
   Bot,
   Copy,
+  Download,
+  FileText,
   FlaskConical,
+  History,
   KeyRound,
   Layers,
+  LayoutGrid,
   Loader2,
   PanelLeft,
   Play,
+  Plug,
   Plus,
   RefreshCw,
   Save,
   Search,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  Upload,
+  Wand2,
   Webhook,
   X,
 } from "lucide-react";
@@ -58,9 +67,16 @@ import {
   runStateFromTerminal,
 } from "@/lib/workflow-events";
 import { streamWorkflowEvents } from "@/lib/workflow-stream";
+import { AiWorkflowWizard } from "./studio/AiWorkflowWizard";
+import { ApprovalsInbox } from "./studio/ApprovalsInbox";
+import { ComposioConnectionsDialog } from "./studio/ComposioConnectionsDialog";
+import { DocumentationEditor } from "./studio/DocumentationEditor";
+import { ExecutionMonitorView } from "./studio/ExecutionMonitorView";
+import { ModeSelectionView } from "./studio/ModeSelectionView";
 import { NodeCatalogPanel } from "./studio/NodeCatalogPanel";
 import { StudioNodeBrandIcon } from "./studio/node-icons";
 import { NodeInspector } from "./studio/NodeInspector";
+import { StudioCopilotPanel } from "./studio/StudioCopilotPanel";
 import { StudioMotionTabs } from "./studio/studio-section";
 import {
   DEFAULT_BLUEPRINTS,
@@ -68,15 +84,28 @@ import {
   resolveNodeVisualSpec,
 } from "./studio/node-meta";
 import type { PacketEdgeData } from "./studio/PacketEdge";
+import {
+  aiApproveDoc,
+  aiGetDoc,
+  aiUpdateDoc,
+  fetchComposioStatus,
+  fetchWorkflowApprovals,
+  fetchWorkflowVersions,
+  restoreWorkflowVersion,
+} from "@/lib/workflow-studio-api";
 import type {
   Blueprint,
   CatalogNode,
   CatalogResponse,
+  CopilotSuggestion,
+  CreationMode,
   CredentialRequirement,
+  GeneratedWorkflowFromDoc,
   NodeSnapshot,
   NodeStatus,
   RunState,
   StudioNodeData,
+  WorkflowDocPlan,
   WorkflowDraft,
   WorkflowEdgeSpec,
   WorkflowLog,
@@ -84,6 +113,7 @@ import type {
   WorkflowStreamEvent,
   WorkflowValidationIssue,
   WorkflowValidationResponse,
+  WorkflowVersionRecord,
 } from "./studio/types";
 import { WorkflowCanvas } from "./studio/WorkflowCanvas";
 
@@ -102,6 +132,8 @@ type StoredWorkflow = {
   workflow_type?: string;
   query_prompt?: string;
   model_provider?: string;
+  creation_mode?: CreationMode;
+  current_doc_id?: string | null;
   is_active?: boolean;
   webhook_token?: string;
   nodes?: WorkflowNodeSpec[];
@@ -137,6 +169,10 @@ function toFlowNodes(specs: WorkflowNodeSpec[]): StudioFlowNode[] {
       status: "idle",
       retryCount: spec.retry_count ?? 0,
       continueOnFail: spec.continue_on_fail ?? false,
+      disabled: spec.disabled ?? false,
+      credentialRef: spec.credential_ref ?? null,
+      requiresApproval: spec.requires_approval ?? false,
+      timeoutSeconds: spec.timeout_seconds ?? 60,
     },
   }));
 }
@@ -171,6 +207,10 @@ function toNodeSpecs(nodes: StudioFlowNode[]): WorkflowNodeSpec[] {
     description: node.data.description,
     retry_count: node.data.retryCount ?? 0,
     continue_on_fail: node.data.continueOnFail ?? false,
+    disabled: node.data.disabled ?? false,
+    credential_ref: node.data.credentialRef ?? null,
+    requires_approval: node.data.requiresApproval ?? false,
+    timeout_seconds: node.data.timeoutSeconds ?? 60,
   }));
 }
 
@@ -281,13 +321,41 @@ function autoLayoutGraph(
 
 export function AutomationStudio({
   initialPrompt = "",
+  initialMode = "manual",
   onPromptConsumed,
   className,
 }: {
   initialPrompt?: string;
+  initialMode?: "select" | "ai" | "manual";
   onPromptConsumed?: () => void;
   className?: string;
 }) {
+  const [studioMode, setStudioMode] = useState<
+    "select" | "ai" | "manual" | "docs" | "monitor" | "approvals"
+  >(
+    initialPrompt && initialPrompt.trim() ? "manual" : initialMode
+  );
+  const [pendingApprovalsCount, setPendingApprovalsCount] = useState(0);
+  const [creationMode, setCreationMode] = useState<CreationMode>("manual");
+  const [currentDocId, setCurrentDocId] = useState<string | null>(null);
+  const [linkedDoc, setLinkedDoc] = useState<WorkflowDocPlan | null>(null);
+  const [isSavingLinkedDoc, setIsSavingLinkedDoc] = useState(false);
+  const [isApprovingLinkedDoc, setIsApprovingLinkedDoc] = useState(false);
+
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+  const [versionDialogOpen, setVersionDialogOpen] = useState(false);
+  const [versions, setVersions] = useState<WorkflowVersionRecord[]>([]);
+  const [isLoadingVersions, setIsLoadingVersions] = useState(false);
+  const [canvasSearch, setCanvasSearch] = useState("");
+  const clipboardNodeRef = useRef<StudioFlowNode | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const [undoStack, setUndoStack] = useState<
+    Array<{ nodes: StudioFlowNode[]; edges: StudioFlowEdge[] }>
+  >([]);
+  const [redoStack, setRedoStack] = useState<
+    Array<{ nodes: StudioFlowNode[]; edges: StudioFlowEdge[] }>
+  >([]);
+
   const [nodes, setNodes, onNodesChange] = useNodesState<StudioFlowNode>(
     toFlowNodes(DEFAULT_BLUEPRINTS[0].nodes)
   );
@@ -342,6 +410,8 @@ export function AutomationStudio({
     "all" | "trigger" | "ai" | "logic" | "integration"
   >("all");
   const [webhookDialogOpen, setWebhookDialogOpen] = useState(false);
+  const [composioDialogOpen, setComposioDialogOpen] = useState(false);
+  const [composioConnectedCount, setComposioConnectedCount] = useState(0);
   const [webhookUrl, setWebhookUrl] = useState("");
   const [webhookSecret, setWebhookSecret] = useState("");
   const [copiedWebhook, setCopiedWebhook] = useState(false);
@@ -430,21 +500,103 @@ export function AutomationStudio({
   useEffect(() => {
     void loadCatalog();
     void loadWorkflowList();
+    if (typeof window !== "undefined" && localStorage.getItem("token")) {
+      void fetchWorkflowApprovals("pending")
+        .then((rows) => setPendingApprovalsCount(rows.length))
+        .catch(() => {});
+      void fetchComposioStatus()
+        .then((st) => setComposioConnectedCount(st.connected_count || 0))
+        .catch(() => {});
+    }
     return () => {
       streamAbortRef.current?.abort();
     };
   }, [loadCatalog, loadWorkflowList]);
 
+  const pushHistory = useCallback(() => {
+    setUndoStack((prev) => [...prev.slice(-29), { nodes, edges }]);
+    setRedoStack([]);
+  }, [edges, nodes]);
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1];
+      setRedoStack((r) => [...r.slice(-29), { nodes, edges }]);
+      setNodes(last.nodes);
+      setEdges(last.edges);
+      setStatusMessage("Undid last canvas edit.");
+      return prev.slice(0, -1);
+    });
+  }, [edges, nodes, setEdges, setNodes]);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const next = prev[prev.length - 1];
+      setUndoStack((u) => [...u.slice(-29), { nodes, edges }]);
+      setNodes(next.nodes);
+      setEdges(next.edges);
+      setStatusMessage("Redid canvas edit.");
+      return prev.slice(0, -1);
+    });
+  }, [edges, nodes, setEdges, setNodes]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditingInput =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
       if (e.key === "Escape") {
         setIsCatalogOpen(false);
         setIsInspectorOpen(false);
+        setIsCopilotOpen(false);
+        return;
+      }
+
+      if (isEditingInput) return;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "c") {
+        if (selectedNode) {
+          clipboardNodeRef.current = selectedNode;
+          setStatusMessage(`Copied "${selectedNode.data.label}"`);
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "v") {
+        const copied = clipboardNodeRef.current;
+        if (copied) {
+          e.preventDefault();
+          pushHistory();
+          const newId = `node_${Date.now()}_paste`;
+          setNodes((prev) => [
+            ...prev,
+            {
+              ...copied,
+              id: newId,
+              position: { x: copied.position.x + 48, y: copied.position.y + 48 },
+              data: {
+                ...copied.data,
+                label: `${copied.data.label} (Copy)`,
+                status: "idle",
+              },
+              selected: true,
+            },
+          ]);
+          setSelectedNodeId(newId);
+          setStatusMessage(`Pasted "${copied.data.label}"`);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [handleRedo, handleUndo, pushHistory, selectedNode, setNodes]);
 
   const applyBlueprint = useCallback(
     (bp: Blueprint) => {
@@ -460,6 +612,7 @@ export function AutomationStudio({
       setValidationIssues([]);
       setRunState("idle");
       setStatusMessage(`Loaded blueprint: ${bp.title}`);
+      setStudioMode("manual");
     },
     [setEdges, setNodes]
   );
@@ -487,6 +640,19 @@ export function AutomationStudio({
       );
     },
     [setEdges, setNodes]
+  );
+
+  const handleAiGeneratedReady = useCallback(
+    (compiled: GeneratedWorkflowFromDoc, approvedDoc: WorkflowDocPlan) => {
+      setCreationMode("ai");
+      setCurrentDocId(approvedDoc.doc_id);
+      setLinkedDoc(approvedDoc);
+      if (compiled.prompt_source) setPrompt(compiled.prompt_source);
+      if (compiled.model_provider) setProvider(compiled.model_provider);
+      applyCompiledDraft(compiled);
+      setStudioMode("manual");
+    },
+    [applyCompiledDraft]
   );
 
   const handleCompile = useCallback(
@@ -553,6 +719,8 @@ export function AutomationStudio({
         timezone: workflowTimezone || "UTC",
         model_provider: provider,
         workflow_type: "custom_dag",
+        creation_mode: creationMode,
+        current_doc_id: currentDocId,
         is_active: true,
         nodes: toNodeSpecs(nodes),
         edges: toEdgeSpecs(edges),
@@ -611,7 +779,9 @@ export function AutomationStudio({
     }
   }, [
     activeWorkflowId,
+    creationMode,
     cronExpression,
+    currentDocId,
     edges,
     loadWorkflowList,
     nodes,
@@ -662,6 +832,16 @@ export function AutomationStudio({
         setWorkflowTimezone(wf.timezone || "UTC");
         if (wf.prompt_source) setPrompt(wf.prompt_source);
         if (wf.model_provider) setProvider(wf.model_provider);
+        setCreationMode(wf.creation_mode || "manual");
+        setCurrentDocId(wf.current_doc_id || null);
+        if (wf.current_doc_id) {
+          void aiGetDoc(wf.current_doc_id)
+            .then((d) => setLinkedDoc(d))
+            .catch(() => setLinkedDoc(null));
+        } else {
+          setLinkedDoc(null);
+        }
+        setStudioMode("manual");
         setNodes(toFlowNodes(wf.nodes || []));
         setEdges(toFlowEdges(wf.edges || []));
         if (wf.webhook_token) {
@@ -786,6 +966,11 @@ export function AutomationStudio({
       setIsExecuting(false);
       if (event === "run_completed") {
         setStatusMessage("Workflow execution completed.");
+      } else if (event === "run_paused_approval") {
+        setPendingApprovalsCount((c) => c + 1);
+        setStatusMessage(
+          "Paused awaiting HITL operator approval — review in Approvals Inbox."
+        );
       } else if (event === "run_failed") {
         setStatusMessage(
           evt.error
@@ -799,7 +984,7 @@ export function AutomationStudio({
     [setNodes]
   );
 
-  const handleExecute = useCallback(async () => {
+  const handleExecute = useCallback(async (dryRun = false) => {
     if (nodes.length === 0) return;
 
     const token =
@@ -813,7 +998,7 @@ export function AutomationStudio({
     }
 
     setIsExecuting(true);
-    setRunState("running");
+    setRunState(dryRun ? "simulation" : "running");
     setSnapshots([]);
     setNodes((prev) =>
       prev.map((n) => ({
@@ -859,14 +1044,18 @@ export function AutomationStudio({
           "Content-Type": "application/json",
           ...authHeaders(),
         },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ payload: { prompt }, dry_run: dryRun }),
       });
 
       if (!response.ok) {
         throw new Error(`Execution trigger failed (${response.status})`);
       }
 
-      setStatusMessage("Workflow triggered — streaming real-time steps...");
+      setStatusMessage(
+        dryRun
+          ? "Backend Dry Run queued — external connectors simulated."
+          : "Workflow triggered — streaming real-time steps..."
+      );
       setTimeout(() => {
         void fetchLogs(wfId);
       }, 1500);
@@ -1181,6 +1370,7 @@ export function AutomationStudio({
 
   const handleConnect = useCallback(
     (connection: Connection) => {
+      pushHistory();
       const isSub =
         isSubnodeHandle(connection.targetHandle) ||
         isSubnodeHandle(connection.sourceHandle);
@@ -1195,24 +1385,26 @@ export function AutomationStudio({
         )
       );
     },
-    [setEdges]
+    [pushHistory, setEdges]
   );
 
   const handleDeleteNode = useCallback(
     (nodeId: string) => {
+      pushHistory();
       setNodes((prev) => prev.filter((n) => n.id !== nodeId));
       setEdges((prev) =>
         prev.filter((e) => e.source !== nodeId && e.target !== nodeId)
       );
       if (selectedNodeId === nodeId) setSelectedNodeId(null);
     },
-    [selectedNodeId, setEdges, setNodes]
+    [pushHistory, selectedNodeId, setEdges, setNodes]
   );
 
   const handleDuplicateNode = useCallback(
     (nodeId: string) => {
       const orig = nodes.find((n) => n.id === nodeId);
       if (!orig) return;
+      pushHistory();
       const copyId = `node_${Date.now()}_dup`;
       setNodes((prev) => [
         ...prev,
@@ -1229,7 +1421,7 @@ export function AutomationStudio({
         },
       ]);
     },
-    [nodes, setNodes]
+    [nodes, pushHistory, setNodes]
   );
 
   const handleToggleDisabled = useCallback(
@@ -1298,6 +1490,160 @@ export function AutomationStudio({
       );
     },
     [setNodes]
+  );
+
+  const handleGovernanceChange = useCallback(
+    (
+      nodeId: string,
+      patch: {
+        credentialRef?: string | null;
+        requiresApproval?: boolean;
+        timeoutSeconds?: number;
+      }
+    ) => {
+      setNodes((prev) =>
+        prev.map((n) =>
+          n.id === nodeId ? { ...n, data: { ...n.data, ...patch } } : n
+        )
+      );
+    },
+    [setNodes]
+  );
+
+  const handleApplyCopilotSuggestion = useCallback(
+    (suggestion: CopilotSuggestion) => {
+      pushHistory();
+      const { add_nodes, add_edges, update_nodes } = suggestion.patch || {};
+      if (add_nodes && add_nodes.length > 0) {
+        const flowAdds = toFlowNodes(add_nodes);
+        setNodes((prev) => {
+          const existing = new Set(prev.map((n) => n.id));
+          return [...prev, ...flowAdds.filter((n) => !existing.has(n.id))];
+        });
+      }
+      if (update_nodes && update_nodes.length > 0) {
+        const updMap = new Map(update_nodes.map((u) => [u.id, u]));
+        setNodes((prev) =>
+          prev.map((n) => {
+            const u = updMap.get(n.id);
+            if (!u) return n;
+            return {
+              ...n,
+              data: {
+                ...n.data,
+                ...(u.requires_approval !== undefined
+                  ? { requiresApproval: u.requires_approval }
+                  : {}),
+                ...(u.retry_count !== undefined
+                  ? { retryCount: u.retry_count }
+                  : {}),
+                ...(u.disabled !== undefined ? { disabled: u.disabled } : {}),
+                ...(u.config
+                  ? { config: { ...(n.data.config || {}), ...u.config } }
+                  : {}),
+              },
+            };
+          })
+        );
+      }
+      if (add_edges && add_edges.length > 0) {
+        const flowEdges = toFlowEdges(add_edges);
+        setEdges((prev) => {
+          const existing = new Set(prev.map((e) => e.id));
+          return [...prev, ...flowEdges.filter((e) => !existing.has(e.id))];
+        });
+      }
+      setStatusMessage(`Applied suggestion: ${suggestion.title}`);
+    },
+    [pushHistory, setEdges, setNodes]
+  );
+
+  const handleExportWorkflowJson = useCallback(() => {
+    const payload = {
+      schema_version: 2,
+      title: workflowTitle,
+      trigger_type: workflowTrigger,
+      cron_expression: cronExpression,
+      timezone: workflowTimezone,
+      creation_mode: creationMode,
+      nodes: toNodeSpecs(nodes),
+      edges: toEdgeSpecs(edges),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(workflowTitle || "workflow").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusMessage("Exported workflow JSON definition.");
+  }, [
+    creationMode,
+    cronExpression,
+    edges,
+    nodes,
+    workflowTimezone,
+    workflowTitle,
+    workflowTrigger,
+  ]);
+
+  const handleImportWorkflowJson = useCallback(
+    async (file: File) => {
+      try {
+        const raw = await file.text();
+        const parsed = JSON.parse(raw) as Partial<WorkflowDraft>;
+        if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
+          setStatusMessage("Invalid workflow JSON: missing nodes or edges.");
+          return;
+        }
+        pushHistory();
+        setActiveWorkflowId(null);
+        setWorkflowTitle(parsed.title || "Imported Workflow");
+        if (parsed.trigger_type) setWorkflowTrigger(parsed.trigger_type);
+        if (parsed.cron_expression) setCronExpression(parsed.cron_expression);
+        if (parsed.timezone) setWorkflowTimezone(parsed.timezone);
+        setNodes(toFlowNodes(parsed.nodes));
+        setEdges(toFlowEdges(parsed.edges));
+        setStatusMessage(`Imported ${parsed.nodes.length} nodes from JSON.`);
+      } catch {
+        setStatusMessage("Could not parse imported workflow JSON.");
+      }
+    },
+    [pushHistory, setEdges, setNodes]
+  );
+
+  const handleOpenVersionHistory = useCallback(async () => {
+    setVersionDialogOpen(true);
+    if (!activeWorkflowId) {
+      setVersions([]);
+      return;
+    }
+    setIsLoadingVersions(true);
+    try {
+      const list = await fetchWorkflowVersions(activeWorkflowId);
+      setVersions(list);
+    } catch {
+      setVersions([]);
+    } finally {
+      setIsLoadingVersions(false);
+    }
+  }, [activeWorkflowId]);
+
+  const handleRestoreVersion = useCallback(
+    async (ver: number) => {
+      if (!activeWorkflowId) return;
+      try {
+        await restoreWorkflowVersion(activeWorkflowId, ver);
+        await handleLoadSavedWorkflow(activeWorkflowId);
+        setVersionDialogOpen(false);
+        setStatusMessage(`Restored workflow to v${ver}.`);
+      } catch {
+        setStatusMessage(`Failed to restore version v${ver}.`);
+      }
+    },
+    [activeWorkflowId, handleLoadSavedWorkflow]
   );
 
   const subnodeEffectiveStatus = useMemo(() => {
@@ -1459,6 +1805,168 @@ export function AutomationStudio({
     });
   }, [catalog, pickerCategory, pickerContext, pickerQuery]);
 
+  if (studioMode === "select") {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground",
+          className
+        )}
+      >
+        <ModeSelectionView
+          onSelectAiMode={() => setStudioMode("ai")}
+          onSelectManualMode={() => {
+            setCreationMode("manual");
+            setStudioMode("manual");
+          }}
+          savedWorkflows={savedWorkflows}
+          blueprints={blueprints}
+          onLoadSavedWorkflow={(id) => void handleLoadSavedWorkflow(id)}
+          onLoadBlueprint={(bp) => applyBlueprint(bp)}
+        />
+      </div>
+    );
+  }
+
+  if (studioMode === "ai") {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground",
+          className
+        )}
+      >
+        <AiWorkflowWizard
+          initialPrompt={prompt}
+          initialProvider={provider}
+          initialTimezone={workflowTimezone}
+          onCancel={() => setStudioMode("select")}
+          onGeneratedReady={handleAiGeneratedReady}
+        />
+      </div>
+    );
+  }
+
+  if (studioMode === "monitor") {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground",
+          className
+        )}
+      >
+        <ExecutionMonitorView
+          workflowId={activeWorkflowId}
+          onBack={() => setStudioMode("manual")}
+        />
+      </div>
+    );
+  }
+
+  if (studioMode === "approvals") {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground",
+          className
+        )}
+      >
+        <ApprovalsInbox
+          onBack={() => setStudioMode("manual")}
+          onApprovalsUpdated={(count) => setPendingApprovalsCount(count)}
+        />
+      </div>
+    );
+  }
+
+  if (studioMode === "docs") {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background text-foreground",
+          className
+        )}
+      >
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 bg-card/90 px-4 py-2.5">
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setStudioMode("manual")}
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Back to Canvas</span>
+            </Button>
+            <FileText className="size-4 text-emerald-500" />
+            <span className="text-xs font-semibold">
+              16-Section Architecture Specification
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => setStudioMode("ai")}
+            className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+          >
+            <Sparkles className="size-3.5" />
+            <span>Open AI Guided Wizard</span>
+          </Button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="mx-auto max-w-5xl">
+            {linkedDoc ? (
+              <DocumentationEditor
+                doc={linkedDoc}
+                isSaving={isSavingLinkedDoc}
+                isApproving={isApprovingLinkedDoc}
+                onSaveDraft={async (updates) => {
+                  setIsSavingLinkedDoc(true);
+                  try {
+                    const updated = await aiUpdateDoc(linkedDoc.doc_id, updates);
+                    setLinkedDoc(updated);
+                  } finally {
+                    setIsSavingLinkedDoc(false);
+                  }
+                }}
+                onApprove={async () => {
+                  setIsApprovingLinkedDoc(true);
+                  try {
+                    const approved = await aiApproveDoc(linkedDoc.doc_id);
+                    setLinkedDoc(approved);
+                  } finally {
+                    setIsApprovingLinkedDoc(false);
+                  }
+                }}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border p-10 text-center">
+                <FileText className="size-8 text-muted-foreground" />
+                <div className="text-sm font-medium">
+                  No 16-section documentation linked to this workflow yet
+                </div>
+                <p className="max-w-md text-xs text-muted-foreground">
+                  Launch AI Guided Mode to generate and approve an interactive 16-section specification for your automation.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setStudioMode("ai")}
+                  className="gap-1.5 rounded-xl text-xs"
+                >
+                  <Sparkles className="size-3.5" />
+                  <span>Generate with AI Guided Mode</span>
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -1469,8 +1977,76 @@ export function AutomationStudio({
       {/* Sleek Single-Row Studio Command Header + Unified Prompt Bar */}
       <header className="flex flex-col gap-2 border-b border-border/80 bg-card/90 px-3.5 py-2.5 backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Left: Catalog Toggle + Identity + Preset Switcher */}
+          {/* Left: Mode Switch + Catalog Toggle + Identity + Preset Switcher */}
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setStudioMode("select")}
+              aria-label="Switch studio mode"
+              title="Switch between AI-Guided and Manual modes"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <LayoutGrid className="size-3.5" />
+              <span className="hidden xl:inline">Modes</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setStudioMode("ai")}
+              aria-label="Open AI guided workflow wizard"
+              title="Build with guided clarification and 16-section approval spec"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <Sparkles className="size-3.5 text-emerald-500" />
+              <span className="hidden xl:inline">AI Wizard</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={linkedDoc ? "secondary" : "outline"}
+              onClick={() => setStudioMode("docs")}
+              aria-label="Open architecture documentation"
+              title="View or edit 16-section architecture specification"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <FileText className="size-3.5" />
+              <span className="hidden xl:inline">Spec</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setStudioMode("monitor")}
+              aria-label="Open execution monitor"
+              title="Durable execution history and node traces"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <Activity className="size-3.5" />
+              <span className="hidden xl:inline">Monitor</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setStudioMode("approvals")}
+              aria-label="Open HITL approvals inbox"
+              title="Review pending Human-in-the-Loop approvals"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <ShieldAlert className="size-3.5 text-amber-500" />
+              <span className="hidden xl:inline">Approvals</span>
+              {pendingApprovalsCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="h-4 rounded-full px-1.5 font-mono text-[10px]"
+                >
+                  {pendingApprovalsCount}
+                </Badge>
+              )}
+            </Button>
             <Button
               type="button"
               size="sm"
@@ -1594,6 +2170,27 @@ export function AutomationStudio({
               type="button"
               size="sm"
               variant="outline"
+              onClick={() => setComposioDialogOpen(true)}
+              aria-label="Open Composio connected apps"
+              title="Connect Gmail, Slack, Notion & 500+ apps via Composio OAuth"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <Plug className="size-3.5 text-emerald-500" />
+              <span className="hidden md:inline">Apps</span>
+              {composioConnectedCount > 0 && (
+                <Badge
+                  variant="secondary"
+                  className="h-4 rounded-full px-1.5 font-mono text-[10px]"
+                >
+                  {composioConnectedCount}
+                </Badge>
+              )}
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
               disabled={isSaving}
               onClick={() => void saveWorkflow()}
               className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
@@ -1604,6 +2201,19 @@ export function AutomationStudio({
                 <Save className="size-3.5" />
               )}
               <span>Save</span>
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={isExecuting || nodes.length === 0}
+              onClick={() => void handleExecute(true)}
+              title="Execute DAG on backend with external integrations safely simulated"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <FlaskConical className="size-3.5 text-emerald-500" />
+              <span className="hidden lg:inline">Dry Run</span>
             </Button>
 
             <Button
@@ -1625,7 +2235,10 @@ export function AutomationStudio({
               type="button"
               size="sm"
               variant={isInspectorOpen ? "secondary" : "outline"}
-              onClick={() => setIsInspectorOpen((prev) => !prev)}
+              onClick={() => {
+                setIsCopilotOpen(false);
+                setIsInspectorOpen((prev) => !prev);
+              }}
               aria-label="Open node inspector"
               className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
             >
@@ -1635,6 +2248,69 @@ export function AutomationStudio({
                 <span className="size-1.5 rounded-full bg-emerald-500" />
               )}
             </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant={isCopilotOpen ? "secondary" : "outline"}
+              onClick={() => {
+                setIsInspectorOpen(false);
+                setIsCopilotOpen((prev) => !prev);
+              }}
+              aria-label="Open AI copilot"
+              title="Non-destructive AI Assistant & Optimizer"
+              className="h-8 gap-1.5 rounded-xl px-2.5 text-xs"
+            >
+              <Wand2 className="size-3.5 text-emerald-500" />
+              <span className="hidden xl:inline">Copilot</span>
+            </Button>
+
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Version history"
+              title="Version history"
+              onClick={() => void handleOpenVersionHistory()}
+              className="rounded-xl text-muted-foreground hover:text-foreground"
+            >
+              <History className="size-3.5" />
+            </Button>
+
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Export workflow JSON"
+              title="Export workflow JSON"
+              onClick={handleExportWorkflowJson}
+              className="rounded-xl text-muted-foreground hover:text-foreground"
+            >
+              <Download className="size-3.5" />
+            </Button>
+
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Import workflow JSON"
+              title="Import workflow JSON"
+              onClick={() => importInputRef.current?.click()}
+              className="rounded-xl text-muted-foreground hover:text-foreground"
+            >
+              <Upload className="size-3.5" />
+            </Button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void handleImportWorkflowJson(f);
+                e.currentTarget.value = "";
+              }}
+            />
 
             <Button
               type="button"
@@ -1650,7 +2326,7 @@ export function AutomationStudio({
           </div>
         </div>
 
-        {/* Compact Single-Prompt AI Compiler Pill Row */}
+        {/* Compact Single-Prompt AI Compiler Pill Row + Quick Node Search */}
         <div className="flex flex-wrap items-center gap-2">
           <Select value={provider} onValueChange={setProvider}>
             <SelectTrigger
@@ -1707,6 +2383,29 @@ export function AutomationStudio({
             )}
             <span>Compile Workflow</span>
           </Button>
+
+          <div className="relative w-[150px]">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={canvasSearch}
+              onChange={(e) => {
+                const q = e.target.value;
+                setCanvasSearch(q);
+                const trim = q.trim().toLowerCase();
+                if (trim) {
+                  const found = nodes.find(
+                    (n) =>
+                      n.data.label.toLowerCase().includes(trim) ||
+                      n.data.nodeType.toLowerCase().includes(trim)
+                  );
+                  if (found) setSelectedNodeId(found.id);
+                }
+              }}
+              aria-label="Find canvas node"
+              placeholder="Find node..."
+              className="h-8 rounded-xl bg-background/70 pl-7 text-xs"
+            />
+          </div>
         </div>
       </header>
 
@@ -1736,6 +2435,10 @@ export function AutomationStudio({
             setPickerCategory("all");
             setPickerContext({ kind: "main" });
           }}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          canUndo={undoStack.length > 0}
+          canRedo={redoStack.length > 0}
           isCatalogOpen={isCatalogOpen}
           onToggleCatalog={() => setIsCatalogOpen((prev) => !prev)}
           isInspectorOpen={isInspectorOpen}
@@ -1864,6 +2567,7 @@ export function AutomationStudio({
               onLabelChange={handleLabelChange}
               onDescriptionChange={handleDescriptionChange}
               onResilienceChange={handleResilienceChange}
+              onGovernanceChange={handleGovernanceChange}
               onAttachSubPort={(agentNodeId, port) => {
                 setPickerQuery("");
                 setPickerContext({ kind: "subport", agentNodeId, port });
@@ -1876,7 +2580,86 @@ export function AutomationStudio({
             />
           </motion.div>
         )}
+
+        {/* Floating Right Sidebar: Non-Destructive AI Copilot & Optimizer Drawer */}
+        {isCopilotOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            className="absolute top-3 right-3 bottom-3 z-30 w-[356px] max-w-[calc(100%-1.5rem)]"
+          >
+            <StudioCopilotPanel
+              workflowTitle={workflowTitle}
+              provider={provider}
+              nodes={toNodeSpecs(nodes)}
+              edges={toEdgeSpecs(edges)}
+              selectedNodeLabel={enrichedSelectedNode?.data.label ?? null}
+              selectedNodeType={enrichedSelectedNode?.data.nodeType ?? null}
+              activeWorkflowId={activeWorkflowId}
+              runState={runState}
+              validationIssueCount={validationIssues.length}
+              validationIssues={validationIssues.map((i) => i.message).filter(Boolean)}
+              onApplySuggestion={handleApplyCopilotSuggestion}
+              onClose={() => setIsCopilotOpen(false)}
+            />
+          </motion.div>
+        )}
       </div>
+
+      {/* Version History & Rollback Dialog */}
+      <Dialog open={versionDialogOpen} onOpenChange={setVersionDialogOpen}>
+        <DialogContent className="flex flex-col gap-3 rounded-2xl border border-border/90 bg-card/95 p-5 shadow-2xl sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-sm">
+              <History className="size-4" />
+              Workflow Version History
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {activeWorkflowId
+                ? "Immutable graph snapshots saved automatically on create and update."
+                : "Save this workflow first to browse and restore immutable version snapshots."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="max-h-72 space-y-2 overflow-y-auto">
+            {isLoadingVersions ? (
+              <div className="flex items-center justify-center py-6 text-xs text-muted-foreground">
+                <Loader2 className="mr-2 size-4 animate-spin" />
+                Loading versions...
+              </div>
+            ) : versions.length === 0 ? (
+              <p className="py-6 text-center text-xs text-muted-foreground">
+                No recorded versions yet.
+              </p>
+            ) : (
+              versions.map((v) => (
+                <div
+                  key={v.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border/80 bg-background/70 px-3 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold">
+                      v{v.version} · {v.title}
+                    </div>
+                    <div className="truncate text-[11px] text-muted-foreground">
+                      {v.change_summary} · {(v.nodes || []).length} nodes
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => void handleRestoreVersion(v.version)}
+                    className="shrink-0 rounded-lg text-[11px]"
+                  >
+                    Restore
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Quick-Add / Sub-Port Command Picker Dialog — pure shadcn studio layout */}
       <Dialog
@@ -2093,6 +2876,12 @@ export function AutomationStudio({
           </div>
         </DialogContent>
       </Dialog>
+
+      <ComposioConnectionsDialog
+        open={composioDialogOpen}
+        onOpenChange={setComposioDialogOpen}
+        onConnectionsChanged={setComposioConnectedCount}
+      />
     </div>
   );
 }

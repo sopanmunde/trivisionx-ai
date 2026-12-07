@@ -46,15 +46,13 @@ Instead of scattering research threads, vector retrieval, API key management, an
 
 ## Key Features
 
-### 1. Visual Automation Studio & Prompt-to-DAG Compiler (`/dashboard/workflows`)
-- **Single-Prompt DAG Synthesis**: Describe any automation in natural language (`POST /api/workflows/compile`) to generate a typed multi-node graph ready to edit, save, and execute.
-- **Structural Node Geometries (`frontend/components/studio/`)**:
-  - **D-Pill Triggers (`trigger_d`)**: Inbound Webhooks, Cron Schedules, GitHub Events, Incoming Email, Document Uploads, and Manual Triggers.
-  - **AI Agent Hubs (`agent_wide`)**: Wide orchestrator blocks with three dedicated bottom diamond handles (`Chat model*`, `Memory`, `Tool`).
-  - **Circular LLM & Tool Sub-Pods (`sub_circle`)**: Drop-in circular nodes for **Anthropic Claude**, **Google Gemini**, **OpenAI GPT-4o**, **Groq Llama 3.3**, **Ollama**, RAG Memory, or external tools wired upward via curved dashed connectors.
-  - **Wait & Human Approval (`wait_stadium`)**: Horizontal stadium pause/approval capsules (`"Send and wait"`) ahead of downstream notifications or API dispatches.
-  - **Logic, Transform & App Tiles (`action_tile`, `branch_tile`, `switch_tile`, `merge_tile`, `sticky_note`)**: Conditional `IF` branching, multi-route `Switch`, parallel `Merge`, `{}` AST-safe Python transforms, Slack, Microsoft Teams, Notion, Confluence, Jira, Gmail, Calendar, Tasks, Notes, and HTTP requests.
-- **Canvas-First Studio Ergonomics**: Floating frosted **Block Library** (`NodeCatalogPanel`) and **Node Inspector** (`NodeInspector`) drawers stay collapsed by default to maximize canvas space; searchable shadcn Command Block Picker; animated **Emerald Live Execution Traces** over SSE (`GET /api/workflows/{id}/stream`) with per-step Input/Output JSON snapshot inspection; HMAC-SHA256 webhook verification + secret rotation; and cron scheduling.
+### 1. Intelligent Automation Studio: AI-Guided Mode A & Visual Manual Mode B (`/dashboard/workflows`)
+- **Dual-Mode Workflow Studio (`ModeSelectionView`)**:
+  - **Mode A (AI-Powered Guided Mode — `AiWorkflowWizard`)**: Describe an automation -> contextual clarifying Q&A (`/ai/clarify`) -> editable **16-section Architecture Specification** (`DocumentationEditor`, `.md` export, dirty re-approval checks) -> explicit **Approval Gate** (`/ai/docs/{id}/approve`) -> validated DAG compilation (`/ai/generate`).
+  - **Mode B (Manual Visual Builder — `WorkflowCanvas` + `NodeInspector` + `StudioCopilotPanel`)**: Drag-and-drop React Flow builder with typed field schemas (`NODE_FIELD_SCHEMAS`), connection & cycle validation (`isValidConnection`), Undo/Redo, Copy/Paste, node search, JSON Import/Export, immutable version rollback (`/versions`), and a **non-destructive AI Copilot & Optimizer** proposing reviewable graph diffs.
+- **Durable Executions, Dry-Run & Human-in-the-Loop Approvals (`ExecutionMonitorView`, `ApprovalsInbox`)**:
+  - Per-node governance (`requires_approval`, `disabled`, `timeout_seconds`, `credential_ref`, `retry_count`), backend `dry_run` simulation, cancellation, `workflow_executions` persistence, Brain telemetry logging, and HITL pause/resume checkpoints (`/approvals/{id}/decide`).
+- **Canvas-First Studio Ergonomics**: Floating frosted **Block Library** (`NodeCatalogPanel`) and **Node Inspector** (`NodeInspector`) drawers; searchable shadcn Command Block Picker; animated **Emerald Live Execution Traces** over SSE (`GET /api/workflows/{id}/stream?run_id=`); strict HMAC-SHA256 webhook verification with anti-replay timestamps; and cron scheduling.
 
 ### 2. LangGraph Supervisor & Specialized Multi-Agent Subgraphs (`/`, `/dashboard/agent-flow`, `/dashboard/competitive`)
 - **Adaptive Supervisor Intent Routing**: Classifies incoming prompts and dispatches into specialized stateful `StateGraph` pipelines (`backend/src/agents/langgraph/graphs/`):
@@ -166,11 +164,13 @@ trivisionx-ai/
 │   │   │                           # brain, audio, tasks, events, emails, notes, reports, tools, audit, health
 │   │   ├── core/                   # config (pydantic-settings), JWT/Fernet security, rate limiter, Redis cache, HTTP pool
 │   │   ├── database/mongodb/       # async Motor connection, index bootstrap, and typed domain repositories
+│   │   ├── intelligence/           # Zero-LLM local response router, normalizer & semantic cache
 │   │   ├── middleware/             # SSE-safe gzip compression, request telemetry logger, prompt injection guard
-│   │   ├── models/ & schemas/      # Pydantic v2 request/response contracts & PyObjectId validators
+│   │   ├── schemas/                # Pydantic v2 request/response contracts & PyObjectId validators
 │   │   ├── rag/                    # universal document loaders, Gemini Vision OCR, chunkers, Pinecone MMR retriever
 │   │   ├── services/               # chat SSE streamer, DAG compiler/executor, schedulers, exports, integrations
-│   │   └── tools/                  # AST Python sandbox, SSRF-safe web search/fetch, file & GitHub tools
+│   │   ├── tools/                  # AST Python sandbox, SSRF-safe web search/fetch, file & GitHub tools
+│   │   └── workflows/              # end-to-end research workflow orchestrator
 │   ├── tests/                      # pytest suite (DAG, RAG, planner, supervisor, memory, vision, voice, security)
 │   ├── Dockerfile                  # multi-stage non-root Python 3.11 FastAPI container
 │   ├── index.py                    # backend entrypoint (http://localhost:8000)
@@ -195,7 +195,7 @@ trivisionx-ai/
 │   ├── Dockerfile                  # Bun builder + Node standalone runtime container
 │   └── package.json                # Next.js 16 dependencies & lint/build scripts
 │
-├── docs/                           # System architecture guide & full REST/SSE API reference
+├── docs/                           # Architecture design, Automation Studio audit & REST/SSE API reference
 ├── scripts/dev.js                  # Unified local runner (auto-bootstraps venv & starts backend + frontend)
 ├── workflows/n8n/                  # Reference JSON automation workflow templates
 ├── .github/workflows/              # Backend CI, Frontend CI, CodeQL, Deploy & Azure Container Apps workflows

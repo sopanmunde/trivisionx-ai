@@ -96,6 +96,19 @@ def resolve_value(value: Any, context: dict[str, Any]) -> Any:
     return _EXPR_PATTERN.sub(_replace, value)
 
 
+_DANGEROUS_REGEX_RE = re.compile(
+    r"\([^)]*[+*][^)]*\)[+*?{]"
+    r"|\([^)]*\|[^)]*\)[+*]{2,}"
+    r"|\\(?:[1-9])"
+)
+
+
+def _is_safe_regex_pattern(pattern: str) -> bool:
+    if not pattern or len(pattern) > 120:
+        return False
+    return not bool(_DANGEROUS_REGEX_RE.search(pattern))
+
+
 def evaluate_condition(left: Any, operator: str, right: Any) -> bool:
     """Safely evaluate conditional logic operators for If / Switch workflow nodes."""
     op = (operator or "equals").lower().strip()
@@ -129,10 +142,10 @@ def evaluate_condition(left: Any, operator: str, right: Any) -> bool:
         except (TypeError, ValueError):
             return False
     if op == "regex":
-        if len(right_str) > 120:
+        if not _is_safe_regex_pattern(right_str):
             return False
         try:
-            return bool(re.search(right_str, left_str, flags=re.IGNORECASE))
+            return bool(re.search(right_str, left_str[:8192], flags=re.IGNORECASE))
         except re.error:
             return False
     return False

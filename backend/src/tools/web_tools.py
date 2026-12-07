@@ -25,11 +25,15 @@ async def validate_public_url(url: str) -> tuple[bool, str]:
         parsed = urllib.parse.urlparse(url)
     except Exception:
         return False, "Malformed URL"
+    if parsed.username is not None or parsed.password is not None:
+        return False, "Blocked URL containing embedded credentials"
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         return False, "URL must use http:// or https:// with a valid hostname"
 
     host = parsed.hostname.lower().strip(".")
-    if host in {"localhost", "metadata.google.internal"} or host.endswith((".local", ".internal")):
+    if host in {"localhost", "metadata.google.internal", "169.254.169.254"} or host.endswith(
+        (".local", ".internal", ".localhost")
+    ):
         return False, f"Blocked local/internal host '{host}'"
 
     def _resolve() -> list[str]:
@@ -41,13 +45,26 @@ async def validate_public_url(url: str) -> tuple[bool, str]:
     except socket.gaierror:
         return False, f"Could not resolve hostname '{host}'"
 
+    if not ips:
+        return False, f"Could not resolve hostname '{host}'"
+
     for ip_str in ips:
         try:
             ip = ipaddress.ip_address(ip_str)
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
-                return False, f"Blocked non-public IP address ({ip_str})"
+            if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+                ip = ip.ipv4_mapped
+            if (
+                not ip.is_global
+                or ip.is_private
+                or ip.is_loopback
+                or ip.is_link_local
+                or ip.is_multicast
+                or ip.is_reserved
+                or ip.is_unspecified
+            ):
+                return False, "Blocked non-public IP address"
         except ValueError:
-            return False, f"Invalid resolved IP '{ip_str}'"
+            return False, "Invalid resolved IP address"
 
     return True, ""
 
@@ -223,6 +240,37 @@ async def _fetch_via_firecrawl(url: str, api_key: str) -> str | None:
     return None
 
 
+async def _safe_get_with_redirects(
+    url: str,
+    *,
+    headers: dict[str, str],
+    timeout: float = 15.0,
+    max_redirects: int = 3,
+    max_bytes: int = 2_000_000,
+) -> httpx.Response | None:
+    """GET a URL with explicit hop-by-hop SSRF re-validation on redirects."""
+    current = url
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+        for _ in range(max_redirects + 1):
+            ok, reason = await validate_public_url(current)
+            if not ok:
+                logger.warning(f"[web_tools] Blocked redirect/fetch target: {current} ({reason})")
+                return None
+            res = await client.get(current, headers=headers)
+            if res.status_code in (301, 302, 303, 307, 308):
+                location = res.headers.get("location")
+                if not location:
+                    return None
+                current = urllib.parse.urljoin(current, location)
+                continue
+            if len(res.content) > max_bytes:
+                logger.warning(f"[web_tools] Response exceeded {max_bytes} bytes for {current}")
+                return None
+            return res
+    logger.warning(f"[web_tools] Exceeded max redirects ({max_redirects}) for {url}")
+    return None
+
+
 async def _fetch_via_jina(url: str) -> str | None:
     """Uses Jina Reader API — free, no key required."""
     jina_url = f"https://r.jina.ai/{url}"
@@ -231,10 +279,9 @@ async def _fetch_via_jina(url: str) -> str | None:
     if jina_key:
         headers["Authorization"] = f"Bearer {jina_key}"
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            res = await client.get(jina_url, headers=headers, follow_redirects=True)
-            if res.status_code == 200:
-                return res.text
+        res = await _safe_get_with_redirects(jina_url, headers=headers, timeout=20.0)
+        if res is not None and res.status_code == 200:
+            return res.text
     except Exception as e:
         logger.warning(f"[fetch_webpage_content] Jina error: {e}")
     return None
@@ -243,14 +290,14 @@ async def _fetch_via_jina(url: str) -> str | None:
 async def _fetch_raw(url: str) -> str | None:
     """Raw HTTP fallback — returns plain HTML stripped to text."""
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            res = await client.get(url, follow_redirects=True, headers={"User-Agent": "Mozilla/5.0"})
-            if res.status_code == 200:
-                # Very basic HTML-to-text: strip tags
-                import re
-                text = re.sub(r"<[^>]+>", " ", res.text)
-                text = re.sub(r"\s+", " ", text).strip()
-                return text
+        res = await _safe_get_with_redirects(
+            url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15.0
+        )
+        if res is not None and res.status_code == 200:
+            import re
+            text = re.sub(r"<[^>]+>", " ", res.text)
+            text = re.sub(r"\s+", " ", text).strip()
+            return text
     except Exception as e:
         logger.warning(f"[fetch_webpage_content] Raw fetch error: {e}")
     return None

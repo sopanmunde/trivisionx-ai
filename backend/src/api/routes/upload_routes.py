@@ -172,8 +172,12 @@ async def upload_document(
         file_bytes=content,
     )
 
+def _schedule_document_uploaded_workflows(
+    user_id: str, filename: str, ext: str, chunk_count: int
+) -> None:
     try:
         from services.workflow_scheduler import trigger_event_workflows
+
         task = asyncio.create_task(
             trigger_event_workflows(
                 event_type="document_uploaded",
@@ -185,6 +189,9 @@ async def upload_document(
         task.add_done_callback(_background_tasks.discard)
     except Exception as e:
         logger.warning(f"Failed to trigger event workflow for upload: {e}")
+
+
+    _schedule_document_uploaded_workflows(user_id, filename, ext, chunk_count)
 
     return {
         "message": "Document ingested and indexed successfully",
@@ -236,6 +243,8 @@ async def upload_document_stream(
                 file_bytes=content,
             )
 
+            _schedule_document_uploaded_workflows(user_id, filename, ext, chunk_count)
+
             yield f"data: {json.dumps({'stage': 'done', 'progress': 100, 'chunks': chunk_count})}\n\n"
 
         except UploadException as ue:
@@ -246,7 +255,15 @@ async def upload_document_stream(
             msg = str(e) if settings.DEBUG else "Document processing failed"
             yield f"data: {json.dumps({'error': msg})}\n\n"
 
-    return StreamingResponse(event_generator(), media_type="text/event-stream")
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.get("")

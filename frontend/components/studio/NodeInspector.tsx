@@ -43,7 +43,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { StudioNodeBrandIcon } from "./node-icons";
-import { resolveNodeVisualSpec } from "./node-meta";
+import {
+  NODE_FIELD_SCHEMAS,
+  resolveNodeVisualSpec,
+  type NodeFieldSchema,
+} from "./node-meta";
 import { StudioSection } from "./studio-section";
 import type {
   CredentialRequirement,
@@ -74,6 +78,14 @@ type InspectorProps = {
   onResilienceChange?: (
     nodeId: string,
     patch: { retryCount?: number; continueOnFail?: boolean }
+  ) => void;
+  onGovernanceChange?: (
+    nodeId: string,
+    patch: {
+      credentialRef?: string | null;
+      requiresApproval?: boolean;
+      timeoutSeconds?: number;
+    }
   ) => void;
   onAttachSubPort?: (
     agentNodeId: string,
@@ -171,6 +183,7 @@ export function NodeInspector({
   onLabelChange,
   onDescriptionChange,
   onResilienceChange,
+  onGovernanceChange,
   onAttachSubPort,
   onDuplicateNode,
   onToggleDisabled,
@@ -470,93 +483,35 @@ export function NodeInspector({
                     )}
 
                     {/* Parameters Section */}
-                    {selectedNode.data.config &&
-                      Object.keys(selectedNode.data.config).length > 0 && (
+                    {(() => {
+                      const cfg = selectedNode.data.config || {};
+                      const schemas: NodeFieldSchema[] =
+                        NODE_FIELD_SCHEMAS[selectedNode.data.nodeType] || [];
+                      const schemaMap = new Map(schemas.map((s) => [s.key, s]));
+                      const orderedKeys = [
+                        ...schemas.map((s) => s.key),
+                        ...Object.keys(cfg).filter((k) => !schemaMap.has(k)),
+                      ];
+                      if (orderedKeys.length === 0) return null;
+
+                      return (
                         <StudioSection
                           variant="inset"
                           title="Parameters"
                           contentClassName="space-y-3 px-3.5 pb-3.5 pt-0"
                         >
-                          {Object.entries(selectedNode.data.config).map(
-                            ([key, val]) => {
-                              const required =
-                                selectedNode.data.requiredConfig?.includes(key) ??
-                                false;
-                              const fieldLabel = `${key.replace(/_/g, " ")}${
-                                required ? " *" : ""
-                              }`;
-                              if (key === "model_name" || key === "model") {
-                                return (
-                                  <div key={key} className="space-y-1.5">
-                                    <Label
-                                      className={cn(
-                                        "text-xs capitalize",
-                                        required &&
-                                          "text-amber-600 dark:text-amber-400"
-                                      )}
-                                    >
-                                      {fieldLabel}
-                                    </Label>
-                                    <Select
-                                      value={String(val || "claude-sonnet-4-6")}
-                                      onValueChange={(nextVal) =>
-                                        onConfigChange(selectedNode.id, key, nextVal)
-                                      }
-                                    >
-                                      <SelectTrigger className="h-8 w-full rounded-lg bg-card text-xs">
-                                        <SelectValue placeholder="Choose model" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {PROVIDER_MODEL_PRESETS.map((preset) => (
-                                          <SelectItem
-                                            key={preset.value}
-                                            value={preset.value}
-                                          >
-                                            {preset.label}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                );
-                              }
+                          {orderedKeys.map((key) => {
+                            const schema = schemaMap.get(key);
+                            const val = cfg[key];
+                            const required =
+                              schema?.required ??
+                              selectedNode.data.requiredConfig?.includes(key) ??
+                              false;
+                            const fieldLabel = `${
+                              schema?.label || key.replace(/_/g, " ")
+                            }${required ? " *" : ""}`;
 
-                              if (typeof val === "boolean") {
-                                return (
-                                  <div
-                                    key={key}
-                                    className="flex items-center justify-between rounded-xl border border-border/70 bg-card/70 px-3 py-2"
-                                  >
-                                    <Label
-                                      className={cn(
-                                        "text-xs capitalize",
-                                        required &&
-                                          "text-amber-600 dark:text-amber-400"
-                                      )}
-                                    >
-                                      {fieldLabel}
-                                    </Label>
-                                    <Switch
-                                      checked={val}
-                                      onCheckedChange={(checked) =>
-                                        onConfigChange(selectedNode.id, key, checked)
-                                      }
-                                    />
-                                  </div>
-                                );
-                              }
-
-                              const strVal =
-                                typeof val === "object"
-                                  ? JSON.stringify(val, null, 2)
-                                  : String(val ?? "");
-                              const isMultiline =
-                                key.includes("prompt") ||
-                                key.includes("code") ||
-                                key.includes("body") ||
-                                key.includes("note") ||
-                                strVal.length > 56;
-
+                            if (key === "model_name" || key === "model") {
                               return (
                                 <div key={key} className="space-y-1.5">
                                   <Label
@@ -568,79 +523,337 @@ export function NodeInspector({
                                   >
                                     {fieldLabel}
                                   </Label>
-                                  {isMultiline ? (
-                                    <Textarea
-                                      value={strVal}
-                                      rows={3}
-                                      onChange={(e) =>
-                                        onConfigChange(
-                                          selectedNode.id,
-                                          key,
-                                          e.target.value
-                                        )
-                                      }
-                                      className="rounded-lg bg-card font-mono text-xs"
-                                    />
-                                  ) : (
-                                    <Input
-                                      value={strVal}
-                                      onChange={(e) =>
-                                        onConfigChange(
-                                          selectedNode.id,
-                                          key,
-                                          e.target.value
-                                        )
-                                      }
-                                      className="h-8 rounded-lg bg-card text-xs"
-                                    />
-                                  )}
+                                  <Select
+                                    value={String(val || "claude-sonnet-4-6")}
+                                    onValueChange={(nextVal) =>
+                                      onConfigChange(selectedNode.id, key, nextVal)
+                                    }
+                                  >
+                                    <SelectTrigger className="h-8 w-full rounded-lg bg-card text-xs">
+                                      <SelectValue placeholder="Choose model" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {PROVIDER_MODEL_PRESETS.map((preset) => (
+                                        <SelectItem
+                                          key={preset.value}
+                                          value={preset.value}
+                                        >
+                                          {preset.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
                                 </div>
                               );
                             }
-                          )}
-                        </StudioSection>
-                      )}
 
-                    {/* Resilience Section */}
-                    {onResilienceChange && (
+                            if (schema?.type === "select" && schema.options) {
+                              return (
+                                <div key={key} className="space-y-1.5">
+                                  <Label
+                                    className={cn(
+                                      "text-xs",
+                                      required &&
+                                        "text-amber-600 dark:text-amber-400"
+                                    )}
+                                  >
+                                    {fieldLabel}
+                                  </Label>
+                                  <Select
+                                    value={String(
+                                      val ?? schema.options[0]?.value ?? ""
+                                    )}
+                                    onValueChange={(nextVal) =>
+                                      onConfigChange(selectedNode.id, key, nextVal)
+                                    }
+                                  >
+                                    <SelectTrigger className="h-8 w-full rounded-lg bg-card text-xs">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {schema.options.map((opt) => (
+                                        <SelectItem
+                                          key={opt.value}
+                                          value={opt.value}
+                                        >
+                                          {opt.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              );
+                            }
+
+                            if (
+                              schema?.type === "boolean" ||
+                              typeof val === "boolean"
+                            ) {
+                              return (
+                                <div
+                                  key={key}
+                                  className="flex items-center justify-between rounded-xl border border-border/70 bg-card/70 px-3 py-2"
+                                >
+                                  <Label
+                                    className={cn(
+                                      "text-xs capitalize",
+                                      required &&
+                                        "text-amber-600 dark:text-amber-400"
+                                    )}
+                                  >
+                                    {fieldLabel}
+                                  </Label>
+                                  <Switch
+                                    checked={Boolean(val)}
+                                    onCheckedChange={(checked) =>
+                                      onConfigChange(selectedNode.id, key, checked)
+                                    }
+                                  />
+                                </div>
+                              );
+                            }
+
+                            if (
+                              schema?.type === "number" ||
+                              typeof val === "number"
+                            ) {
+                              return (
+                                <div key={key} className="space-y-1.5">
+                                  <Label
+                                    className={cn(
+                                      "text-xs capitalize",
+                                      required &&
+                                        "text-amber-600 dark:text-amber-400"
+                                    )}
+                                  >
+                                    {fieldLabel}
+                                  </Label>
+                                  <Input
+                                    type="number"
+                                    min={schema?.min}
+                                    max={schema?.max}
+                                    step={schema?.step ?? 1}
+                                    value={Number(val ?? 0)}
+                                    onChange={(e) =>
+                                      onConfigChange(
+                                        selectedNode.id,
+                                        key,
+                                        Number(e.target.value || 0)
+                                      )
+                                    }
+                                    className="h-8 rounded-lg bg-card text-xs"
+                                  />
+                                </div>
+                              );
+                            }
+
+                            if (schema?.type === "string_array") {
+                              const arrText = Array.isArray(val)
+                                ? val.map((x) => String(x)).join(", ")
+                                : String(val ?? "");
+                              return (
+                                <div key={key} className="space-y-1.5">
+                                  <Label
+                                    className={cn(
+                                      "text-xs",
+                                      required &&
+                                        "text-amber-600 dark:text-amber-400"
+                                    )}
+                                  >
+                                    {fieldLabel}
+                                  </Label>
+                                  <Input
+                                    value={arrText}
+                                    placeholder={
+                                      schema.placeholder || "Comma-separated values"
+                                    }
+                                    onChange={(e) => {
+                                      const nextArr = e.target.value
+                                        .split(",")
+                                        .map((s) => s.trim())
+                                        .filter(Boolean);
+                                      onConfigChange(
+                                        selectedNode.id,
+                                        key,
+                                        nextArr
+                                      );
+                                    }}
+                                    className="h-8 rounded-lg bg-card text-xs"
+                                  />
+                                </div>
+                              );
+                            }
+
+                            const strVal =
+                              typeof val === "object"
+                                ? JSON.stringify(val, null, 2)
+                                : String(val ?? "");
+                            const isMultiline =
+                              schema?.type === "textarea" ||
+                              schema?.type === "json" ||
+                              key.includes("prompt") ||
+                              key.includes("code") ||
+                              key.includes("body") ||
+                              key.includes("note") ||
+                              strVal.length > 56;
+
+                            return (
+                              <div key={key} className="space-y-1.5">
+                                <Label
+                                  className={cn(
+                                    "text-xs capitalize",
+                                    required &&
+                                      "text-amber-600 dark:text-amber-400"
+                                  )}
+                                >
+                                  {fieldLabel}
+                                </Label>
+                                {isMultiline ? (
+                                  <Textarea
+                                    value={strVal}
+                                    placeholder={schema?.placeholder}
+                                    rows={3}
+                                    onChange={(e) => {
+                                      const raw = e.target.value;
+                                      if (schema?.type === "json") {
+                                        try {
+                                          onConfigChange(
+                                            selectedNode.id,
+                                            key,
+                                            JSON.parse(raw)
+                                          );
+                                          return;
+                                        } catch {
+                                          // Keep expression text while typing
+                                        }
+                                      }
+                                      onConfigChange(selectedNode.id, key, raw);
+                                    }}
+                                    className="rounded-lg bg-card font-mono text-xs"
+                                  />
+                                ) : (
+                                  <Input
+                                    value={strVal}
+                                    placeholder={schema?.placeholder}
+                                    onChange={(e) =>
+                                      onConfigChange(
+                                        selectedNode.id,
+                                        key,
+                                        e.target.value
+                                      )
+                                    }
+                                    className="h-8 rounded-lg bg-card text-xs"
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
+                        </StudioSection>
+                      );
+                    })()}
+
+                    {/* Resilience & Governance Section */}
+                    {(onResilienceChange || onGovernanceChange) && (
                       <StudioSection
                         variant="inset"
-                        title="Resilience & Fault Tolerance"
+                        title="Resilience & Governance"
                         icon={<ShieldCheck className="size-3.5" />}
-                        contentClassName="px-3.5 pb-3.5 pt-0"
+                        contentClassName="space-y-2.5 px-3.5 pb-3.5 pt-0"
                       >
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <div className="space-y-1">
-                            <Label className="text-[11px] text-muted-foreground">
-                              Retry attempts
-                            </Label>
-                            <Input
-                              type="number"
-                              min={0}
-                              max={5}
-                              value={selectedNode.data.retryCount ?? 0}
-                              onChange={(e) =>
-                                onResilienceChange(selectedNode.id, {
-                                  retryCount: Number(e.target.value || 0),
-                                })
-                              }
-                              className="h-8 rounded-lg bg-card text-xs"
-                            />
+                        {onResilienceChange && (
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div className="space-y-1">
+                              <Label className="text-[11px] text-muted-foreground">
+                                Retry attempts
+                              </Label>
+                              <Input
+                                type="number"
+                                min={0}
+                                max={5}
+                                value={selectedNode.data.retryCount ?? 0}
+                                onChange={(e) =>
+                                  onResilienceChange(selectedNode.id, {
+                                    retryCount: Number(e.target.value || 0),
+                                  })
+                                }
+                                className="h-8 rounded-lg bg-card text-xs"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between rounded-lg border border-border/70 bg-card/70 px-2.5 py-1.5">
+                              <span className="text-[11px] text-muted-foreground">
+                                Skip fail
+                              </span>
+                              <Switch
+                                checked={Boolean(selectedNode.data.continueOnFail)}
+                                onCheckedChange={(checked) =>
+                                  onResilienceChange(selectedNode.id, {
+                                    continueOnFail: checked,
+                                  })
+                                }
+                              />
+                            </div>
                           </div>
-                          <div className="flex items-center justify-between rounded-lg border border-border/70 bg-card/70 px-2.5 py-1.5">
-                            <span className="text-[11px] text-muted-foreground">
-                              Skip fail
-                            </span>
-                            <Switch
-                              checked={Boolean(selectedNode.data.continueOnFail)}
-                              onCheckedChange={(checked) =>
-                                onResilienceChange(selectedNode.id, {
-                                  continueOnFail: checked,
-                                })
-                              }
-                            />
+                        )}
+                        {onGovernanceChange && (
+                          <div className="space-y-2 border-t border-border/60 pt-2">
+                            <div className="grid grid-cols-2 gap-2.5">
+                              <div className="space-y-1">
+                                <Label className="text-[11px] text-muted-foreground">
+                                  Timeout (sec)
+                                </Label>
+                                <Input
+                                  type="number"
+                                  min={1}
+                                  max={300}
+                                  value={selectedNode.data.timeoutSeconds ?? 60}
+                                  onChange={(e) =>
+                                    onGovernanceChange(selectedNode.id, {
+                                      timeoutSeconds: Math.max(
+                                        1,
+                                        Math.min(300, Number(e.target.value || 60))
+                                      ),
+                                    })
+                                  }
+                                  className="h-8 rounded-lg bg-card text-xs"
+                                />
+                              </div>
+                              <div className="flex items-center justify-between rounded-lg border border-border/70 bg-card/70 px-2.5 py-1.5">
+                                <span className="text-[11px] text-muted-foreground">
+                                  HITL gate
+                                </span>
+                                <Switch
+                                  aria-label="Require human approval"
+                                  checked={Boolean(
+                                    selectedNode.data.requiresApproval
+                                  )}
+                                  onCheckedChange={(checked) =>
+                                    onGovernanceChange(selectedNode.id, {
+                                      requiresApproval: checked,
+                                    })
+                                  }
+                                />
+                              </div>
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-[11px] text-muted-foreground">
+                                Credential Vault Ref
+                              </Label>
+                              <Input
+                                value={String(
+                                  selectedNode.data.credentialRef || ""
+                                )}
+                                placeholder="e.g. vault:slack_ops (optional)"
+                                onChange={(e) =>
+                                  onGovernanceChange(selectedNode.id, {
+                                    credentialRef:
+                                      e.target.value.trim() || null,
+                                  })
+                                }
+                                className="h-8 rounded-lg bg-card font-mono text-xs"
+                              />
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </StudioSection>
                     )}
                   </motion.div>

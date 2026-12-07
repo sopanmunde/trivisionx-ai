@@ -27,7 +27,16 @@ _scheduler: AsyncIOScheduler | None = None
 _background_tasks: set[asyncio.Task[Any]] = set()
 
 
-async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", payload: dict[str, Any] | None = None) -> dict[str, Any] | None:
+async def execute_workflow_job(
+    workflow_id: str,
+    trigger_source: str = "cron",
+    payload: dict[str, Any] | None = None,
+    *,
+    dry_run: bool = False,
+    execution_id: str | None = None,
+    resume_checkpoint: dict[str, Any] | None = None,
+    approved_node_ids: set[str] | None = None,
+) -> dict[str, Any] | None:
     """
     Executes a single workflow automation pipeline.
     If the workflow contains a DAG graph (`nodes`), executes the topological DAG engine;
@@ -40,14 +49,22 @@ async def execute_workflow_job(workflow_id: str, trigger_source: str = "cron", p
     if not workflow:
         logger.warning(f"[Workflow Engine] Workflow {workflow_id} is missing. Skipping.")
         return None
-    if not workflow.get("is_active") and trigger_source != "manual":
+    if not workflow.get("is_active") and trigger_source not in ("manual", "approval_resume"):
         logger.warning(f"[Workflow Engine] Workflow {workflow_id} is inactive. Skipping scheduled trigger.")
         return None
 
     # Execute full DAG pipeline when nodes are present
     if workflow.get("nodes"):
         from services.dag_executor import run_dag_workflow
-        log_data = await run_dag_workflow(workflow, trigger_source=trigger_source, payload=payload)
+        log_data = await run_dag_workflow(
+            workflow,
+            trigger_source=trigger_source,
+            payload=payload,
+            dry_run=dry_run,
+            execution_id=execution_id,
+            resume_checkpoint=resume_checkpoint,
+            approved_node_ids=approved_node_ids,
+        )
         log_id = await record_workflow_log(log_data)
         log_data["id"] = log_id
         return log_data

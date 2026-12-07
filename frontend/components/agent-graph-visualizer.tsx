@@ -169,22 +169,25 @@ export function AgentGraphVisualizer() {
             <span className="size-2.5 rounded-full bg-foreground/15" />
             <span className="size-2.5 rounded-full bg-foreground/10" />
           </div>
-          <span className="truncate text-xs font-mono text-muted-foreground">langgraph_agent_orchestrator.ts</span>
+          <span className="truncate text-xs font-mono text-muted-foreground">langgraph_agent_orchestrator.ts (demo topology)</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="text-[10px] font-mono text-muted-foreground">
+            Simulated preview
+          </Badge>
           {running && (
             <Badge variant="outline" className="text-[10px] font-mono text-primary border-primary/30 gap-1">
               <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-              Running Phase {step + 1}/{pipeline.length}
+              Simulating Phase {step + 1}/{pipeline.length}
             </Badge>
           )}
           {!running && step >= pipeline.length && (
             <Badge variant="outline" className="text-[10px] font-mono text-foreground border-border bg-secondary">
-              ✓ Orchestration Complete
+              ✓ Simulation Complete
             </Badge>
           )}
           <Button size="sm" variant={running ? "outline" : "default"} className="h-7 text-xs px-3" onClick={running ? reset : runPipeline}>
-            {running ? "Reset" : "▶ Execute Pipeline"}
+            {running ? "Reset" : "▶ Simulate Pipeline"}
           </Button>
         </div>
       </div>
@@ -192,7 +195,7 @@ export function AgentGraphVisualizer() {
       {/* Query pill */}
       <div className="px-5 py-2.5 border-b border-border/40 bg-muted/20">
         <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="text-muted-foreground shrink-0">Incoming Prompt:</span>
+          <span className="text-muted-foreground shrink-0">Sample prompt (demo):</span>
           <span className="text-foreground truncate">{currentQuery}</span>
         </div>
       </div>

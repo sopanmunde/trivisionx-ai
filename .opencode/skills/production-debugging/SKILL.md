@@ -12,9 +12,9 @@ description: Use when diagnosing runtime errors, tracebacks, SSE stream issues, 
 4. Fix the root cause, then add a regression test.
 
 ## Where to look
-- Backend logs: `backend/backend.log` and the shared logger (`core/logger.py`). Look for request IDs and timeouts.
+- Backend logs: the shared logger (`core/logger.py`) and runtime stdout. Look for request IDs and timeouts.
 - Startup/config: `backend/src/main.py`, `core/config.py`, `.env` presence.
-- SSE/streaming: `rag/pipelines/streaming_pipeline.py`, chat routes — check disconnect/cleanup and chunk framing.
+- SSE/streaming: `streaming/__init__.py`, `services/chat_service.py`, `api/routes/chat_routes.py` — check disconnect/cleanup and chunk framing.
 - Data: repository queries scoped by `user_id`; missing indexes causing slow queries.
 
 ## Common causes

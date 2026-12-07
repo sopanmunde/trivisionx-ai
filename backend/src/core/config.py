@@ -138,6 +138,11 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM_EMAIL: str = ""
 
+    COMPOSIO_API_KEY: str = ""
+    COMPOSIO_BASE_URL: str = "https://backend.composio.dev/api/v3"
+    COMPOSIO_AUTH_CONFIG_IDS: str = ""
+    COMPOSIO_REDIRECT_URI: str = ""
+
     model_config = {
         "env_file": _BACKEND_ENV_FILE,
         "env_file_encoding": "utf-8",
